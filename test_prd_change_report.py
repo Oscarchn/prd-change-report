@@ -1,4 +1,5 @@
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -261,6 +262,13 @@ class DraftAndValidate(unittest.TestCase):
 
 
 class SummaryPreparation(unittest.TestCase):
+    @unittest.skipUnless(shutil.which('git'), 'git is required for WORKTREE versions')
+    def test_worktree_ref_includes_untracked_changes(self):
+        with tempfile.TemporaryDirectory() as repo:
+            subprocess.run(['git', '-C', repo, 'init', '-q'], check=True)
+            (Path(repo) / 'new-prd.md').write_text('新需求', encoding='utf-8')
+            self.assertTrue(r.describe_ref(repo, r.WORKTREE).endswith('（含未提交改动）'))
+
     def test_brief_limits_large_text_and_preserves_visual_evidence(self):
         changes = [dict(kind='add', old=None, new='甲' * 1_000, old_no=None, new_no=i + 1, path=['正文', f'规则{i}'])
                    for i in range(100)]

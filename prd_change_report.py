@@ -71,7 +71,7 @@ def describe_ref(repo, ref):
         meta = snapshot_meta(ref)
         return f'飞书 revision {meta["revision"]}' if meta.get('revision') else Path(ref).name
     if ref == WORKTREE:
-        dirty = bool(git('status', '--porcelain', '--untracked-files=no'))
+        dirty = bool(git('status', '--porcelain', '--untracked-files=normal'))
         return git('rev-parse', '--short', 'HEAD') + ('（含未提交改动）' if dirty else '')
     return git('rev-parse', '--short', ref)
 
