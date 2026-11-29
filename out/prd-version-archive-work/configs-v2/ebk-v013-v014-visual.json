@@ -1,0 +1,55 @@
+{
+  "title": "房态 3.0 · EBK PRD v0.13 → v0.14 变更档案（含视觉资产）",
+  "repo": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/repos-v2/ebk",
+  "base": "320593d30359c7f8f962167bd94291eb0853105a",
+  "head": "9bff21efbfef0e299bf0283cbdc8ca890dfebdf0",
+  "base_label": "EBK PRD v0.13 checkpoint",
+  "head_label": "EBK PRD v0.14 checkpoint",
+  "summary": "ebk-v013-v014-visual.summary.md",
+  "texts": [
+    {
+      "label": "EBK PRD正文",
+      "path": "prd.md"
+    }
+  ],
+  "prototypes": [
+    {
+      "id": "prototype",
+      "label": "嵌入式高保真原型",
+      "path": "visual/prototype.html",
+      "viewport": [
+        1440,
+        1600
+      ],
+      "states": [
+        {
+          "id": "drawer",
+          "label": "点「马上行动」后的房态浮层（默认打开）",
+          "js": "",
+          "viewport": [
+            1440,
+            1800
+          ],
+          "full_page": false
+        }
+      ]
+    },
+    {
+      "id": "swimlane",
+      "label": "端到端泳道图 / 画板内容",
+      "path": "visual/swimlane.html",
+      "viewport": [
+        1440,
+        1100
+      ],
+      "states": [
+        {
+          "id": "default",
+          "label": "泳道图首屏与全图",
+          "js": ""
+        }
+      ]
+    }
+  ],
+  "diagrams": []
+}

@@ -1,0 +1,258 @@
+[
+  {
+    "kind": "HT",
+    "version": "v0.2 → v0.3",
+    "ok": true,
+    "counts": "改 51 行、新增 47 行、删除 40 行",
+    "file": "房态3.0-HT-PRD-v0.2-v0.3-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v002-v003/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v002-v003/changes.md\ntext  HT PRD正文: 改 51 行、新增 47 行、删除 40 行\nCHECK OK"
+  },
+  {
+    "kind": "HT",
+    "version": "v0.3 → v0.4",
+    "ok": true,
+    "counts": "改 15 行、新增 156 行、删除 144 行",
+    "file": "房态3.0-HT-PRD-v0.3-v0.4-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v003-v004/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v003-v004/changes.md\ntext  HT PRD正文: 改 15 行、新增 156 行、删除 144 行\nCHECK OK"
+  },
+  {
+    "kind": "HT",
+    "version": "v0.4 → v0.5",
+    "ok": true,
+    "counts": "改 28 行、新增 7 行、删除 5 行",
+    "file": "房态3.0-HT-PRD-v0.4-v0.5-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v004-v005/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v004-v005/changes.md\ntext  HT PRD正文: 改 28 行、新增 7 行、删除 5 行\nCHECK OK"
+  },
+  {
+    "kind": "HT",
+    "version": "v0.5 → v0.6",
+    "ok": true,
+    "counts": "改 10 行、新增 12 行、删除 9 行",
+    "file": "房态3.0-HT-PRD-v0.5-v0.6-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v005-v006/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v005-v006/changes.md\ntext  HT PRD正文: 改 10 行、新增 12 行、删除 9 行\nCHECK OK"
+  },
+  {
+    "kind": "HT",
+    "version": "v0.6 → v0.7",
+    "ok": true,
+    "counts": "改 56 行、新增 49 行、删除 70 行",
+    "file": "房态3.0-HT-PRD-v0.6-v0.7-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v006-v007/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v006-v007/changes.md\ntext  HT PRD正文: 改 56 行、新增 49 行、删除 70 行\nCHECK OK"
+  },
+  {
+    "kind": "HT",
+    "version": "v0.7 → v0.8",
+    "ok": true,
+    "counts": "改 34 行、新增 220 行、删除 33 行",
+    "file": "房态3.0-HT-PRD-v0.7-v0.8-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v007-v008/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v007-v008/changes.md\ntext  HT PRD正文: 改 34 行、新增 220 行、删除 33 行\nCHECK OK"
+  },
+  {
+    "kind": "HT",
+    "version": "v0.8 → v0.9",
+    "ok": true,
+    "counts": "改 135 行、新增 29 行、删除 31 行",
+    "file": "房态3.0-HT-PRD-v0.8-v0.9-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v008-v009/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v008-v009/changes.md\ntext  HT PRD正文: 改 135 行、新增 29 行、删除 31 行\nCHECK OK"
+  },
+  {
+    "kind": "HT",
+    "version": "v0.9 → v0.10",
+    "ok": true,
+    "counts": "改 5 行、新增 1 行",
+    "file": "房态3.0-HT-PRD-v0.9-v0.10-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v009-v010/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v009-v010/changes.md\ntext  HT PRD正文: 改 5 行、新增 1 行\nCHECK OK"
+  },
+  {
+    "kind": "HT",
+    "version": "v0.10 → v0.11",
+    "ok": true,
+    "counts": "改 100 行、新增 61 行、删除 94 行",
+    "file": "房态3.0-HT-PRD-v0.10-v0.11-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v010-v011/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v010-v011/changes.md\ntext  HT PRD正文: 改 100 行、新增 61 行、删除 94 行\nCHECK OK"
+  },
+  {
+    "kind": "HT",
+    "version": "v0.11 → v0.12",
+    "ok": true,
+    "counts": "改 28 行、新增 26 行、删除 23 行",
+    "file": "房态3.0-HT-PRD-v0.11-v0.12-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v011-v012/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v011-v012/changes.md\ntext  HT PRD正文: 改 28 行、新增 26 行、删除 23 行\nCHECK OK"
+  },
+  {
+    "kind": "HT",
+    "version": "v0.12 → v0.13",
+    "ok": true,
+    "counts": "改 66 行、新增 224 行、删除 109 行",
+    "file": "房态3.0-HT-PRD-v0.12-v0.13-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v012-v013/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v012-v013/changes.md\ntext  HT PRD正文: 改 66 行、新增 224 行、删除 109 行\nCHECK OK"
+  },
+  {
+    "kind": "HT",
+    "version": "v0.13 → v0.14",
+    "ok": true,
+    "counts": "改 64 行、新增 87 行、删除 128 行",
+    "file": "房态3.0-HT-PRD-v0.13-v0.14-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v013-v014/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v013-v014/changes.md\ntext  HT PRD正文: 改 64 行、新增 87 行、删除 128 行\nCHECK OK"
+  },
+  {
+    "kind": "HT",
+    "version": "v0.14 → v0.15",
+    "ok": true,
+    "counts": "改 29 行、新增 2 行、删除 3 行",
+    "file": "房态3.0-HT-PRD-v0.14-v0.15-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v014-v015/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v014-v015/changes.md\ntext  HT PRD正文: 改 29 行、新增 2 行、删除 3 行\nCHECK OK"
+  },
+  {
+    "kind": "HT",
+    "version": "v0.15 → v0.16",
+    "ok": true,
+    "counts": "改 15 行、新增 27 行、删除 1 行",
+    "file": "房态3.0-HT-PRD-v0.15-v0.16-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v015-v016/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v015-v016/changes.md\ntext  HT PRD正文: 改 15 行、新增 27 行、删除 1 行\nCHECK OK"
+  },
+  {
+    "kind": "HT",
+    "version": "v0.16 → v0.17",
+    "ok": true,
+    "counts": "改 94 行、新增 71 行、删除 38 行",
+    "file": "房态3.0-HT-PRD-v0.16-v0.17-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v016-v017/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v016-v017/changes.md\ntext  HT PRD正文: 改 94 行、新增 71 行、删除 38 行\nCHECK OK"
+  },
+  {
+    "kind": "HT",
+    "version": "v0.17 → v0.18",
+    "ok": true,
+    "counts": "改 48 行、新增 11 行、删除 35 行",
+    "file": "房态3.0-HT-PRD-v0.17-v0.18-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v017-v018/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v017-v018/changes.md\ntext  HT PRD正文: 改 48 行、新增 11 行、删除 35 行\nCHECK OK"
+  },
+  {
+    "kind": "EBK",
+    "version": "v0.2 → v0.3",
+    "ok": true,
+    "counts": "改 16 行、新增 23 行、删除 2 行",
+    "file": "房态3.0-EBK-PRD-v0.2-v0.3-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v002-v003/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v002-v003/changes.md\ntext  EBK PRD正文: 改 16 行、新增 23 行、删除 2 行\nCHECK OK"
+  },
+  {
+    "kind": "EBK",
+    "version": "v0.3 → v0.4",
+    "ok": true,
+    "counts": "改 44 行、新增 9 行、删除 16 行",
+    "file": "房态3.0-EBK-PRD-v0.3-v0.4-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v003-v004/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v003-v004/changes.md\ntext  EBK PRD正文: 改 44 行、新增 9 行、删除 16 行\nCHECK OK"
+  },
+  {
+    "kind": "EBK",
+    "version": "v0.4 → v0.5",
+    "ok": true,
+    "counts": "改 39 行、新增 8 行、删除 5 行",
+    "file": "房态3.0-EBK-PRD-v0.4-v0.5-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v004-v005/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v004-v005/changes.md\ntext  EBK PRD正文: 改 39 行、新增 8 行、删除 5 行\nCHECK OK"
+  },
+  {
+    "kind": "EBK",
+    "version": "v0.5 → v0.6",
+    "ok": true,
+    "counts": "改 34 行、新增 120 行、删除 48 行",
+    "file": "房态3.0-EBK-PRD-v0.5-v0.6-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v005-v006/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v005-v006/changes.md\ntext  EBK PRD正文: 改 34 行、新增 120 行、删除 48 行\nCHECK OK"
+  },
+  {
+    "kind": "EBK",
+    "version": "v0.6 → v0.7",
+    "ok": true,
+    "counts": "改 65 行、新增 10 行、删除 34 行",
+    "file": "房态3.0-EBK-PRD-v0.6-v0.7-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v006-v007/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v006-v007/changes.md\ntext  EBK PRD正文: 改 65 行、新增 10 行、删除 34 行\nCHECK OK"
+  },
+  {
+    "kind": "EBK",
+    "version": "v0.7 → v0.8",
+    "ok": true,
+    "counts": "改 20 行、新增 51 行、删除 69 行",
+    "file": "房态3.0-EBK-PRD-v0.7-v0.8-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v007-v008/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v007-v008/changes.md\ntext  EBK PRD正文: 改 20 行、新增 51 行、删除 69 行\nCHECK OK"
+  },
+  {
+    "kind": "EBK",
+    "version": "v0.8 → v0.9",
+    "ok": true,
+    "counts": "改 63 行、新增 6 行、删除 3 行",
+    "file": "房态3.0-EBK-PRD-v0.8-v0.9-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v008-v009/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v008-v009/changes.md\ntext  EBK PRD正文: 改 63 行、新增 6 行、删除 3 行\nCHECK OK"
+  },
+  {
+    "kind": "EBK",
+    "version": "v0.9 → v0.10",
+    "ok": true,
+    "counts": "改 18 行、新增 32 行、删除 33 行",
+    "file": "房态3.0-EBK-PRD-v0.9-v0.10-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v009-v010/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v009-v010/changes.md\ntext  EBK PRD正文: 改 18 行、新增 32 行、删除 33 行\nCHECK OK"
+  },
+  {
+    "kind": "EBK",
+    "version": "v0.10 → v0.11",
+    "ok": true,
+    "counts": "改 38 行、新增 198 行、删除 158 行",
+    "file": "房态3.0-EBK-PRD-v0.10-v0.11-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v010-v011/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v010-v011/changes.md\ntext  EBK PRD正文: 改 38 行、新增 198 行、删除 158 行\nCHECK OK"
+  },
+  {
+    "kind": "EBK",
+    "version": "v0.11 → v0.12",
+    "ok": true,
+    "counts": "改 65 行、新增 66 行、删除 12 行",
+    "file": "房态3.0-EBK-PRD-v0.11-v0.12-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v011-v012/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v011-v012/changes.md\ntext  EBK PRD正文: 改 65 行、新增 66 行、删除 12 行\nCHECK OK"
+  },
+  {
+    "kind": "EBK",
+    "version": "v0.12 → v0.13",
+    "ok": true,
+    "counts": "改 41 行、新增 12 行、删除 27 行",
+    "file": "房态3.0-EBK-PRD-v0.12-v0.13-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v012-v013/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v012-v013/changes.md\ntext  EBK PRD正文: 改 41 行、新增 12 行、删除 27 行\nCHECK OK"
+  },
+  {
+    "kind": "EBK",
+    "version": "v0.13 → v0.14",
+    "ok": true,
+    "counts": "改 12 行、新增 28 行、删除 3 行",
+    "file": "房态3.0-EBK-PRD-v0.13-v0.14-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v013-v014/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v013-v014/changes.md\ntext  EBK PRD正文: 改 12 行、新增 28 行、删除 3 行\nCHECK OK"
+  },
+  {
+    "kind": "EBK",
+    "version": "v0.14 → v0.15",
+    "ok": true,
+    "counts": "改 72 行、新增 23 行、删除 19 行",
+    "file": "房态3.0-EBK-PRD-v0.14-v0.15-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v014-v015/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v014-v015/changes.md\ntext  EBK PRD正文: 改 72 行、新增 23 行、删除 19 行\nCHECK OK"
+  },
+  {
+    "kind": "EBK",
+    "version": "v0.15 → v0.16",
+    "ok": true,
+    "counts": "改 46 行、新增 39 行、删除 13 行",
+    "file": "房态3.0-EBK-PRD-v0.15-v0.16-diff.html",
+    "log_tail": "report: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v015-v016/report.html\nchanges: /Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v015-v016/changes.md\ntext  EBK PRD正文: 改 46 行、新增 39 行、删除 13 行\nCHECK OK"
+  },
+  {
+    "kind": "HT",
+    "version": "v0.1 → v0.2",
+    "ok": true,
+    "counts": "不可完整还原",
+    "file": "房态3.0-HT-PRD-v0.1-v0.2-diff-不可完整还原.html",
+    "log_tail": ""
+  },
+  {
+    "kind": "EBK",
+    "version": "v0.1 → v0.2",
+    "ok": true,
+    "counts": "不可完整还原",
+    "file": "房态3.0-EBK-PRD-v0.1-v0.2-diff-不可完整还原.html",
+    "log_tail": ""
+  }
+]

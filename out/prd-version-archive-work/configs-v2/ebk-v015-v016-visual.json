@@ -1,0 +1,65 @@
+{
+  "title": "房态 3.0 · EBK PRD v0.15 → v0.16 变更档案（含视觉资产）",
+  "repo": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/repos-v2/ebk",
+  "base": "260b98bc0e65e08516cd26c583d7e30581ed027c",
+  "head": "686a12ca5c46a9a8cc3e79a6ec75bacb974fb223",
+  "base_label": "EBK PRD v0.15 checkpoint",
+  "head_label": "EBK PRD v0.16 checkpoint",
+  "summary": "ebk-v015-v016-visual.summary.md",
+  "texts": [
+    {
+      "label": "EBK PRD正文",
+      "path": "prd.md"
+    }
+  ],
+  "prototypes": [
+    {
+      "id": "prototype",
+      "label": "嵌入式高保真原型",
+      "path": "visual/prototype.html",
+      "viewport": [
+        1440,
+        1600
+      ],
+      "states": [
+        {
+          "id": "drawer",
+          "label": "点「马上行动」后的房态浮层（默认打开）",
+          "js": "",
+          "viewport": [
+            1440,
+            1800
+          ],
+          "full_page": false
+        },
+        {
+          "id": "list",
+          "label": "关闭浮层后的经营指导卡片列表",
+          "js": "try{closeDrawer(false)}catch(e){}"
+        },
+        {
+          "id": "done",
+          "label": "经营指导卡片 · 已完成 tab",
+          "js": "try{closeDrawer(false)}catch(e){};try{switchGuidanceTab('done')}catch(e){}"
+        }
+      ]
+    },
+    {
+      "id": "swimlane",
+      "label": "端到端泳道图 / 画板内容",
+      "path": "visual/swimlane.html",
+      "viewport": [
+        1440,
+        1100
+      ],
+      "states": [
+        {
+          "id": "default",
+          "label": "泳道图首屏与全图",
+          "js": ""
+        }
+      ]
+    }
+  ],
+  "diagrams": []
+}

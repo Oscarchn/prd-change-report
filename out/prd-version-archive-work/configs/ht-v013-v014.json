@@ -1,0 +1,17 @@
+{
+  "title": "房态 3.0 · HT PRD v0.13 → v0.14 变更档案",
+  "repo": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/repos/ht",
+  "base": "1bb8cde655646811db4f583fa790b660b19f3c23",
+  "head": "55fd23d459e0a8c72719e151e04b14aa4afdc058",
+  "base_label": "HT PRD v0.13 checkpoint",
+  "head_label": "HT PRD v0.14 checkpoint",
+  "summary": "ht-v013-v014.summary.md",
+  "texts": [
+    {
+      "label": "HT PRD正文",
+      "path": "prd.md"
+    }
+  ],
+  "prototypes": [],
+  "diagrams": []
+}

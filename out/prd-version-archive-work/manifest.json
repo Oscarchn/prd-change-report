@@ -1,0 +1,512 @@
+{
+  "generated_at": "2026-11-26T08:44:57.324859+00:00",
+  "docs": {
+    "HT": {
+      "snapshots": {
+        "1": {
+          "source": "missing",
+          "available": false,
+          "evidence": "飞书最早可读正文 revision 已是 v0.2"
+        },
+        "2": {
+          "source": "feishu-row",
+          "revision": 3,
+          "available": true,
+          "commit": "c625a49773bfa19a1cebc23b08176747f07c5618"
+        },
+        "3": {
+          "source": "feishu-row",
+          "revision": 35,
+          "available": true,
+          "commit": "5b14b48380682719bd69121f1897ca3acf557c6c"
+        },
+        "4": {
+          "source": "feishu-row",
+          "revision": 41,
+          "available": true,
+          "commit": "088ac9abbd8fdbbf453adc7ef478da6b7ead0ddc"
+        },
+        "5": {
+          "source": "feishu-row",
+          "revision": 44,
+          "available": true,
+          "commit": "0a4b3898a7ad6393f0c3984afa65f4d0b5802c9d"
+        },
+        "6": {
+          "source": "feishu-row",
+          "revision": 52,
+          "available": true,
+          "commit": "9fd97b6862595d81123693380c73bf9153b5e233"
+        },
+        "7": {
+          "source": "feishu-row",
+          "revision": 69,
+          "available": true,
+          "commit": "05d49cccaa88aa8d52ebfbcb8539ecf8cf79af2f"
+        },
+        "8": {
+          "source": "feishu-row",
+          "revision": 150,
+          "available": true,
+          "commit": "2414f6cb90119baa842bb38c97dca695cde00418"
+        },
+        "9": {
+          "source": "feishu-row",
+          "revision": 209,
+          "available": true,
+          "commit": "22c8ad40d885593eb7ca6ddef7e8f6962954c98c"
+        },
+        "10": {
+          "source": "feishu-row",
+          "revision": 215,
+          "available": true,
+          "commit": "25d82cade18d3c10a28f2637af8db037d57c5642"
+        },
+        "11": {
+          "source": "local",
+          "evidence": "本地 11-17 交付快照 zip（before，标为 v0.11）",
+          "available": true,
+          "commit": "057ae46082bf069527baeaca5cb0753de90de93d"
+        },
+        "12": {
+          "source": "local",
+          "evidence": "本地 11-17 交付快照 zip（after，标为 v0.12）",
+          "available": true,
+          "commit": "eae1f36ace7e0cc0b244310d0d716dc7fb7a693a"
+        },
+        "13": {
+          "source": "feishu-row",
+          "revision": 336,
+          "available": true,
+          "commit": "1bb8cde655646811db4f583fa790b660b19f3c23"
+        },
+        "14": {
+          "source": "feishu-row",
+          "revision": 457,
+          "available": true,
+          "commit": "55fd23d459e0a8c72719e151e04b14aa4afdc058"
+        },
+        "15": {
+          "source": "feishu-row",
+          "revision": 489,
+          "available": true,
+          "commit": "0677e41ce833dfb14a1d251560d006d1b39695cb"
+        },
+        "16": {
+          "source": "feishu-row",
+          "revision": 509,
+          "available": true,
+          "commit": "5ce9e35acf0755f33e4563aa4763010bc798990d"
+        },
+        "17": {
+          "source": "local",
+          "evidence": "本地 git 基线 56089eb（HT v0.17）",
+          "available": true,
+          "commit": "ae263e5cb53655ee3ecb1a35ff9480b38613a1e6"
+        },
+        "18": {
+          "source": "feishu-latest",
+          "revision": 566,
+          "available": true,
+          "commit": "c8f8969005891164879de7a3a179289d75f19ed1"
+        }
+      },
+      "unavailable": [
+        1
+      ]
+    },
+    "EBK": {
+      "snapshots": {
+        "1": {
+          "source": "missing",
+          "available": false,
+          "evidence": "飞书最早可读正文 revision 已是 v0.2"
+        },
+        "2": {
+          "source": "feishu-row",
+          "revision": 3,
+          "available": true,
+          "commit": "a6079c03d2b17e343c1a8c28e5525ae57748da24"
+        },
+        "3": {
+          "source": "feishu-row",
+          "revision": 13,
+          "available": true,
+          "commit": "bf84e3d8626e4240067ffc325aa4ee53a8be67ba"
+        },
+        "4": {
+          "source": "feishu-row",
+          "revision": 27,
+          "available": true,
+          "commit": "ddecd1b3cee70091b60c313191cd3a769d7a8514"
+        },
+        "5": {
+          "source": "feishu-row",
+          "revision": 45,
+          "available": true,
+          "commit": "a64aada00524054d7828e845869068fb8e685d44"
+        },
+        "6": {
+          "source": "feishu-row",
+          "revision": 88,
+          "available": true,
+          "commit": "133d3fcd25676a47a3b578bcff73592f3980e68d"
+        },
+        "7": {
+          "source": "feishu-row",
+          "revision": 134,
+          "available": true,
+          "commit": "4ea9e2b28307662b9375f8d9911eec1287d7457f"
+        },
+        "8": {
+          "source": "local",
+          "evidence": "本地 11-16 调研快照（标为 EBK v0.8）",
+          "available": true,
+          "commit": "b86c99cbc7f915458766d84bf474a8ea6ca005d8"
+        },
+        "9": {
+          "source": "local",
+          "evidence": "本地 11-17 交付快照 zip（before，标为 v0.9）",
+          "available": true,
+          "commit": "3be3c8bb6a1b2d1d3a6e6490f32bea35d66d0b3c"
+        },
+        "10": {
+          "source": "local",
+          "evidence": "本地 11-17 交付快照 zip（after，标为 v0.10）",
+          "available": true,
+          "commit": "534cb1f07ae220a627cbf492a9be52b9be13f66f"
+        },
+        "11": {
+          "source": "feishu-row",
+          "revision": 260,
+          "available": true,
+          "commit": "f8ea7dc143e48adfcfa1f75a5a6b0aef8392b763"
+        },
+        "12": {
+          "source": "feishu-row",
+          "revision": 326,
+          "available": true,
+          "commit": "f44843b21868f0a72607a17597d19535b9018ac3"
+        },
+        "13": {
+          "source": "feishu-row",
+          "revision": 349,
+          "available": true,
+          "commit": "18f886ee03a46e0be13374cf32a3521c2d9031cb"
+        },
+        "14": {
+          "source": "feishu-row",
+          "revision": 359,
+          "available": true,
+          "commit": "b7446997fe220765854c459cf0c582121b387e08"
+        },
+        "15": {
+          "source": "local",
+          "evidence": "本地 git 基线 56089eb（EBK v0.15）",
+          "available": true,
+          "commit": "f99d22c2e139e222980b53e87923c17cfa561d47"
+        },
+        "16": {
+          "source": "feishu-latest",
+          "revision": 425,
+          "available": true,
+          "commit": "f93c1c1c14bd0d5a6e50e9152b3519b134d49f5d"
+        }
+      },
+      "unavailable": [
+        1
+      ]
+    }
+  },
+  "reports": {
+    "HT": [
+      {
+        "version": "v0.1 → v0.2",
+        "file": "房态3.0-HT-PRD-v0.1-v0.2-diff-不可完整还原.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-HT-PRD-v0.1-v0.2-diff-不可完整还原.html",
+        "kind": "unavailable",
+        "note": "v0.1 无独立快照"
+      },
+      {
+        "version": "v0.2 → v0.3",
+        "file": "房态3.0-HT-PRD-v0.2-v0.3-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-HT-PRD-v0.2-v0.3-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ht-v002-v003.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v002-v003",
+        "note": "核实并对齐业商互通状态流转（BD 回复已解决/未解决均直接推进至已完成），梳理跨端待确认事项"
+      },
+      {
+        "version": "v0.3 → v0.4",
+        "file": "房态3.0-HT-PRD-v0.3-v0.4-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-HT-PRD-v0.3-v0.4-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ht-v003-v004.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v003-v004",
+        "note": "重构叙事结构（按「用户视角体验 → 适配的系统逻辑」分层编写），并与《商户任务流 PRD》共用具象案例完成跨端闭环咬合"
+      },
+      {
+        "version": "v0.4 → v0.5",
+        "file": "房态3.0-HT-PRD-v0.4-v0.5-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-HT-PRD-v0.4-v0.5-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ht-v004-v005.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v004-v005",
+        "note": "纠偏流程边界：明确「主动巡房」为独立流程，不与「房态劣势」混入同一流程；"
+      },
+      {
+        "version": "v0.5 → v0.6",
+        "file": "房态3.0-HT-PRD-v0.5-v0.6-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-HT-PRD-v0.5-v0.6-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ht-v005-v006.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v005-v006",
+        "note": "补齐同母基下业商可见记录差异与枚举表：明确同一母基下除「直连 vs 非直连」差异外，同属非直连的售卖房型亦按「不可订原因」区分业务端与商户端可见性"
+      },
+      {
+        "version": "v0.6 → v0.7",
+        "file": "房态3.0-HT-PRD-v0.6-v0.7-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-HT-PRD-v0.6-v0.7-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ht-v006-v007.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v006-v007",
+        "note": "对齐现网「我接收的」页面卡片框架与单行任务表原型：明确「母酒店折叠卡片 → 任务标题子卡片 → 单行任务表 + 子房型不可订原因横向卡片平铺」列表交互方案，并内嵌高保真原型图"
+      },
+      {
+        "version": "v0.7 → v0.8",
+        "file": "房态3.0-HT-PRD-v0.7-v0.8-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-HT-PRD-v0.7-v0.8-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ht-v007-v008.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v007-v008",
+        "note": "全面对齐平台侧 3.0 链路方案：① 修正被动房态劣势外呼时序为「任务与外呼并行/后外呼（基于『非直连 + 存在未完成经营指导房态任务』实时圈选）」；"
+      },
+      {
+        "version": "v0.8 → v0.9",
+        "file": "房态3.0-HT-PRD-v0.8-v0.9-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-HT-PRD-v0.8-v0.9-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ht-v008-v009.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v008-v009",
+        "note": "移除全部技术参考模块，清理正文中的接口、字段、库表、状态码值与前端组件等技术指向性参数，收敛为纯产品方案"
+      },
+      {
+        "version": "v0.9 → v0.10",
+        "file": "房态3.0-HT-PRD-v0.9-v0.10-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-HT-PRD-v0.9-v0.10-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ht-v009-v010.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v009-v010",
+        "note": "对齐 11-11 PM 前置沟通会及会后群内结论：① 简化分流口径，本期上游仅下发「有价无态」任务，母基下不可订售卖房型含非直连 → 业商双发、全部为直连 → 仅业务，取消原对非直连房型的二次分类；"
+      },
+      {
+        "version": "v0.10 → v0.11",
+        "file": "房态3.0-HT-PRD-v0.10-v0.11-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-HT-PRD-v0.10-v0.11-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ht-v010-v011.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v010-v011",
+        "note": "对齐 11-12～11-17 PMO 群内结论：① 确认混合母基（同母基同入住日直连与非直连同时劣势）合 1 条进「业商双发」、对商户仅展示非直连、HT 不加售卖房型明细列；"
+      },
+      {
+        "version": "v0.11 → v0.12",
+        "file": "房态3.0-HT-PRD-v0.11-v0.12-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-HT-PRD-v0.11-v0.12-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ht-v011-v012.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v011-v012",
+        "note": "依据 11-17 专题会：外呼明确回复满房/无房经策略平台指标走现有达标处理、业商同时关单且单列统计；"
+      },
+      {
+        "version": "v0.12 → v0.13",
+        "file": "房态3.0-HT-PRD-v0.12-v0.13-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-HT-PRD-v0.12-v0.13-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ht-v012-v013.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v012-v013",
+        "note": "依据 11-17 专题会、11-18 PM 确认的职责边界和端到端泳道图 v2，整体改写流程、展示过滤、校验态、结单与城市切换；"
+      },
+      {
+        "version": "v0.13 → v0.14",
+        "file": "房态3.0-HT-PRD-v0.13-v0.14-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-HT-PRD-v0.13-v0.14-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ht-v013-v014.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v013-v014",
+        "note": "§3.2 状态互通场景补齐，不改变已定规则：① 明确任务下任一售卖房型恢复可订即整条任务达标，商户不可见的直连售卖房型不要求处理；"
+      },
+      {
+        "version": "v0.14 → v0.15",
+        "file": "房态3.0-HT-PRD-v0.14-v0.15-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-HT-PRD-v0.14-v0.15-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ht-v014-v015.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v014-v015",
+        "note": "依据 11-19～11-22 产研群结论，与 EBK v0.13 对齐：商户浮层同时展示并可修改房态和房量，并带上游建议值；"
+      },
+      {
+        "version": "v0.15 → v0.16",
+        "file": "房态3.0-HT-PRD-v0.15-v0.16-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-HT-PRD-v0.15-v0.16-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ht-v015-v016.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v015-v016",
+        "note": "依据 11-23 初评会修订：① 被动房态劣势拆分为「业商双发」与「纯业务」2 个 processId（加主动巡房共 3 个），由上游在母基×入住日打标分流，HT 子卡片拆为两张并取消「同源范围」表…"
+      },
+      {
+        "version": "v0.16 → v0.17",
+        "file": "房态3.0-HT-PRD-v0.16-v0.17-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-HT-PRD-v0.16-v0.17-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ht-v016-v017.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v016-v017",
+        "note": "依据 11-24 业务任务流展示预期修订：① 劣势列表页顶栏补齐「联系酒店」「提交匹配纠错」「操作指南」（文案统一为「同物理房型+同入住日期对比友商有房态劣势，请业务及时跟进。"
+      },
+      {
+        "version": "v0.17 → v0.18",
+        "file": "房态3.0-HT-PRD-v0.17-v0.18-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-HT-PRD-v0.17-v0.18-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ht-v017-v018.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ht-v017-v018",
+        "note": "依据 11-24 直连/非直连专题会、会后产研群结论及吴兆龙《房态开房状态》与确认，与 EBK v0.16 对齐：① 关闭 H17↔E11：不可操作的直连售卖房型「展示但只读」本期不做、组件后续也不…"
+      }
+    ],
+    "EBK": [
+      {
+        "version": "v0.1 → v0.2",
+        "file": "房态3.0-EBK-PRD-v0.1-v0.2-diff-不可完整还原.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-EBK-PRD-v0.1-v0.2-diff-不可完整还原.html",
+        "kind": "unavailable",
+        "note": "v0.1 无独立快照"
+      },
+      {
+        "version": "v0.2 → v0.3",
+        "file": "房态3.0-EBK-PRD-v0.2-v0.3-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-EBK-PRD-v0.2-v0.3-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ebk-v002-v003.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v002-v003",
+        "note": "统一收敛为终态方案（移除一期跳转 / 二期浮层拆分，直接以开房浮层 + 校验态闭环作为唯一目标形态）"
+      },
+      {
+        "version": "v0.3 → v0.4",
+        "file": "房态3.0-EBK-PRD-v0.3-v0.4-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-EBK-PRD-v0.3-v0.4-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ebk-v003-v004.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v003-v004",
+        "note": "清理跨文档误植逻辑（回归极简二值开房开关、移除日历格子角标与不可订提醒去重伪需求、修正小铃铛触发归属与浮层协同边界）"
+      },
+      {
+        "version": "v0.4 → v0.5",
+        "file": "房态3.0-EBK-PRD-v0.4-v0.5-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-EBK-PRD-v0.4-v0.5-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ebk-v004-v005.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v004-v005",
+        "note": "重构叙事结构：核心章节按「用户视角体验 → 适配的系统逻辑」分层编写，补齐具象文案示例、浮层打开自检、部分提交反馈、基础/售卖房型映射等用户视角闭环"
+      },
+      {
+        "version": "v0.5 → v0.6",
+        "file": "房态3.0-EBK-PRD-v0.5-v0.6-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-EBK-PRD-v0.5-v0.6-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ebk-v005-v006.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v005-v006",
+        "note": "全面对齐平台侧 3.0 链路方案与《HT 业务任务流 PRD》：① 明确「被动房态劣势」与「主动巡房」独立流程边界，同步并行外呼圈选规则（基于『非直连 + 酒店存在未完成经营指导房态任务』实时圈选）；"
+      },
+      {
+        "version": "v0.6 → v0.7",
+        "file": "房态3.0-EBK-PRD-v0.6-v0.7-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-EBK-PRD-v0.6-v0.7-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ebk-v006-v007.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v006-v007",
+        "note": "移除全部技术参考模块，清理正文中的接口、字段、状态码值、组件名与点位编码等技术指向性参数，收敛为纯产品方案"
+      },
+      {
+        "version": "v0.7 → v0.8",
+        "file": "房态3.0-EBK-PRD-v0.7-v0.8-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-EBK-PRD-v0.7-v0.8-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ebk-v007-v008.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v007-v008",
+        "note": "对齐 11-11 PM 前置沟通会及会后群内结论：① 简化分流口径，本期上游仅下发「有价无态」任务，取消原对非直连房型的二次分类，商户端过滤只剩「剔除直连」一层；"
+      },
+      {
+        "version": "v0.8 → v0.9",
+        "file": "房态3.0-EBK-PRD-v0.8-v0.9-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-EBK-PRD-v0.8-v0.9-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ebk-v008-v009.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v008-v009",
+        "note": "对齐 11-12～11-17 PMO 群内结论：① 确认混合母基（同母基同入住日直连与非直连同时劣势）合 1 条任务，商户端仅展示其中的非直连售卖房型，直连在商户展示层剔除、底层任务仍覆盖整个母基；"
+      },
+      {
+        "version": "v0.9 → v0.10",
+        "file": "房态3.0-EBK-PRD-v0.9-v0.10-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-EBK-PRD-v0.9-v0.10-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ebk-v009-v010.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v009-v010",
+        "note": "依据 11-17 专题会：外呼满房/无房经策略平台指标走现有达标处理、业商同步关单且单列统计；"
+      },
+      {
+        "version": "v0.10 → v0.11",
+        "file": "房态3.0-EBK-PRD-v0.10-v0.11-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-EBK-PRD-v0.10-v0.11-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ebk-v010-v011.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v010-v011",
+        "note": "依据 11-17 专题会、11-18 PM 确认的职责边界和端到端泳道图 v2，重写单流程绑定、连接标记过滤与上游顺序传参、全直连计数、校验态及结单、城市切换；"
+      },
+      {
+        "version": "v0.11 → v0.12",
+        "file": "房态3.0-EBK-PRD-v0.11-v0.12-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-EBK-PRD-v0.11-v0.12-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ebk-v011-v012.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v011-v012",
+        "note": "§3.2～§3.4 状态互通场景补齐，不改变已定规则：① 明确任务下任一售卖房型恢复可订即整条任务达标，商户不可见的直连售卖房型不要求处理；"
+      },
+      {
+        "version": "v0.12 → v0.13",
+        "file": "房态3.0-EBK-PRD-v0.12-v0.13-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-EBK-PRD-v0.12-v0.13-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ebk-v012-v013.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v012-v013",
+        "note": "依据 11-19～11-22 产研群结论：商户浮层在房态之外同时展示并可修改房量，并带上游建议值。"
+      },
+      {
+        "version": "v0.13 → v0.14",
+        "file": "房态3.0-EBK-PRD-v0.13-v0.14-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-EBK-PRD-v0.13-v0.14-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ebk-v013-v014.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v013-v014",
+        "note": "依据 11-23 初评会修订：① 被动房态劣势拆分为「业商双发」与「纯业务」2 个 processId（加主动巡房共 3 个），经营指导仅绑定「业商双发」流程，取消「同源范围」表述（§0、§1.1～…"
+      },
+      {
+        "version": "v0.14 → v0.15",
+        "file": "房态3.0-EBK-PRD-v0.14-v0.15-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-EBK-PRD-v0.14-v0.15-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ebk-v014-v015.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v014-v015",
+        "note": "同步 HT PRD v0.17（11-24 业务任务流展示预期）：① 同步共享的 §1.3 泳道图与 §1.4 上游数据表（细化友商证据字段并去掉截图/抓取价格，外呼明细补入外呼时间及巡房详情联系电…"
+      },
+      {
+        "version": "v0.15 → v0.16",
+        "file": "房态3.0-EBK-PRD-v0.15-v0.16-diff.html",
+        "path": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/房态3.0-EBK-PRD-v0.15-v0.16-diff.html",
+        "kind": "diff",
+        "config": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/configs/ebk-v015-v016.json",
+        "out": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archives/ebk-v015-v016",
+        "note": "依据 11-24 直连/非直连专题会、会后产研群结论及吴兆龙《房态开房状态》与确认：① 关闭 H17↔E11：不可操作的直连售卖房型「展示但只读」本期不做、组件后续也不规划，删除全文相关保留语（§0…"
+      }
+    ]
+  },
+  "limitations": []
+}

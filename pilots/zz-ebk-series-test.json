@@ -1,0 +1,81 @@
+{
+  "title": "房态 3.0 · EBK PRD 版本档案（测试）",
+  "series": true,
+  "pairs": [
+    {
+      "id": "EBK-v0.5-v0.6",
+      "base": "/private/tmp/snap-test/ebk/v0.5",
+      "head": "/private/tmp/snap-test/ebk/v0.6",
+      "base_label": "EBK v0.5",
+      "head_label": "EBK v0.6",
+      "summary": "zz-ebk-series-test/EBK-v0.5-v0.6.summary.md"
+    },
+    {
+      "id": "EBK-v0.6-v0.15",
+      "base": "/private/tmp/snap-test/ebk/v0.6",
+      "head": "/private/tmp/snap-test/ebk/v0.15",
+      "base_label": "EBK v0.6",
+      "head_label": "EBK v0.15",
+      "summary": "zz-ebk-series-test/EBK-v0.6-v0.15.summary.md"
+    },
+    {
+      "id": "EBK-v0.15-v0.16",
+      "base": "/private/tmp/snap-test/ebk/v0.15",
+      "head": "/private/tmp/snap-test/ebk/v0.16",
+      "base_label": "EBK v0.15",
+      "head_label": "EBK v0.16",
+      "summary": "zz-ebk-series-test/EBK-v0.15-v0.16.summary.md"
+    }
+  ],
+  "texts": [
+    {
+      "label": "EBK 商户任务流 PRD",
+      "path": "prd.md"
+    }
+  ],
+  "prototypes": [
+    {
+      "id": "p1",
+      "label": "商户任务浮层高保真原型",
+      "path": "prototypes/商户任务浮层高保真交互原型.html",
+      "viewport": [
+        1440,
+        900
+      ],
+      "states": [
+        {
+          "id": "drawer",
+          "label": "默认：马上行动后的房态浮层",
+          "js": "",
+          "viewport": [
+            1440,
+            1800
+          ],
+          "full_page": false
+        },
+        {
+          "id": "done",
+          "label": "经营指导卡片 · 已完成",
+          "js": "closeDrawer(false); switchGuidanceTab('done')"
+        }
+      ]
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "label": "EBK 房态组件现状图",
+      "image": "images/房态3.0-EBK房态组件现状.png"
+    },
+    {
+      "id": "d2",
+      "label": "浮层原型图（仅修改日期）",
+      "image": "images/房态3.0-浮层原型-仅展示修改日期.png"
+    },
+    {
+      "id": "d3",
+      "label": "浮层原型图（展开全部日期）",
+      "image": "images/房态3.0-浮层原型-展开全部日期.png"
+    }
+  ]
+}

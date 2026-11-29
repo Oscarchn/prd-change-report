@@ -1,0 +1,46 @@
+{
+  "title": "房态 3.0 · HT v0.17 → v0.18 / EBK v0.15 → v0.16 变更说明（试点）",
+  "repo": "/Users/thatsririmacmini/Library/Mobile Documents/com~apple~CloudDocs/Projects/availability",
+  "base": "56089eb",
+  "head": "WORKTREE",
+  "base_label": "HT v0.17 / EBK v0.15（11-24 基线）",
+  "head_label": "HT v0.18 / EBK v0.16（当前工作区）",
+  "summary": "availability-v017-v018.summary.md",
+  "texts": [
+    {"label": "HT 业务任务流 PRD", "path": "docs/房态3.0-业务任务流PRD-v0.1.md"},
+    {"label": "EBK 商户端经营指导 PRD", "path": "docs/房态3.0-商户端经营指导方案-v0.1.md"},
+    {"label": "端到端泳道图说明", "path": "outputs/房态3.0-端到端泳道图-2026-11-17/房态3.0-端到端泳道图说明.md"}
+  ],
+  "prototypes": [
+    {
+      "id": "ebk-overlay",
+      "label": "EBK 任务浮层原型",
+      "path": "docs/房态3.0-任务浮层高保真原型.html",
+      "viewport": [1440, 900],
+      "states": [
+        {"id": "drawer", "label": "点「马上行动」后弹出的浮层（原型默认打开）", "js": "", "viewport": [1440, 1800], "full_page": false},
+        {"id": "list", "label": "关掉浮层后的经营指导卡片列表", "js": "closeDrawer(false)"}
+      ]
+    },
+    {
+      "id": "ht-flow",
+      "label": "HT 业务任务流原型",
+      "path": "docs/房态3.0-HT业务任务流高保真原型.html",
+      "viewport": [1440, 1600],
+      "states": [
+        {"id": "list", "label": "默认页：我接收的任务列表", "js": ""},
+        {"id": "batch", "label": "业商双发 · 批量处理回复弹窗", "js": "openBatchModal('dual')"},
+        {"id": "guide", "label": "操作指南弹窗", "js": "openGuideModal('passive')"},
+        {"id": "detail", "label": "巡房任务详情页", "js": "openDetailModal('patrol')"}
+      ]
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "swimlane",
+      "label": "端到端泳道图（飞书画板导出）",
+      "image": "outputs/房态3.0-端到端泳道图-2026-11-17/swimlane.svg",
+      "source": "outputs/房态3.0-端到端泳道图-2026-11-17/swimlane.mmd"
+    }
+  ]
+}

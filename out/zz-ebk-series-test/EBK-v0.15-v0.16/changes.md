@@ -1,0 +1,176 @@
+# 房态 3.0 · EBK PRD 版本档案（测试） · EBK v0.15 → EBK v0.16 · 变更明细
+
+## 文字 · EBK 商户任务流 PRD（改 28 行、新增 32 行、删除 5 行）
+- [改] 文首
+  - 改前 L14: | 版本 | 日期 | 修改人 | 说明 |
+  - 改后 L14: | 版本 | 日期 | 修改人 | 说明 | 变更档案 |
+- [改] 文首
+  - 改前 L15: |-|-|-|-|
+  - 改后 L15: |-|-|-|-|-|
+- [改] 文首
+  - 改前 L16: | v0.1 | 2026-10-26 | 芮欣耀 | 初稿。基于 10-22 跨团队结论与业商合并机制梳理商户侧内容 |
+  - 改后 L16: | v0.1 | 2026-10-26 | 芮欣耀 | 初稿。基于 10-22 跨团队结论与业商合并机制梳理商户侧内容 | [v0.1 不可还原](https://trip.larkenterprise.com/file/CDldbxO36oQ1NNxtMJRcBzOrnvd) |
+- [改] 文首
+  - 改前 L17: | v0.2 | 2026-10-26 | 芮欣耀 | 收敛「商户任务流——经营指导」工作域边界（剥离上游外呼漏斗、不可订原因清洗、数仓离线归因及房态日历内部细则） |
+  - 改后 L17: | v0.2 | 2026-10-26 | 芮欣耀 | 收敛「商户任务流——经营指导」工作域边界（剥离上游外呼漏斗、不可订原因清洗、数仓离线归因及房态日历内部细则） | [v0.1→v0.2（受限）](https://trip.larkenterprise.com/file/CDldbxO36oQ1NNxtMJRcBzOrnvd) |
+- [改] 文首
+  - 改前 L18: | v0.3 | 2026-10-27 | 芮欣耀 | 统一收敛为终态方案（移除一期跳转 / 二期浮层拆分，直接以开房浮层 + 校验态闭环作为唯一目标形态） |
+  - 改后 L18: | v0.3 | 2026-10-27 | 芮欣耀 | 统一收敛为终态方案（移除一期跳转 / 二期浮层拆分，直接以开房浮层 + 校验态闭环作为唯一目标形态） | [v0.2→v0.3](https://trip.larkenterprise.com/file/Ymsdbp5bYoamSTx4JSVcjalwnJd) |
+- [改] 文首
+  - 改前 L19: | v0.4 | 2026-10-29 | 芮欣耀 | 清理跨文档误植逻辑（回归极简二值开房开关、移除日历格子角标与不可订提醒去重伪需求、修正小铃铛触发归属与浮层协同边界） |
+  - 改后 L19: | v0.4 | 2026-10-29 | 芮欣耀 | 清理跨文档误植逻辑（回归极简二值开房开关、移除日历格子角标与不可订提醒去重伪需求、修正小铃铛触发归属与浮层协同边界） | [v0.3→v0.4](https://trip.larkenterprise.com/file/AqxabjieAodHRbxI6v6cUdqGnOh) |
+- [改] 文首
+  - 改前 L20: | v0.5 | 2026-10-29 | 芮欣耀 | 重构叙事结构：核心章节按「用户视角体验 → 适配的系统逻辑」分层编写，补齐具象文案示例、浮层打开自检、部分提交反馈、基础/售卖房型映射等用户视角闭环 |
+  - 改后 L20: | v0.5 | 2026-10-29 | 芮欣耀 | 重构叙事结构：核心章节按「用户视角体验 → 适配的系统逻辑」分层编写，补齐具象文案示例、浮层打开自检、部分提交反馈、基础/售卖房型映射等用户视角闭环 | [v0.4→v0.5](https://trip.larkenterprise.com/file/Ua12bZAfDokHDsxJ4lbcR9aTnob) |
+- [改] 文首
+  - 改前 L21: | v0.6 | 2026-11-10 | 芮欣耀 | 全面对齐平台侧 3.0 链路方案与[《HT 业务任务流 PRD》](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc)：① 明确「被动房态劣势」与「主动巡房」独立流程边界，同步并行外呼圈选规则（基于『非直连 + 酒店存在未完成经营指导房态任务』实时圈选）；② 补齐同母基下售卖房型两层准入过滤（直连剔除 + 非直连按干预基础有效性前置检查『子酒子基有效+有价+有量』区分类别 A/B）；③ 明确「系统校验中」跨端状态联动及动信「有价+有态+有量」达标与比态有匹配部分平势/优势终止边界；④ 统一 HT 母酒店卡片「商户经营指导(N)」抽屉入口命名 |
+  - 改后 L21: | v0.6 | 2026-11-10 | 芮欣耀 | 全面对齐平台侧 3.0 链路方案与[《HT 业务任务流 PRD》](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc)：① 明确「被动房态劣势」与「主动巡房」独立流程边界，同步并行外呼圈选规则（基于『非直连 + 酒店存在未完成经营指导房态任务』实时圈选）；② 补齐同母基下售卖房型两层准入过滤（直连剔除 + 非直连按干预基础有效性前置检查『子酒子基有效+有价+有量』区分类别 A/B）；③ 明确「系统校验中」跨端状态联动及动信「有价+有态+有量」达标与比态有匹配部分平势/优势终止边界；④ 统一 HT 母酒店卡片「商户经营指导(N)」抽屉入口命名 | [v0.5→v0.6](https://trip.larkenterprise.com/file/RNgMbEf8po0c2LxGL8gc2m3SnGg) |
+- [改] 文首
+  - 改前 L22: | v0.7 | 2026-11-11 | 芮欣耀 | 移除全部技术参考模块，清理正文中的接口、字段、状态码值、组件名与点位编码等技术指向性参数，收敛为纯产品方案 |
+  - 改后 L22: | v0.7 | 2026-11-11 | 芮欣耀 | 移除全部技术参考模块，清理正文中的接口、字段、状态码值、组件名与点位编码等技术指向性参数，收敛为纯产品方案 | [v0.6→v0.7](https://trip.larkenterprise.com/file/SMbnbdDp0otVAhxfMZtcz1oqntd) |
+- [改] 文首
+  - 改前 L23: | v0.8 | 2026-11-11 | 芮欣耀 | 对齐 11-11 PM 前置沟通会及会后群内结论：① 简化分流口径，本期上游仅下发「有价无态」任务，取消原对非直连房型的二次分类，商户端过滤只剩「剔除直连」一层；② 主动巡房当时纳入第三条任务流配置，达标条件主被动统一；③ 开房浮层改为复用 EBK 房态产线现有房态组件并按组件现状重写，新增母基维度「确认无房」（组件改造可行性与状态归属待定）；④ 达标判定监听母基下全量售卖房型（含下发后新建）；⑤ 价值分对接方改为数分，补充项目价值口径与「确认无房」埋点指标，新增待确认项 [E7](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGUBe5SsgZoiMPGB0stIzjh)～[E12](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcn18waMTm0NRqhpdLVgFxfxc) |
+  - 改后 L23: | v0.8 | 2026-11-11 | 芮欣耀 | 对齐 11-11 PM 前置沟通会及会后群内结论：① 简化分流口径，本期上游仅下发「有价无态」任务，取消原对非直连房型的二次分类，商户端过滤只剩「剔除直连」一层；② 主动巡房当时纳入第三条任务流配置，达标条件主被动统一；③ 开房浮层改为复用 EBK 房态产线现有房态组件并按组件现状重写，新增母基维度「确认无房」（组件改造可行性与状态归属待定）；④ 达标判定监听母基下全量售卖房型（含下发后新建）；⑤ 价值分对接方改为数分，补充项目价值口径与「确认无房」埋点指标，新增待确认项 [E7](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGUBe5SsgZoiMPGB0stIzjh)～[E12](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnTDBmoqECQxzD3AG0D3JwDg) | [v0.7→v0.8](https://trip.larkenterprise.com/file/LzLebmrC2oexM5x8uVYcItJOnKb) |
+- [改] 文首
+  - 改前 L24: | v0.9 | 2026-11-17 | 芮欣耀 | 对齐 11-12～11-17 PMO 群内结论：① 确认混合母基（同母基同入住日直连与非直连同时劣势）合 1 条任务，商户端仅展示其中的非直连售卖房型，直连在商户展示层剔除、底层任务仍覆盖整个母基；② 商户展示集合改为「通过准入与基础有效性检查的售卖房型 ∩ 非直连」，非直连无价/无量不展示，避免开态后校验不通过；③ 补充在途期间可操作非直连集合变空时卡片与浮层消减、解除外呼圈选；④ 「确认无房」说明语义（作用于整条母基任务、含直连部分、与开房互斥），补充 EBK 房态产线 11-12 反馈与 11-17 专题会，状态归属仍待确认；⑤ 更新 [E7](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGUBe5SsgZoiMPGB0stIzjh) / [E10](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnuw2M3bzxty33DvvGZEfFXf) / [E11](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGItG8FZzMqhDAndC6P6Wfe) 进展、新增 [E13](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnMUt7DpMpU0v6AhpkSBQr2d)，过期期望闭环时间改为待重新约定 |
+  - 改后 L24: | v0.9 | 2026-11-17 | 芮欣耀 | 对齐 11-12～11-17 PMO 群内结论：① 确认混合母基（同母基同入住日直连与非直连同时劣势）合 1 条任务，商户端仅展示其中的非直连售卖房型，直连在商户展示层剔除、底层任务仍覆盖整个母基；② 商户展示集合改为「通过准入与基础有效性检查的售卖房型 ∩ 非直连」，非直连无价/无量不展示，避免开态后校验不通过；③ 补充在途期间可操作非直连集合变空时卡片与浮层消减、解除外呼圈选；④ 「确认无房」说明语义（作用于整条母基任务、含直连部分、与开房互斥），补充 EBK 房态产线 11-12 反馈与 11-17 专题会，状态归属仍待确认；⑤ 更新 [E7](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGUBe5SsgZoiMPGB0stIzjh) / [E10](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnuw2M3bzxty33DvvGZEfFXf) / [E11](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGItG8FZzMqhDAndC6P6Wfe) 进展、新增 [E13](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnMUt7DpMpU0v6AhpkSBQr2d)，过期期望闭环时间改为待重新约定 | [v0.8→v0.9](https://trip.larkenterprise.com/file/BLE7bPbGWoa7lTxrQyxcmWiRnVd) |
+- [改] 文首
+  - 改前 L25: | v0.10 | 2026-11-17 | 芮欣耀 | 依据 11-17 专题会：外呼满房/无房经策略平台指标走现有达标处理、业商同步关单且单列统计；商户本期不新增单任务关单入口，[E7](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGUBe5SsgZoiMPGB0stIzjh)/[E8](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGUBe5SsgZoiMPGB0stIzjh)/[E9](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGUBe5SsgZoiMPGB0stIzjh) 关闭；未提交关闭不改任务状态，并记录该行为；主动巡房不对商下发；新增 [E14↔H10](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnbGfmOJsbIkDH2ky6DCGsFh)、[E15↔H11](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcn9Pg5iXrDN6phHdx54Hje1e)。 |
+  - 改后 L25: | v0.10 | 2026-11-17 | 芮欣耀 | 依据 11-17 专题会：外呼满房/无房经策略平台指标走现有达标处理、业商同步关单且单列统计；商户本期不新增单任务关单入口，[E7](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGUBe5SsgZoiMPGB0stIzjh)/[E8](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGUBe5SsgZoiMPGB0stIzjh)/[E9](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGUBe5SsgZoiMPGB0stIzjh) 关闭；未提交关闭不改任务状态，并记录该行为；主动巡房不对商下发；新增 [E14↔H10](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnbGfmOJsbIkDH2ky6DCGsFh)、[E15↔H11](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcn9Pg5iXrDN6phHdx54Hje1e)。 | [v0.9→v0.10](https://trip.larkenterprise.com/file/NXXWbz0S3o7yFVxz3zic33BHnHd) |
+- [改] 文首
+  - 改前 L26: | v0.11 | 2026-11-18 | 芮欣耀 | 依据 11-17 专题会、11-18 PM 确认的职责边界和端到端泳道图 v2，重写单流程绑定、连接标记过滤与上游顺序传参、全直连计数、校验态及结单、城市切换；[H8↔E10](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnuw2M3bzxty33DvvGZEfFXf) 关闭，实际配置交付归 [H12↔E1](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnHNRUMljSG9FaS6CD4kUFzb)；[E11](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGItG8FZzMqhDAndC6P6Wfe) 关闭并登记为 [H17↔E11](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGItG8FZzMqhDAndC6P6Wfe)，业务方朱飞提出的直连只读后续诉求不在本期范围；[E13](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnMUt7DpMpU0v6AhpkSBQr2d) 原分流问题关闭，转 [H1↔E13](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnbRe18qmw5EzRsHud3Crfjf) 上游供数依赖；[H5↔E18](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnqIGdz4v2YZCSuacPqofPRh)、[H9↔E12](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcn18waMTm0NRqhpdLVgFxfxc)、[H10↔E14](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnbGfmOJsbIkDH2ky6DCGsFh)、[H11↔E15](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcn9Pg5iXrDN6phHdx54Hje1e) 转上游依赖，原 [H6](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcn9Pg5iXrDN6phHdx54Hje1e) 的重发问题归 [H11↔E15](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcn9Pg5iXrDN6phHdx54Hje1e)；[E8](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGUBe5SsgZoiMPGB0stIzjh)/[E9](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGUBe5SsgZoiMPGB0stIzjh) 随商户关单功能取消归并 [H7↔E7](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGUBe5SsgZoiMPGB0stIzjh)，补齐 H/E 镜像号，新增选品排序依赖 [H18↔E20](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcn91NV8VgsHbrbKTyIEY9zRh)、暂定标题确认 [H19↔E21](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnVbDIsz1XrOSkli0I2vMK60)；历史平台配置措辞简化，不改变原决策时间；业务端展示范围明确为通过准入和校验的售卖房型（含直连与非直连），商户端在此基础上剔除直连；[§1.3](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnmA7zouP4oOC5GzMFVJaUhd) 新增端到端泳道图；[§3.2](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnB6p8KcBwHGUiPxoLFOe5Gb)～[§3.4](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnj2bzOCrmAzg6XEBcgOKCyh) 补充各场景的设计原因；新增 [H20↔E22](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnYNFO1214Odi9u9WwSNvhYb) 镜像 HT 回复模板原因编码对齐；正文长段落按要点拆分为带小标题的短段落，不改变口径；城市级回滚表述与 HT 对齐；[§1.3](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnmA7zouP4oOC5GzMFVJaUhd) 只保留端到端泳道图并以画板承载，删除同源全景流程图，图中浮层空态文案与 [EBK §3.1](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnuCFVsp1JegHkgwEsrLsKXd) 对齐；关联 HT v0.13；依据评审评论，§2.2 卡片文案改为列母基及入住日、截断按母基计，选品与排序消费上游下发；[§3.1](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnuCFVsp1JegHkgwEsrLsKXd) 浮层只传售卖房型 ID，名称等展示由组件产出，删除冗余说明；非直连可操作集合变空时母基移出、整店无剩余母基则卡片直接消失，未刷新时以空态兜底；「商户经营指导(N)」统一指 HT 母酒店卡片入口；对接人按 [§0](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnMVrxlShQIcaplZuuqM4GJh) 名单统一：HT 为芮欣耀、tangyu、胡文、闫卓文，经营指导为芮欣耀、胡文、闫卓文、魏莹莹，房态组件与浮层为朱善亚；已关闭决策的参与人保持原记录。 |
+  - 改后 L26: | v0.11 | 2026-11-18 | 芮欣耀 | 依据 11-17 专题会、11-18 PM 确认的职责边界和端到端泳道图 v2，重写单流程绑定、连接标记过滤与上游顺序传参、全直连计数、校验态及结单、城市切换；[H8↔E10](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnuw2M3bzxty33DvvGZEfFXf) 关闭，实际配置交付归 [H12↔E1](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnHNRUMljSG9FaS6CD4kUFzb)；[E11](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGItG8FZzMqhDAndC6P6Wfe) 关闭并登记为 [H17↔E11](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGItG8FZzMqhDAndC6P6Wfe)，业务方朱飞提出的直连只读后续诉求不在本期范围；[E13](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnMUt7DpMpU0v6AhpkSBQr2d) 原分流问题关闭，转 [H1↔E13](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnbRe18qmw5EzRsHud3Crfjf) 上游供数依赖；[H5↔E18](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnqIGdz4v2YZCSuacPqofPRh)、[H9↔E12](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnTDBmoqECQxzD3AG0D3JwDg)、[H10↔E14](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnbGfmOJsbIkDH2ky6DCGsFh)、[H11↔E15](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcn9Pg5iXrDN6phHdx54Hje1e) 转上游依赖，原 [H6](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcn9Pg5iXrDN6phHdx54Hje1e) 的重发问题归 [H11↔E15](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcn9Pg5iXrDN6phHdx54Hje1e)；[E8](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGUBe5SsgZoiMPGB0stIzjh)/[E9](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGUBe5SsgZoiMPGB0stIzjh) 随商户关单功能取消归并 [H7↔E7](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnGUBe5SsgZoiMPGB0stIzjh)，补齐 H/E 镜像号，新增选品排序依赖 [H18↔E20](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcn91NV8VgsHbrbKTyIEY9zRh)、暂定标题确认 [H19↔E21](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnVbDIsz1XrOSkli0I2vMK60)；历史平台配置措辞简化，不改变原决策时间；业务端展示范围明确为通过准入和校验的售卖房型（含直连与非直连），商户端在此基础上剔除直连；[§1.3](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnmA7zouP4oOC5GzMFVJaUhd) 新增端到端泳道图；[§3.2](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnB6p8KcBwHGUiPxoLFOe5Gb)～[§3.4](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnj2bzOCrmAzg6XEBcgOKCyh) 补充各场景的设计原因；新增 [H20↔E22](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnYNFO1214Odi9u9WwSNvhYb) 镜像 HT 回复模板原因编码对齐；正文长段落按要点拆分为带小标题的短段落，不改变口径；城市级回滚表述与 HT 对齐；[§1.3](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnmA7zouP4oOC5GzMFVJaUhd) 只保留端到端泳道图并以画板承载，删除同源全景流程图，图中浮层空态文案与 [EBK §3.1](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnuCFVsp1JegHkgwEsrLsKXd) 对齐；关联 HT v0.13；依据评审评论，§2.2 卡片文案改为列母基及入住日、截断按母基计，选品与排序消费上游下发；[§3.1](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnuCFVsp1JegHkgwEsrLsKXd) 浮层只传售卖房型 ID，名称等展示由组件产出，删除冗余说明；非直连可操作集合变空时母基移出、整店无剩余母基则卡片直接消失，未刷新时以空态兜底；「商户经营指导(N)」统一指 HT 母酒店卡片入口；对接人按 [§0](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnMVrxlShQIcaplZuuqM4GJh) 名单统一：HT 为芮欣耀、tangyu、胡文、闫卓文，经营指导为芮欣耀、胡文、闫卓文、魏莹莹，房态组件与浮层为朱善亚；已关闭决策的参与人保持原记录。 | [v0.10→v0.11](https://trip.larkenterprise.com/file/SgjgbvI8AoHaUXxaobBco52knyb) |
+- [改] 文首
+  - 改前 L27: | v0.12 | 2026-11-18 | 芮欣耀 | [§3.2](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnB6p8KcBwHGUiPxoLFOe5Gb)～[§3.4](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnj2bzOCrmAzg6XEBcgOKCyh) 状态互通场景补齐，不改变已定规则：① 明确任务下任一售卖房型恢复可订即整条任务达标，商户不可见的直连售卖房型不要求处理；② 系统校验中的任务不在两端待处理和已完成出现，BD 可在 HT「所有任务」中查到；③ 补充只开一个售卖房型、部分成功、不经浮层开房、忽略期内退回、忽略恢复、全直连母基新增非直连等场景行；④ 「A 校验通过」的反馈位置明确为「已完成」列表；⑤ 说明 [§3.2](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnB6p8KcBwHGUiPxoLFOe5Gb) 示例与 [§1.3](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnmA7zouP4oOC5GzMFVJaUhd) 贯穿案例相互独立；⑥ [E5↔H15](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnNesLzEND00O3y1cbRcNdRe) 增加浮层日期范围与部分成功回传两项联调验证点；关联 [HT v0.14](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc)；EBK 卡片按钮文案由「去开房」改为「马上行动」（泳道图同步）；依据线上修订：删除 §5.2 指标与验收及 §4.2 上线计划，终止 / 过期通知在 HT 侧改为进入已完成（泳道图同步），[§3.1](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnuCFVsp1JegHkgwEsrLsKXd) 集合变空表述对齐线上；依据评审评论，[§2.2](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnkUZ2L0V4EQnhkJpm00vEzP) 卡片标题与正文改为通用固定文案，不再拼接母基与入住日并删除截断规则（[§2.1](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnH1dzaqLbp30MJWRuwvsnIb)、贯穿案例、泳道图、[附录](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnTuMIBdX0dAm8K0LCnr0vcd)同步）。 |
+  - 改后 L27: | v0.12 | 2026-11-18 | 芮欣耀 | [§3.2](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnB6p8KcBwHGUiPxoLFOe5Gb)～[§3.4](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnj2bzOCrmAzg6XEBcgOKCyh) 状态互通场景补齐，不改变已定规则：① 明确任务下任一售卖房型恢复可订即整条任务达标，商户不可见的直连售卖房型不要求处理；② 系统校验中的任务不在两端待处理和已完成出现，BD 可在 HT「所有任务」中查到；③ 补充只开一个售卖房型、部分成功、不经浮层开房、忽略期内退回、忽略恢复、全直连母基新增非直连等场景行；④ 「A 校验通过」的反馈位置明确为「已完成」列表；⑤ 说明 [§3.2](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnB6p8KcBwHGUiPxoLFOe5Gb) 示例与 [§1.3](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnmA7zouP4oOC5GzMFVJaUhd) 贯穿案例相互独立；⑥ [E5↔H15](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnNesLzEND00O3y1cbRcNdRe) 增加浮层日期范围与部分成功回传两项联调验证点；关联 [HT v0.14](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc)；EBK 卡片按钮文案由「去开房」改为「马上行动」（泳道图同步）；依据线上修订：删除 §5.2 指标与验收及 §4.2 上线计划，终止 / 过期通知在 HT 侧改为进入已完成（泳道图同步），[§3.1](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnuCFVsp1JegHkgwEsrLsKXd) 集合变空表述对齐线上；依据评审评论，[§2.2](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnkUZ2L0V4EQnhkJpm00vEzP) 卡片标题与正文改为通用固定文案，不再拼接母基与入住日并删除截断规则（[§2.1](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnH1dzaqLbp30MJWRuwvsnIb)、贯穿案例、泳道图、[附录](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnTuMIBdX0dAm8K0LCnr0vcd)同步）。 | [v0.11→v0.12](https://trip.larkenterprise.com/file/MzK4bvWu8o66gzxM2emcEUmFnSg) |
+- [改] 文首
+  - 改前 L28: | v0.13 | 2026-11-22 | 芮欣耀 | 依据 11-19～11-22 产研群结论：商户浮层在房态之外同时展示并可修改房量，并带上游建议值。① §3.1 组件改为价量态日历组件（房态、房量可改，价格不可改），传参增加上游按售卖房型 × 入住日给出的房态 / 房量建议值，经营指导只透传；② §3.2、§3.3 进入校验的条件由「开房成功提交」扩展为「房态或房量修改成功提交」，新增只成功提交其中一项的场景；③ H12↔E1、H15↔E5 增加建议值交付与组件配置联调项，H9↔E12 增加建议值上游依赖；④ §1.2、§5、附录和泳道图同步；⑤ 新增 §1.4 上游需为每条任务提供的数据；关联 HT v0.15。 |
+  - 改后 L28: | v0.13 | 2026-11-22 | 芮欣耀 | 依据 11-19～11-22 产研群结论：商户浮层在房态之外同时展示并可修改房量，并带上游建议值。① §3.1 组件改为价量态日历组件（房态、房量可改，价格不可改），传参增加上游按售卖房型 × 入住日给出的房态 / 房量建议值，经营指导只透传；② §3.2、§3.3 进入校验的条件由「开房成功提交」扩展为「房态或房量修改成功提交」，新增只成功提交其中一项的场景；③ H12↔E1、H15↔E5 增加建议值交付与组件配置联调项，H9↔E12 增加建议值上游依赖；④ §1.2、§5、附录和泳道图同步；⑤ 新增 §1.4 上游需为每条任务提供的数据；关联 HT v0.15。 | [v0.12→v0.13](https://trip.larkenterprise.com/file/GWDybutLooVkpsxA53vciB0mnyd) |
+- [改] 文首
+  - 改前 L29: | v0.14 | 2026-11-23 | 芮欣耀 | 依据 11-23 初评会修订：① 被动房态劣势拆分为「业商双发」与「纯业务」2 个 processId（加主动巡房共 3 个），经营指导仅绑定「业商双发」流程，取消「同源范围」表述（§0、§1.1～§1.3、§2.1、§3.3、§6.1、§6.3、附录同步）；② 商户过滤与传参口径由「非直连」改为「是否商户可操作房态」（本期默认可操作 = 非直连），新增待确认 H21↔E23，直连「展示但只读」H17↔E11 移回 §6.1 待确认；③ 明确点「马上行动」打开浮层时由经营指导后端做一次实时可订检查（二次校验），具体条件与是否结单并入 H6↔E19（§3.1、§1.3 同步）；④ 明确售卖房型清单与前置过滤仅在比态触发时计算一次，补充在途变更待确认 H22↔E24 及在途命中过滤条件已知风险；⑤ 调整灰度切换为「星级 + 城市」、允许新旧流程短暂并行、由比态侧停发老流程、扩量当天历史已采集劣势直接下发（§4.2、§1.3、附录同步）；⑥ 本期不做售卖房型排序与数量上限，H18↔E20 移入 §6.3 已关闭；⑦ 标明房态/房量建议值供给方待定（§1.4、§3.1、H9↔E12）、上游只传售卖房型 ID（§1.4）、外呼后开房成功达标与空列区分（H4↔E17）、上游过滤现状（H1↔E13）；关联 HT v0.16；11-23 补充浮层母基『已选择』开关。11-23 浮层改为不展示价格，只展示房态与房量。 |
+  - 改后 L29: | v0.14 | 2026-11-23 | 芮欣耀 | 依据 11-23 初评会修订：① 被动房态劣势拆分为「业商双发」与「纯业务」2 个 processId（加主动巡房共 3 个），经营指导仅绑定「业商双发」流程，取消「同源范围」表述（§0、§1.1～§1.3、§2.1、§3.3、§6.1、§6.3、附录同步）；② 商户过滤与传参口径由「非直连」改为「是否商户可操作房态」（本期默认可操作 = 非直连），新增待确认 H21↔E23，直连「展示但只读」H17↔E11 移回 §6.1 待确认；③ 明确点「马上行动」打开浮层时由经营指导后端做一次实时可订检查（二次校验），具体条件与是否结单并入 H6↔E19（§3.1、§1.3 同步）；④ 明确售卖房型清单与前置过滤仅在比态触发时计算一次，补充在途变更待确认 H22↔E24 及在途命中过滤条件已知风险；⑤ 调整灰度切换为「星级 + 城市」、允许新旧流程短暂并行、由比态侧停发老流程、扩量当天历史已采集劣势直接下发（§4.2、§1.3、附录同步）；⑥ 本期不做售卖房型排序与数量上限，H18↔E20 移入 §6.3 已关闭；⑦ 标明房态/房量建议值供给方待定（§1.4、§3.1、H9↔E12）、上游只传售卖房型 ID（§1.4）、外呼后开房成功达标与空列区分（H4↔E17）、上游过滤现状（H1↔E13）；关联 HT v0.16；11-23 补充浮层母基『已选择』开关。11-23 浮层改为不展示价格，只展示房态与房量。 | [v0.13→v0.14](https://trip.larkenterprise.com/file/LyfxbCnubogltrxKbUEcU1ALnch) |
+- [改] 文首
+  - 改前 L30: | v0.15 | 2026-11-24 | 芮欣耀 | 同步 HT PRD v0.17（11-24 业务任务流展示预期）：① 同步共享的 §1.3 泳道图与 §1.4 上游数据表（细化友商证据字段并去掉截图/抓取价格，外呼明细补入外呼时间及巡房详情联系电话/场景，纯业务/全直连不展示外呼）；② 同步 §6.1 镜像待确认项（H3↔E16 移除查服/张洁璇与截图、H4↔E17 补外呼时间与纯业务去外呼列、H12↔E1 与 H19↔E21 明确主动巡房标题为「智能外呼巡房」）；③ 商户端卡片、浮层与状态闭环逻辑不变。 |
+  - 改后 L30: | v0.15 | 2026-11-24 | 芮欣耀 | 同步 HT PRD v0.17（11-24 业务任务流展示预期）：① 同步共享的 §1.3 泳道图与 §1.4 上游数据表（细化友商证据字段并去掉截图/抓取价格，外呼明细补入外呼时间及巡房详情联系电话/场景，纯业务/全直连不展示外呼）；② 同步 §6.1 镜像待确认项（H3↔E16 移除查服/张洁璇与截图、H4↔E17 补外呼时间与纯业务去外呼列、H12↔E1 与 H19↔E21 明确主动巡房标题为「智能外呼巡房」）；③ 商户端卡片、浮层与状态闭环逻辑不变。 | [v0.14→v0.15](https://trip.larkenterprise.com/file/IGi4bG2nOo32NjxI3cuc6F2Zn9b) |
+- [新增] 文首
+  - 改后 L31: | v0.16 | 2026-11-25 | 芮欣耀 | 依据 11-24 直连/非直连专题会、会后产研群结论及吴兆龙《房态开房状态》与确认：① 关闭 H17↔E11：不可操作的直连售卖房型「展示但只读」本期不做、组件后续也不规划，删除全文相关保留语（§0、§1.3、§1.4、§2.1、§3.1、§3.3、§6、附录）；② 明确本期按「是否全直连售卖房型」分流两个被动流程（可操作 = 非直连；§0、§2.1），并补充拆分原因（§0、H8↔E10）；③ H21↔E23 改写为进阶项「商户有权限操作的直连售卖房型」并明确调研分工；④ §1.4「是否商户可操作房态」改为进阶指标（未提供时按「是否直连」过滤），删除两行建议值，必传项改为 9 项；⑤ 房态 / 房量建议值改由经营指导在打开浮层时按实时房态、房量给出，§3.1 新增建议值规则表（满房建议改为有房；限量且剩余为 0 建议房量设为 1；FreeSale、可超售只改房态；非保留房按限量处理），H9↔E12 关闭移入 §6.3；⑥ §3.1 写明二次校验内容并删除「沿用价格劣势现有做法」，H6↔E19 只保留是否触发结单待确认，H12↔E1 去掉建议值交付；⑦ §1.2、§1.3 泳道图与附录同步；⑧ §3.1 与附录补充浮层文案（魏莹莹 11-23 提供）；关联 HT v0.18。 | [v0.15→v0.16](https://trip.larkenterprise.com/file/HBRQbY0EVoaCVCxZn6WcTsgLnLf) |
+- [删除] 文首
+  - 改前 L31: |  |  |  |  |
+- [改] 3. 商户开房操作与状态闭环 › 3.1 唤起浮层、过滤与传参
+  - 改前 L232: **交互原型**：下方为 [商户任务浮层高保真原型](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnOxRCeDy4eM2mZiidrklS2d)，以本 PRD 为准。
+  - 改后 L232: **交互原型**：下方为 [商户任务浮层高保真原型](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnLa9DmqLpJgRGhAP0vW5njc)，以本 PRD 为准。
+- [新增] 3. 商户开房操作与状态闭环 › 3.1 唤起浮层、过滤与传参 › 1. 用户视角体验
+  - 改后 L241: - **浮层文案**：弹窗标题「房态优化」，主标题「及时开房，把握每次订单机会」，副标题「以下房型部分日期为关房或房量为0，若仍有房可售，建议及时打开并补充房量」，图标 👍。文案由魏莹莹提供，在组件配置中设置（申哲铭）。
+- [新增] 3. 商户开房操作与状态闭环 › 3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑
+  - 改后 L253:    - **先决定传不传这个售卖房型**：已经有房且还能卖（有态有量）的售卖房型，整个不传给组件。
+- [新增] 3. 商户开房操作与状态闭环 › 3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑
+  - 改后 L254:    - **再决定传哪项建议值**：其余售卖房型都传给组件，并按判断结果只传需要的建议值。例如有房但限量剩余为 0（有态无量），只传房量建议；满房但还能卖（无态有量），只传房态建议；满房且限量剩余为 0（无态无量），两项都传。
+- [新增] 3. 商户开房操作与状态闭环 › 3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑
+  - 改后 L255:    - 检查出已可订后是否触发结单待 H6 ↔ E19 确认。
+- [新增] 3. 商户开房操作与状态闭环 › 3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑
+  - 改后 L261: **建议值规则**（经营指导在二次校验时按「售卖房型 × 入住日」判断）：
+- [新增] 3. 商户开房操作与状态闭环 › 3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑
+  - 改后 L263: | 当前房态 | 还能卖（FreeSale 或 可超售 或 不可超售但剩余 > 0） | 卖完了（限量且剩余为 0） |
+- [新增] 3. 商户开房操作与状态闭环 › 3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑
+  - 改后 L264: |-|-|-|
+- [新增] 3. 商户开房操作与状态闭环 › 3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑
+  - 改后 L265: | 有房 | 整个售卖房型不传给组件 | 只传房量建议：设为 1 |
+- [新增] 3. 商户开房操作与状态闭环 › 3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑
+  - 改后 L266: | 满房 | 只传房态建议：改为有房 | 两项都传：房态改为有房，房量设为 1 |
+- [新增] 3. 商户开房操作与状态闭环 › 3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑
+  - 改后 L268: - **可超售**：「保留房售完后」设为「不限，继续卖」的房型，剩余为 0 时仍可售卖，只建议改房态，不补房量。
+- [新增] 3. 商户开房操作与状态闭环 › 3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑
+  - 改后 L269: - **FreeSale**：不限量售卖，只建议改房态，不补房量。
+- [新增] 3. 商户开房操作与状态闭环 › 3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑
+  - 改后 L270: - **非保留房**：按限量处理。
+- [新增] 3. 商户开房操作与状态闭环 › 3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑
+  - 改后 L271: - **有房且还能卖的售卖房型**：整个不传给组件；一条任务下的售卖房型都是这种情况时，该任务不出现在浮层；全部任务都如此时展示空态「当前无可处理的房态任务」。
+- [新增] 3. 商户开房操作与状态闭环 › 3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑
+  - 改后 L272: - **判断口径**：规则按商户在 EBK 看到的「有房 / 满房」和房量设置来写；系统内部房态如何对应、FreeSale / 可超售 / 限量如何从实时数据判断，由技术方案确定（高文韬调研）。
+- [新增] 3. 商户开房操作与状态闭环 › 3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑
+  - 改后 L273: - **依据**：[吴兆龙《房态开房状态》](https://trip.larkenterprise.com/wiki/H2dKw0r9oinUuzkzhaEcKzoyn5f)中的 4 个 EBK 开房场景，以及吴兆龙对可超售、非保留房的确认。
+- [新增] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认
+  - 改后 L410: **🧠 30 秒读法**：共 **12 件事**，分 3 组 —— 📦 数据怎么给（4）· 🔧 联调何时通（4）· 🧭 规则 / 命名待拍板（4）。
+- [新增] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认
+  - 改后 L411: 👉 **只追 ⏳ 列**：那是还没答的事；✅ 列已经定了，不用再讨论。
+- [新增] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › A. 📦 数据怎么给（上游交付）
+  - 改后 L413: #### A. 📦 数据怎么给（上游交付）
+- [新增] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › A. 📦 数据怎么给（上游交付）
+  - 改后 L415: | 编号 | ❓ 要回答什么 | ✅ 已经定了 | ⏳ 还在等 | 👥 找谁 |
+- [删除] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认
+  - 改前 L391: | 对应编号 | 待回答的问题 | 对接方 | 当前边界 / 闭环要求 |
+- [改] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › A. 📦 数据怎么给（上游交付）
+  - 改前 L392: |-|-|-|-|
+  - 改后 L416: |-|-|-|-|-|
+- [改] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › A. 📦 数据怎么给（上游交付）
+  - 改前 L393: | **H2 ↔ E3** | 价值分何时能供两端使用；未就绪时两端采用什么展示过渡口径？ | 平台策略（高文韬）、数分、数仓（邓鑫、曹俊）、商户运营（魏莹莹） | 两端消费同源任务价值分，不自行定义模型；接入排期与过渡口径待确认 |
+  - 改后 L417: | **H2 ↔ E3** | **价值分**什么时候能给两端用？没就绪时先怎么展示？ | 两端用同一份价值分，不自己建模型 | **接入排期**；**过渡展示口径** | 平台策略（高文韬）、数分、数仓（邓鑫、曹俊）、商户运营（魏莹莹） |
+- [改] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › A. 📦 数据怎么给（上游交付）
+  - 改前 L394: | **H3 ↔ E16** | HT 劣势列表与详情的友商证据明细（列表：比对来源、友商基础房型 ID/名称、获取时间；详情另含友商酒店 ID/名称、友商子房型名称、查询时间；不展示截图与抓取价格）、更新方式和加载响应如何交付？ | 策略平台（吴晓刚）、比价/比态（肖芳鑫）、干预（史传富、邓瞻）、数仓（邓鑫、曹俊）、HT（胡文） | 接收母基与入住日对应的完整证据；不展示截图与抓取价格，交付明细与响应时效待确认 |
+  - 改后 L418: | **H3 ↔ E16** | HT 劣势列表 / 详情的**友商证据明细**怎么交付（更新方式、加载响应）？  <br/>字段：列表 = 比对来源、友商基础房型 ID/名称、获取时间；详情另加友商酒店 ID/名称、友商子房型名称、查询时间 | 接收母基 + 入住日对应的完整证据；**不展示截图和抓取价格** | **交付明细**；**响应时效** | 策略平台（吴晓刚）、比价/比态（肖芳鑫）、干预（史传富、邓瞻）、数仓（邓鑫、曹俊）、HT（胡文） |
+- [新增] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › A. 📦 数据怎么给（上游交付）
+  - 改后 L419: | **H4 ↔ E17** | **外呼信息**走什么明细链路更新、何时联调？「业商双发」外呼列为空时，要不要区分「还没轮到」和「没取到结果」？  <br/>范围：被动「业商双发」列表/详情 + 「智能外呼巡房」；字段 = 外呼结果、外呼时间、callId（巡房详情另加联系电话、场景）；被动任务更新同一任务，巡房下发即带 | 「纯业务（全直连）」列表和详情**已去掉外呼展示**；「业商双发」更新同一任务 ID，有结果就展示、没结果留空；本域不设计外呼规则 | **明细链路与联调时间**；**空列要不要区分**（王佳斯提出） | 干预 / 外呼（史传富、邓瞻、王佳斯）、策略平台（吴晓刚）、比价/比态（肖芳鑫） |
+- [新增] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › A. 📦 数据怎么给（上游交付）
+  - 改后 L420: | **H12 ↔ E1** | 3 个 **processId** 的实际配置值是多少？「业商双发」和房态模板怎么绑？售卖房型 ID / 是否直连 / 入住日怎么传？  <br/>3 个流程 = 被动「业商双发」、被动「纯业务」、主动「智能外呼巡房」 | 经营指导**只绑「业商双发」**；主动和被动「纯业务」只给 HT 承接；经营指导先剔除商户不可操作的售卖房型再传参（本期可操作 = 非直连）；建议值由经营指导自己给，不用上游交付（§3.1） | **实际接入信息**（配置值、模板绑定、传参字段） | 策略平台（吴晓刚、苏惠玲）、HT（胡文、tangyu）、经营指导（胡文、闫卓文）、EBK 房态（朱善亚）、运营（魏莹莹） |
+- [新增] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › B. 🔧 联调何时通（排期）
+  - 改后 L422: #### B. 🔧 联调何时通（排期）
+- [新增] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › B. 🔧 联调何时通（排期）
+  - 改后 L424: | 编号 | ❓ 要回答什么 | ✅ 已经定了 | ⏳ 还在等 | 👥 找谁 |
+- [新增] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › B. 🔧 联调何时通（排期）
+  - 改后 L425: |-|-|-|-|-|
+- [删除] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认
+  - 改前 L395: | **H4 ↔ E17** | HT 被动「业商双发」列表/详情及「智能外呼巡房」的外呼信息（外呼结果、外呼时间、callId；巡房详情另含联系电话、场景）通过什么明细链路更新（含被动任务更新同一任务、巡房下发即带），何时联调；「业商双发」该列为空时业务无法区分「还没轮到 / 没取到结果」，是否需要区分展示？ | 干预 / 外呼（史传富、邓瞻、王佳斯）、策略平台（吴晓刚）、比价/比态（肖芳鑫） | 「纯业务（全直连）」列表与详情已去掉外呼展示；「业商双发」更新同一任务 ID、有结果展示、无结果留空；空列是否区分展示由王佳斯提出待确认；不设计外呼规则 |
+- [改] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › B. 🔧 联调何时通（排期）
+  - 改前 L396: | **H6 ↔ E19** | 部分提交对应任务、校验通过 / 退回和完成来源通知如何在两端核对，联调何时完成；打开浮层时二次校验发现售卖房型已可订（都不需要建议）后，是否触发结单？ | HT（tangyu、胡文）、经营指导（胡文、闫卓文）、策略平台（苏惠玲、吴晓刚） | 已定状态规则按 [§3](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnHrxtOvcpTyDoY82AgSYQVe) 验收，补齐通知关联与联调排期；二次校验查实时房态和房量、按「建议值规则」判断已定（§3.1）；检查出已可订后是否触发结单待胡文确认 |
+  - 改后 L426: | **H6 ↔ E19** | 部分提交对应任务、校验通过 / 退回、完成来源通知，**两端怎么核对**、何时联调完？  <br/>打开浮层二次校验发现售卖房型**已可订**（都不需要建议），要不要**结单**？ | 状态规则按 [§3](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnHrxtOvcpTyDoY82AgSYQVe) 验收；二次校验查实时房态和房量，按「建议值规则」判断已定（§3.1） | **通知关联**与**联调排期**；已可订是否触发结单（**待胡文确认**） | HT（tangyu、胡文）、经营指导（胡文、闫卓文）、策略平台（苏惠玲、吴晓刚） |
+- [删除] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认
+  - 改前 L397: | **H12 ↔ E1** | 被动「业商双发」「纯业务」与主动「智能外呼巡房」3 个 processId 的实际配置值、「业商双发」与房态模板的绑定及售卖房型 ID / 是否直连 / 入住日如何交付？ | 策略平台（吴晓刚、苏惠玲）、HT（胡文、tangyu）、经营指导（胡文、闫卓文）、EBK 房态（朱善亚）、运营（魏莹莹） | 经营指导仅绑定「业商双发」流程，主动与被动「纯业务」只供 HT 承接；经营指导剔除商户不可操作的售卖房型后传参（本期可操作 = 非直连），实际接入信息待确认；建议值由经营指导自行给出，不需上游交付（§3.1） |
+- [改] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › B. 🔧 联调何时通（排期）
+  - 改前 L398: | **H14 ↔ E4** | 任一点位忽略后，全点位 30 天屏蔽与恢复能否按同一状态联调通过？ | 经营指导（胡文、闫卓文）、魏莹莹 | 行为已定，待确认各点位接入与验证结果；忽略不关单 |
+  - 改后 L427: | **H14 ↔ E4** | 任一点位忽略后，**全点位 30 天屏蔽与恢复**能否按同一状态联调通过？ | 行为已定；**忽略不关单** | 各点位**接入与验证结果** | 经营指导（胡文、闫卓文）、魏莹莹 |
+- [新增] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › B. 🔧 联调何时通（排期）
+  - 改后 L428: | **H15 ↔ E5** | 价量态**日历组件**配成「只展示并可改房态和房量、不展示价格」后，联调排期是什么？  <br/>联调范围：建议值传入与展示、通用浮层、实际提交、未提交关闭事件 | 复用现有组件能力；**不新增**商户单任务关单入口 | **联调排期**；组件是否支持**隐藏价格行**  <br/>联调要验：① 只下发一个入住日时浮层可编辑的日期范围 ② 房态、房量分别成功 / 失败时回传的成功明细 ③ PC / APP / 小程序三端提交结果回传 | 房态组件与浮层（朱善亚）、经营指导（闫卓文、胡文） |
+- [删除] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认
+  - 改前 L399: | **H15 ↔ E5** | 价量态日历组件按「只展示并可修改房态和房量，不展示价格」配置后，建议值传入与展示、通用浮层、实际提交及未提交关闭事件的联调排期是什么？ | 房态组件与浮层（朱善亚）、经营指导（闫卓文、胡文） | 复用现有组件能力；不新增商户单任务关单入口；联调需验证只下发一个入住日时浮层可编辑的日期范围、房态和房量分别成功或失败时回传的成功明细，以及 PC / APP / 小程序三端的提交结果回传；需确认组件支持隐藏价格行 |
+- [改] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › B. 🔧 联调何时通（排期）
+  - 改前 L400: | **H16 ↔ E6** | 经营雷达房态因子卡片挂载配置和上线排期是什么？ | 经营雷达（吴昕悦）、经营指导（胡文）、运营（魏莹莹） | 在房态因子「查看详情」抽屉挂载；排期待确认 |
+  - 改后 L429: | **H16 ↔ E6** | **经营雷达**房态因子卡片的挂载配置和上线排期？ | 挂在房态因子「查看详情」抽屉 | **排期** | 经营雷达（吴昕悦）、经营指导（胡文）、运营（魏莹莹） |
+- [新增] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › C. 🧭 规则 / 命名待拍板
+  - 改后 L431: #### C. 🧭 规则 / 命名待拍板
+- [新增] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › C. 🧭 规则 / 命名待拍板
+  - 改后 L433: | 编号 | ❓ 要回答什么 | ✅ 已经定了 | ⏳ 还在等 | 👥 找谁 |
+- [新增] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › C. 🧭 规则 / 命名待拍板
+  - 改后 L434: |-|-|-|-|-|
+- [改] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › C. 🧭 规则 / 命名待拍板
+  - 改前 L401: | **H19 ↔ E21** | 两个被动任务对业务展示的最终标题是否分别采用「全房型房态劣势 · 业商双发」「全房型房态劣势 · 仅业务」？（主动巡房任务标题已确认为「智能外呼巡房」） | 产品（芮欣耀）、平台策略（吴兆龙）、HT（tangyu）、经营指导（芮欣耀、魏莹莹） | 主动巡房已定名为「智能外呼巡房」；两个被动标题暂定，不影响分流与过滤规则 |
+  - 改后 L435: | **H19 ↔ E21** | 两个被动任务的**最终标题**是否用「全房型房态劣势 · 业商双发」「全房型房态劣势 · 仅业务」？ | 主动巡房**已定名「智能外呼巡房」**；标题不影响分流与过滤规则 | 两个被动标题（**暂定**） | 产品（芮欣耀）、平台策略（吴兆龙）、HT（tangyu）、经营指导（芮欣耀、魏莹莹） |
+- [改] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › C. 🧭 规则 / 命名待拍板
+  - 改前 L402: | **H20 ↔ E22** | 回复模板中「已开房（EBK 或直连系统）」「价格或底价有误，酒店暂不愿开房」「酒店确认满房 / 无房」等原因的回传编码如何与上游对齐，何时随模板配置上线？ | HT（tangyu、胡文）、策略平台（苏惠玲、吴晓刚）、数仓（邓鑫、曹俊） | HT 定义 BD 可见选项并回传结构化原因；原因归因与后续策略由上游负责，编码映射与上线排期待确认 |
+  - 改后 L436: | **H20 ↔ E22** | 回复模板里各原因的**回传编码**怎么和上游对齐、何时随模板上线？  <br/>原因示例：「已开房（EBK 或直连系统）」「价格或底价有误，酒店暂不愿开房」「酒店确认满房 / 无房」 | HT 定义 BD 可见选项并回传结构化原因；原因归因和后续策略**归上游** | **编码映射**；**上线排期** | HT（tangyu、胡文）、策略平台（苏惠玲、吴晓刚）、数仓（邓鑫、曹俊） |
+- [改] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › C. 🧭 规则 / 命名待拍板
+  - 改前 L403: | **H21 ↔ E23** | 进阶项：是否把「商户有权限操作的直连售卖房型」（如已开通 EBK 编辑）并入商户可见范围；权限怎么定义、数据从哪来、有没有现成接口？ | 平台策略（高文韬、吴兆龙）、房态组件（朱善亚）、直连（陈凯毅）、干预/外呼（王佳斯）、数仓（邓鑫、曹俊）、汪胜楠 | 基础版已定：本期按「是否全直连售卖房型」分流，可操作 = 非直连。进阶项能做成指标就本期加，只能调接口、链路改动大就本期不做；高文韬调研权限定义、数据源和现成接口，朱善亚对接直连团队陈凯毅并咨询王佳斯 |
+  - 改后 L437: | **H21 ↔ E23** | 进阶项：要不要把**商户有权限操作的直连售卖房型**（如已开通 EBK 编辑）也算进商户可见范围？权限怎么定义、数据从哪来、有没有现成接口？ | 基础版：本期按「是否全直连售卖房型」分流，**可操作 = 非直连**；进阶项**能做成指标就本期加**，只能调接口、链路改动大就本期不做 | 权限定义、数据源、现成接口（**高文韬**调研）；直连侧对接（**朱善亚**找陈凯毅，并咨询王佳斯） | 平台策略（高文韬、吴兆龙）、房态组件（朱善亚）、直连（陈凯毅）、干预/外呼（王佳斯）、数仓（邓鑫、曹俊）、汪胜楠 |
+- [改] 6. 待确认事项与上游依赖 › 6.1 两端交付待确认 › C. 🧭 规则 / 命名待拍板
+  - 改前 L404: | **H22 ↔ E24** | 重新比态后母基从「含可操作」变成「全不可操作」或反之时，任务是终止后在另一流程重发，还是保留原任务换流程？ | 平台策略（吴兆龙）、策略平台（苏惠玲、吴晓刚）、数仓（邓鑫、曹俊） | 上游售卖房型清单只在比态触发时计算一次，会上吴兆龙表示「按最新状态」处理，具体终止重发或保留原任务迁移待策略平台与上游确认 |
+  - 改后 L438: | **H22 ↔ E24** | 重新比态后母基从「含可操作」变成「全不可操作」（或反过来），任务是**终止后在另一流程重发**，还是**保留原任务换流程**？ | 上游售卖房型清单只在比态触发时算一次；会上吴兆龙表示**按最新状态**处理 | 终止重发还是保留迁移（**策略平台与上游**确认） | 平台策略（吴兆龙）、策略平台（苏惠玲、吴晓刚）、数仓（邓鑫、曹俊） |
+- [新增] 6. 待确认事项与上游依赖 › 6.3 已关闭决策
+  - 改后 L455: | **H9 ↔ E12** | 房态 / 房量建议值不由上游提供，改由经营指导在打开浮层时按售卖房型查询实时房态和房量后给出（11-24 会后产研群）：满房建议改为有房；限量且剩余为 0 建议房量设为 1；FreeSale、可超售只建议改房态；非保留房按限量处理；有房且还能卖的不给建议、不传浮层。规则见 §3.1，依据吴兆龙《房态开房状态》及其 11-25 确认；数仓不提供量态具体值，组件对未传建议的一项展示真实值。 | 吴兆龙、高文韬、胡文、邓鑫、申哲铭、史传富 |
+- [新增] 6. 待确认事项与上游依赖 › 6.3 已关闭决策
+  - 改后 L457: | **H17 ↔ E11** | 不可操作的直连售卖房型「展示但只读」本期不做，组件后续也不规划：组件不区分直连和非直连，权限过滤在传给组件前完成，浮层不展示不可操作的售卖房型（11-24 专题会）。 | 申哲铭、朱善亚、吴兆龙、高文韬、朱飞、钱若楠 |
+- [新增] 附录：经营指导「房态优化提醒」规则配置清单
+  - 改后 L475: | 浮层文案 | 弹窗标题 `房态优化`；主标题 `及时开房，把握每次订单机会`；副标题 `以下房型部分日期为关房或房量为0，若仍有房可售，建议及时打开并补充房量`；图标 👍（组件配置） |
+
+## 原型 · 商户任务浮层高保真原型
+### 状态：默认：马上行动后的房态浮层（画面 pixel，2 处，约 4% 有变化）
+- 变化点 1 [改] 删除「修改房态 / 房量」、新增「房态优化」 等 5 处文字
+- 变化点 2 [改] 「…可修改；有上游建议的格子预填并标「…」→「…可修改；需要改的格子预填并标「建议…」
+- 文字 [删除] 改前: 修改房态 / 房量 ｜ 改后: None
+- 文字 [新增] 改前: None ｜ 改后: 房态优化
+- 文字 [新增] 改前: None ｜ 改后: 👍
+- 文字 [新增] 改前: None ｜ 改后: 及时开房，把握每次订单机会
+- 文字 [新增] 改前: None ｜ 改后: 以下房型部分日期为关房或房量为0，若仍有房可售，建议及时打开并补充房量
+- 文字 [改] 改前: 仅展示「业商双发」流程下的待处理房型（本期默认 = 非直连；点「马上行动」时已由经营指导后端做实时可订二次校验）。每个售卖房型只展示与，两者均可修改；有上游建议的格子预填并标「建议」（房态多为「开」、房量多为「1」），无建议的保留当前值，商户可改后再提交。每个物理房型分组头部默认开启开关；关闭后该母基下全部售卖房型置灰且不计入本次提交（不改变任务状态）。同一物理房型下。 ｜ 改后: 仅展示「业商双发」流程下的待处理房型（本期默认 = 非直连；点「马上行动」时已由经营指导后端做实时可订二次校验）。每个售卖房型只展示与，两者均可修改；需要改的格子预填并标「建议」（满房建议房态「开」；限量且剩余为 0 建议房量「1」），不需要改的保留当前值，商户可改后再提交。每个物理房型分组头部默认开启开关；关闭后该母基下全部售卖房型置灰且不计入本次提交（不改变任务状态）。同一物理房型下。
+### 状态：经营指导卡片 · 已完成（画面 same，0 处，约 0% 有变化）
+
+## 图 · EBK 房态组件现状图
+### 图片（画面 same，0 处，约 0% 有变化）

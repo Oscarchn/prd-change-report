@@ -1,0 +1,302 @@
+# 房态 3.0 · HT PRD 版本档案（测试） · HT v0.17 → HT v0.18 · 变更明细
+
+## 文字 · HT 业务任务流 PRD（改 8 行、新增 3 行、删除 1 行）
+- [改] 文首
+  - 改前 L7: | **交互原型** | [房态 3.0 · HT 业务任务流高保真交互原型](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnhod0fiyYgz1FEiDJFqbjPL) |
+  - 改后 L7: | **交互原型** | [房态 3.0 · HT 业务任务流高保真交互原型](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnLWWxLqPxuYHxEJLkjTPkPh) |
+- [改] 文首
+  - 改前 L25: | v0.10 | 2026-11-11 | 芮欣耀 | 对齐 11-11 PM 前置沟通会及会后群内结论：① 简化分流口径，本期上游仅下发「有价无态」任务，母基下不可订售卖房型含非直连 → 业商双发、全部为直连 → 仅业务，取消原对非直连房型的二次分类；② HT 单行任务表取消「携程不可订原因明细」列（8 列 → 7 列），智能外呼结果改为附纯数字外呼编号，[§2.3](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcndPk0rWMCX59UClZBBcfyve) 整节重写；③ 主动巡房当时纳入第三条任务流配置，达标条件主被动统一；④ 达标判定监听母基下全量售卖房型（含下发后新建），「BD 回复即达标并关闭商户任务」已确认；⑤ 状态联动补充商户在 EBK「确认无房」及外呼回复无房联动（均待确认）；⑥ 价值分对接方改为数分，新增待确认项 [H7](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnDKAD67YxVHcSnaRt7wrfMb)～[H9](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnDMFZ6nVVvKSdv3SG1vTXJb) |
+  - 改后 L25: | v0.10 | 2026-11-11 | 芮欣耀 | 对齐 11-11 PM 前置沟通会及会后群内结论：① 简化分流口径，本期上游仅下发「有价无态」任务，母基下不可订售卖房型含非直连 → 业商双发、全部为直连 → 仅业务，取消原对非直连房型的二次分类；② HT 单行任务表取消「携程不可订原因明细」列（8 列 → 7 列），智能外呼结果改为附纯数字外呼编号，[§2.3](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcndPk0rWMCX59UClZBBcfyve) 整节重写；③ 主动巡房当时纳入第三条任务流配置，达标条件主被动统一；④ 达标判定监听母基下全量售卖房型（含下发后新建），「BD 回复即达标并关闭商户任务」已确认；⑤ 状态联动补充商户在 EBK「确认无房」及外呼回复无房联动（均待确认）；⑥ 价值分对接方改为数分，新增待确认项 [H7](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnDKAD67YxVHcSnaRt7wrfMb)～[H9](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnqRXrbqpJMBxQiJHzibVDhh) |
+- [改] 文首
+  - 改前 L28: | v0.13 | 2026-11-18 | 芮欣耀 | 依据 11-17 专题会、11-18 PM 确认的职责边界和端到端泳道图 v2，整体改写流程、展示过滤、校验态、结单与城市切换；[H8↔E10](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnhRoFEZX3TDZxTfU8NIxfVb) 关闭，实际配置交付归 [H12↔E1](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnpNqaGXveqDBGvOT995QgMg)；[E11](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcn6DCMt2pIU05wPgn07k2Q3p) 关闭并登记为 [H17↔E11](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcn6DCMt2pIU05wPgn07k2Q3p)，业务方朱飞提出的直连只读后续诉求不在本期范围；[E13](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcn10J7puBIbgCtOd09wcAvMh) 原分流问题关闭，转 [H1↔E13](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnB2XLnNYpc07uIkaFFHnRCo) 上游供数依赖；[H5↔E18](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnKc8ehvs0l3byJd18dRiQRe)、[H9↔E12](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnDMFZ6nVVvKSdv3SG1vTXJb)、[H10↔E14](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnpy7bCnkzU15GthZhiNWjGb)、[H11↔E15](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnmIV3VQb940ABQBCBmc4ZBd) 转上游依赖，原 [H6](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnmIV3VQb940ABQBCBmc4ZBd) 的重发问题归 [H11↔E15](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnmIV3VQb940ABQBCBmc4ZBd)；[E8](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnDKAD67YxVHcSnaRt7wrfMb)/[E9](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnDKAD67YxVHcSnaRt7wrfMb) 随商户关单功能取消归并 [H7↔E7](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnDKAD67YxVHcSnaRt7wrfMb)，补齐 H/E 镜像号，新增选品排序依赖 [H18↔E20](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnSvczJakqrXEXJAxaAAI1Sh)、暂定标题确认 [H19↔E21](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnBjXevvHIbvlzp6Y0XiVwXg)；历史平台配置措辞简化，不改变原决策时间；业务端展示范围明确为通过准入和校验的售卖房型（含直连与非直连），商户端在此基础上剔除直连；[§1.3](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnCqakf2P4EJvaQ7KUoQyeTu) 新增端到端泳道图；[§3.2](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnfzxEzUrRh6Qu4zuckYZL4d) 补充各场景的设计原因；[§3.1](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnEAydE2ZTtr6cbyN6UfH8Ef) 回复模板「已开房」覆盖直连系统，价格原因改为「价格或底价有误」，「酒店确认满房 / 无房」从误报中移出独立成项，新增 [H20↔E22](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnKc9RQZRgseIinMD3X3Bjwh)；正文长段落按要点拆分为带小标题的短段落，不改变口径；[§1.3](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnCqakf2P4EJvaQ7KUoQyeTu) 只保留端到端泳道图并以画板承载，删除同源全景流程图，图中浮层空态文案与 [EBK §3.1](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnuCFVsp1JegHkgwEsrLsKXd) 对齐；关联 EBK v0.11；依据评审评论，[§2.1](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnOkc4pEd9c60mbBPNmhRmzg) 补充一条任务对应多个售卖房型，「商户经营指导(N)」统一指 HT 母酒店卡片入口，[§2.3](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcndPk0rWMCX59UClZBBcfyve) 业商可见范围改为按母基下售卖房型构成说明，非直连售卖房型全部不可操作时商户卡片移除该母基、无剩余母基则直接消失，泳道图同步卡片列母基及入住日、浮层传售卖房型 ID；对接人按 [§0](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnIfTKtWgCNi8yODTgQkJGuc) 名单统一：HT 为芮欣耀、tangyu、胡文、闫卓文，经营指导为芮欣耀、胡文、闫卓文、魏莹莹，房态组件与浮层为朱善亚；已关闭决策的参与人保持原记录。 |
+  - 改后 L28: | v0.13 | 2026-11-18 | 芮欣耀 | 依据 11-17 专题会、11-18 PM 确认的职责边界和端到端泳道图 v2，整体改写流程、展示过滤、校验态、结单与城市切换；[H8↔E10](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnhRoFEZX3TDZxTfU8NIxfVb) 关闭，实际配置交付归 [H12↔E1](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnpNqaGXveqDBGvOT995QgMg)；[E11](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcn6DCMt2pIU05wPgn07k2Q3p) 关闭并登记为 [H17↔E11](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcn6DCMt2pIU05wPgn07k2Q3p)，业务方朱飞提出的直连只读后续诉求不在本期范围；[E13](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcn10J7puBIbgCtOd09wcAvMh) 原分流问题关闭，转 [H1↔E13](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnB2XLnNYpc07uIkaFFHnRCo) 上游供数依赖；[H5↔E18](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnKc8ehvs0l3byJd18dRiQRe)、[H9↔E12](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnqRXrbqpJMBxQiJHzibVDhh)、[H10↔E14](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnpy7bCnkzU15GthZhiNWjGb)、[H11↔E15](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnmIV3VQb940ABQBCBmc4ZBd) 转上游依赖，原 [H6](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnmIV3VQb940ABQBCBmc4ZBd) 的重发问题归 [H11↔E15](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnmIV3VQb940ABQBCBmc4ZBd)；[E8](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnDKAD67YxVHcSnaRt7wrfMb)/[E9](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnDKAD67YxVHcSnaRt7wrfMb) 随商户关单功能取消归并 [H7↔E7](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnDKAD67YxVHcSnaRt7wrfMb)，补齐 H/E 镜像号，新增选品排序依赖 [H18↔E20](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnSvczJakqrXEXJAxaAAI1Sh)、暂定标题确认 [H19↔E21](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnBjXevvHIbvlzp6Y0XiVwXg)；历史平台配置措辞简化，不改变原决策时间；业务端展示范围明确为通过准入和校验的售卖房型（含直连与非直连），商户端在此基础上剔除直连；[§1.3](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnCqakf2P4EJvaQ7KUoQyeTu) 新增端到端泳道图；[§3.2](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnfzxEzUrRh6Qu4zuckYZL4d) 补充各场景的设计原因；[§3.1](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnEAydE2ZTtr6cbyN6UfH8Ef) 回复模板「已开房」覆盖直连系统，价格原因改为「价格或底价有误」，「酒店确认满房 / 无房」从误报中移出独立成项，新增 [H20↔E22](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnKc9RQZRgseIinMD3X3Bjwh)；正文长段落按要点拆分为带小标题的短段落，不改变口径；[§1.3](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnCqakf2P4EJvaQ7KUoQyeTu) 只保留端到端泳道图并以画板承载，删除同源全景流程图，图中浮层空态文案与 [EBK §3.1](https://trip.larkenterprise.com/docx/SBjbdzZIaoNnqoxzsdlcKAbrnch#doxcnuCFVsp1JegHkgwEsrLsKXd) 对齐；关联 EBK v0.11；依据评审评论，[§2.1](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnOkc4pEd9c60mbBPNmhRmzg) 补充一条任务对应多个售卖房型，「商户经营指导(N)」统一指 HT 母酒店卡片入口，[§2.3](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcndPk0rWMCX59UClZBBcfyve) 业商可见范围改为按母基下售卖房型构成说明，非直连售卖房型全部不可操作时商户卡片移除该母基、无剩余母基则直接消失，泳道图同步卡片列母基及入住日、浮层传售卖房型 ID；对接人按 [§0](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnIfTKtWgCNi8yODTgQkJGuc) 名单统一：HT 为芮欣耀、tangyu、胡文、闫卓文，经营指导为芮欣耀、胡文、闫卓文、魏莹莹，房态组件与浮层为朱善亚；已关闭决策的参与人保持原记录。 |
+- [新增] 文首
+  - 改后 L33: | v0.18 | 2026-11-25 | 芮欣耀 | 依据 11-24 直连/非直连专题会、会后产研群结论及吴兆龙《房态开房状态》与确认，与 EBK v0.16 对齐：① 关闭 H17↔E11：不可操作的直连售卖房型「展示但只读」本期不做、组件后续也不规划，删除全文相关保留语（§0、§1.3、§1.4、§2.1、§2.3、§3.2、§6、附录 A）；② 明确本期按「是否全直连售卖房型」分流两个被动流程（可操作 = 非直连；§0、§2.1、§2.3），并补充拆分原因（§0、H8↔E10）；③ H21↔E23 改写为进阶项「商户有权限操作的直连售卖房型」并明确调研分工；④ §1.4「是否商户可操作房态」改为进阶指标（未提供时按「是否直连」过滤），删除两行建议值，必传项改为 9 项；⑤ 房态 / 房量建议值改由经营指导在打开浮层时按实时房态、房量给出（规则见 EBK §3.1），H9↔E12 关闭移入 §6.3；⑥ §2.3 写明二次校验查实时房态和房量；H6↔E19 只保留二次校验发现已可订后是否触发结单待确认，H12↔E1 去掉建议值交付；⑦ §1.3 泳道图同步；HT 列表、详情与回复模板不变。 |
+- [删除] 文首
+  - 改前 L33: |  |  |  |  |
+- [改] 1. 背景、目标与业商协同全景 › 1.4 上游需为每条任务提供的数据
+  - 改前 L168: |-|-|-|-|-|
+  - 改后 L168: | --- | --- | --- | --- | --- |
+- [改] 1. 背景、目标与业商协同全景 › 1.4 上游需为每条任务提供的数据
+  - 改前 L175: | 任务 | 友商信息 | 必传（被动流程） | 列表展示友商（比对来源）、友商基础房型 ID、友商基础房型名称、获取时间（不展示友商子房型名称，不展示截图与抓取价格）；详情页另展示友商酒店 ID 与名称、友商子房型名称、查询时间；不展示未自动开房原因 | 不使用 |
+  - 改后 L175: | 任务 | 友商信息 | 必传（被动流程） | 列表展示：友商（比对来源）、友商基础房型 ID、友商基础房型名称、获取时间 列表不展示：友商子房型名称、截图、抓取价格 详情页另展示：友商酒店 ID 与名称、友商子房型名称、查询时间 不展示：未自动开房原因 | 不使用 |
+- [改] 1. 背景、目标与业商协同全景 › 1.4 上游需为每条任务提供的数据
+  - 改前 L176: | 任务 | 外呼明细（外呼结果、外呼时间、callId；智能外呼巡房详情另含联系电话、场景） | 有则传（纯业务/全直连不传） | 被动「业商双发」列表与详情展示外呼结果、外呼时间与 callId（无结果留空，外呼结束后更新同一任务）；「智能外呼巡房」列表展示外呼时间与外呼结果，详情另展示联系电话、场景与 callId；被动「纯业务」不展示 | 不使用 |
+  - 改后 L176: | 任务 | 外呼明细（外呼结果、外呼时间、callId；智能外呼巡房详情另含联系电话、场景） | 有则传（纯业务/全直连不传） | 被动「业商双发」：列表与详情展示外呼结果、外呼时间、callId（无结果留空，外呼结束后更新同一任务） 「智能外呼巡房」：列表展示外呼时间、外呼结果；详情另展示联系电话、场景、callId 被动「纯业务」：不展示 | 不使用 |
+- [改] 2. 任务承接、单行任务表与开房决策体验 › 2.2 母酒店卡片、任务标题子卡片、单行任务表与任务详情页
+  - 改前 L212: **交互原型**：下方为 [HT 业务任务流高保真原型](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnhod0fiyYgz1FEiDJFqbjPL)，以本 PRD 为准。
+  - 改后 L212: **交互原型**：下方为 [HT 业务任务流高保真原型](https://trip.larkenterprise.com/docx/BpWPdPwa8oQ6rJxWmqVcMODWnFc#doxcnLWWxLqPxuYHxEJLkjTPkPh)，以本 PRD 为准。
+- [改] 2. 任务承接、单行任务表与开房决策体验 › 2.2 母酒店卡片、任务标题子卡片、单行任务表与任务详情页
+  - 改前 L214: > 〔嵌入原型〕HT 业务任务流高保真交互原型（v0.17）：母酒店卡片、业商双发（7列含外呼时间/callId）/仅业务（6列无外呼）/智能外呼巡房（拆列+修改房价房态与联系酒店）三张子卡片、操作指南与对齐现网「上面内容+下面表格明细」结构的任务详情页预览；以本 PRD 为准。
+  - 改后 L214: > 〔嵌入原型〕HT 业务任务流高保真交互原型（v0.18）：母酒店卡片、业商双发（7列含外呼时间/callId）/仅业务（6列无外呼）/智能外呼巡房（拆列+修改房价房态与联系酒店）三张子卡片、操作指南与对齐现网「上面内容+下面表格明细」结构的任务详情页预览；以 HT PRD v0.18 / EBK PRD v0.16 为准。
+- [新增] 6. 待确认事项与上游依赖 › 6.3 已关闭决策
+  - 改后 L499: | **H9 ↔ E12** | 房态 / 房量建议值不由上游提供，改由经营指导在打开浮层时按售卖房型查询实时房态和房量后给出（11-24 会后产研群）：满房建议改为有房；限量且剩余为 0 建议房量设为 1；FreeSale、可超售只建议改房态；非保留房按限量处理；有房且还能卖的不给建议、不传浮层。规则见 EBK PRD §3.1，依据吴兆龙《房态开房状态》及其 11-25 确认；数仓不提供量态具体值，组件对未传建议的一项展示真实值。 | 吴兆龙、高文韬、胡文、邓鑫、申哲铭、史传富 |
+- [新增] 6. 待确认事项与上游依赖 › 6.3 已关闭决策
+  - 改后 L501: | **H17 ↔ E11** | 不可操作的直连售卖房型「展示但只读」本期不做，组件后续也不规划：组件不区分直连和非直连，权限过滤在传给组件前完成，浮层不展示不可操作的售卖房型（11-24 专题会）。 | 申哲铭、朱善亚、吴兆龙、高文韬、朱飞、钱若楠 |
+
+## 原型 · HT 高保真原型
+### 状态：默认：任务列表（画面 text，2 处，约 74% 有变化）
+- 变化点 1 [新增] 新增「HT 原型 v0.18」、新增「任务列表（三子卡片）」 等 7 处文字
+- 变化点 2 [改] 「原型示例」→「原型示例 v0.18」、「以 HT v0.17 / EBK …」→「以 HT PRD v0.18 / …」
+- 文字 [新增] 改前: None ｜ 改后: HT 原型 v0.18
+- 文字 [新增] 改前: None ｜ 改后: 任务列表（三子卡片）
+- 文字 [新增] 改前: None ｜ 改后: 详情：劣势·业商双发
+- 文字 [新增] 改前: None ｜ 改后: 详情：劣势·仅业务
+- 文字 [新增] 改前: None ｜ 改后: 详情：智能外呼巡房
+- 文字 [新增] 改前: None ｜ 改后: 批处理回复
+- 文字 [新增] 改前: None ｜ 改后: 商户经营指导
+- 文字 [改] 改前: 原型示例 ｜ 改后: 原型示例 v0.18（所在：原型示例 v0.18 以 HT PRD v0.18 / EBK PRD v0.16 为准（点击列表中的任务ID或上方切…）
+- 文字 [改] 改前: 以 HT v0.17 / EBK v0.15 为准（点击任务ID看详情页） ｜ 改后: 以 HT PRD v0.18 / EBK PRD v0.16 为准（点击列表中的任务ID或上方切换条可查看 3 种任务详情页）
+### 状态：业商双发 · 批量处理回复（画面 text，15 处，约 100% 有变化）
+- 变化点 1 [改] 新增「HT 原型 v0.18」、新增「任务列表（三子卡片）」 等 7 处文字
+- 变化点 2 [删除] 删除「✕」
+- 变化点 3 [改] 「原型示例」→「原型示例 v0.18」、「以 HT v0.17 / EBK …」→「以 HT PRD v0.18 / …」
+- 变化点 4 [删除] 删除「ⓘ」、删除「大家好，新版任务流已上线，支持一次…」 等 145 处文字
+- 变化点 5 [删除] 删除「退回旧页面」、删除「自己 (TR056269)」 等 13 处文字
+- 变化点 6 [新增] 新增「← 返回任务列表」
+- 变化点 7 [删除] 删除「×」
+- 变化点 8 [删除] 删除「×」、删除「智能外呼巡房（共 ）」 等 4 处文字
+- 变化点 9 [删除] 删除「房态劣势」、删除「×」
+- 变化点 10 [删除] 删除「更多筛选项 ▾」
+- 变化点 11 [删除] 删除「添加待办」、删除「当前任务 ▾」 等 29 处文字
+- 变化点 12 [删除] 删除「任务标签」
+- 变化点 13 [删除] 删除「结算任务」
+- 变化点 14 [删除] 删除「有房但不同意系统打开」、删除「有房但不同意系统打开」
+- 变化点 15 [删除] 删除「大理桃溪梦蝶秘境庄园」、删除「📞」 等 13 处文字
+- 文字 [改] 改前: 全房型房态劣势 · 业商双发 ｜ 改后: 详情：劣势·业商双发
+- 文字 [改] 改前: 全房型房态劣势 · 仅业务 ｜ 改后: 详情：劣势·仅业务
+- 文字 [改] 改前: 智能外呼巡房 ｜ 改后: 详情：智能外呼巡房
+- 文字 [改] 改前: 批量处理 ｜ 改后: 批处理回复
+- 文字 [改] 改前: 商户经营指导(1) ｜ 改后: 商户经营指导
+- 文字 [删除] 改前: ✕ ｜ 改后: None
+- 文字 [删除] 改前: ⓘ ｜ 改后: None
+- 文字 [删除] 改前: 大家好，新版任务流已上线，支持一次性查看并处理酒店的所有任务与待办 ｜ 改后: None
+- 文字 [删除] 改前: 退回旧页面 ｜ 改后: None
+- 文字 [删除] 改前: 任务与待办(10501776) ｜ 改后: None
+- 文字 [删除] 改前: 待办(21848) ｜ 改后: None
+- 文字 [删除] 改前: 详情 ▾ ｜ 改后: None
+- 文字 [删除] 改前: 自己 (TR056269) ｜ 改后: None
+- 文字 [新增] 改前: None ｜ 改后: ← 返回任务列表
+- 文字 [删除] 改前: ▾ ｜ 改后: None
+- 文字 [删除] 改前: 价格劣势 ｜ 改后: None
+- 文字 [删除] 改前: 房态劣势 ｜ 改后: None
+- 文字 [删除] 改前: 预订通知 ｜ 改后: None
+- 文字 [删除] 改前: 审核任务 ｜ 改后: None
+- 文字 [删除] 改前: 其他任务 ｜ 改后: None
+- 文字 [删除] 改前: 拜访待办 ｜ 改后: None
+- 文字 [删除] 改前: 商机待办 ｜ 改后: None
+- 文字 [删除] 改前: › ｜ 改后: None
+- 文字 [删除] 改前: › ｜ 改后: None
+- 文字 [删除] 改前: › ｜ 改后: None
+- 文字 [删除] 改前: › ｜ 改后: None
+- 文字 [删除] 改前: › ｜ 改后: None
+- 文字 [删除] 改前: › ｜ 改后: None
+- 文字 [删除] 改前: › ｜ 改后: None
+- 文字 [删除] 改前: › ｜ 改后: None
+- 文字 [删除] 改前: 161585 ｜ 改后: None
+- 文字 [删除] 改前: 57197 ｜ 改后: None
+- 文字 [删除] 改前: 2150 ｜ 改后: None
+- 文字 [删除] 改前: 1126147 ｜ 改后: None
+- 文字 [删除] 改前: 4568 ｜ 改后: None
+- 文字 [删除] 改前: 9128783 ｜ 改后: None
+- 文字 [删除] 改前: 16557 ｜ 改后: None
+- 文字 [删除] 改前: 4789 ｜ 改后: None
+- 文字 [删除] 改前: 酒店ID/名称 ｜ 改后: None
+- 文字 [删除] 改前: 任务标题 ｜ 改后: None
+- 文字 [删除] 改前: 酒店ID/名称 ｜ 改后: None
+- 文字 [删除] 改前: × ｜ 改后: None
+- 文字 [删除] 改前: × ｜ 改后: None
+- 文字 [删除] 改前: 智能外呼巡房（共 ） ｜ 改后: None（所在：智能外呼巡房（共 24,732））
+- 文字 [删除] 改前: 24,732 ｜ 改后: None（所在：智能外呼巡房（共 24,732））
+- 文字 [删除] 改前: × ｜ 改后: None
+- 文字 [删除] 改前: 房态劣势 ｜ 改后: None（所在：房态劣势 ×）
+- 文字 [删除] 改前: × ｜ 改后: None
+- 文字 [删除] 改前: 更多筛选项 ▾ ｜ 改后: None
+- 文字 [删除] 改前: 搜 索 ｜ 改后: None
+- 文字 [删除] 改前: 清 空 ｜ 改后: None
+- 文字 [删除] 改前: 任务状态： ｜ 改后: None（所在：任务状态： 待处理）
+- 文字 [删除] 改前: 待处理 ｜ 改后: None
+- 文字 [删除] 改前: 任务标题： ｜ 改后: None（所在：任务标题： 全房型房态劣势 · 业商双发 / 全房型房态劣势 · 仅业务 / 智能外呼巡房 ×）
+- 文字 [删除] 改前: 全房型房态劣势 · 业商双发 / 全房型房态劣势 · 仅业务 / 智能外呼巡房 ｜ 改后: None
+- 文字 [删除] 改前: × ｜ 改后: None
+- 文字 [删除] 改前: 任务标签： ｜ 改后: None（所在：任务标签： 房态劣势 ×）
+- 文字 [删除] 改前: 房态劣势 ｜ 改后: None
+- 文字 [删除] 改前: × ｜ 改后: None
+- 文字 [删除] 改前: + 保存为筛选项 ｜ 改后: None
+- 文字 [删除] 改前: 任务列表更新于: 23:36:48 ↻ ｜ 改后: None
+- 文字 [删除] 改前: 按任务标题聚合 ｜ 改后: None
+- 文字 [删除] 改前: 按酒店聚合 ｜ 改后: None
+- 文字 [删除] 改前: 任务明细 ｜ 改后: None
+- 文字 [删除] 改前: 添加待办 ｜ 改后: None
+- 文字 [删除] 改前: 上海外滩茂悦大酒店 ｜ 改后: None
+- 文字 [删除] 改前: 当前任务 ▾ ｜ 改后: None
+- 文字 [删除] 改前: 📞 ｜ 改后: None
+- 文字 [删除] 改前: 总任务数 ｜ 改后: None（所在：总任务数 6）
+- 文字 [删除] 改前: 6 ｜ 改后: None（所在：总任务数 6）
+- 文字 [删除] 改前: 总任务价值 ｜ 改后: None（所在：总任务价值 4,903.3）
+- 文字 [删除] 改前: 4,903.3 ｜ 改后: None（所在：总任务价值 4,903.3）
+- 文字 [删除] 改前: 跳转到 ｜ 改后: None
+- 文字 [删除] 改前: 酒店档案 ｜ 改后: None
+- 文字 [删除] 改前: | ｜ 改后: None
+- 文字 [删除] 改前: Ctrip官网 ｜ 改后: None
+- 文字 [删除] 改前: | ｜ 改后: None
+- 文字 [删除] 改前: Trip官网 ｜ 改后: None
+- 文字 [删除] 改前: | ｜ 改后: None
+- 文字 [删除] 改前: A ｜ 改后: None
+- 文字 [删除] 改前: 425378,母酒店,5星,上海 ｜ 改后: None
+- 文字 [删除] 改前: 📋 ｜ 改后: None
+- 文字 [删除] 改前: 🏷️ 凯悦 ｜ 改后: None
+- 文字 [删除] 改前: 📋 ｜ 改后: None
+- 文字 [删除] 改前: 全房型房态劣势 · 业商双发 ｜ 改后: None
+- 文字 [删除] 改前: 总任务数 ｜ 改后: None（所在：总任务数 3）
+- 文字 [删除] 改前: 3 ｜ 改后: None（所在：总任务数 3）
+- 文字 [删除] 改前: 任务价值 ｜ 改后: None（所在：任务价值 3,620.0）
+- 文字 [删除] 改前: 3,620.0 ｜ 改后: None（所在：任务价值 3,620.0）
+- 文字 [删除] 改前: 刷新 ｜ 改后: None
+- 文字 [删除] 改前: 提交匹配纠错 ｜ 改后: None
+- 文字 [删除] 改前: 批量暂缓 ｜ 改后: None
+- 文字 [删除] 改前: 批量跟进 ｜ 改后: None
+- 文字 [删除] 改前: 联系酒店 ｜ 改后: None
+- 文字 [删除] 改前: 📖 操作指南 ｜ 改后: None
+- 文字 [删除] 改前: 任务标签 ｜ 改后: None
+- 文字 [删除] 改前: 全选▾ ｜ 改后: None
+- 文字 [删除] 改前: 携程物理房型 ｜ 改后: None
+- 文字 [删除] 改前: 入住日期 ｜ 改后: None
+- 文字 [删除] 改前: 友商有房（触发证据） ｜ 改后: None
+- 文字 [删除] 改前: 智能外呼结果 ｜ 改后: None
+- 文字 [删除] 改前: 任务ID ｜ 改后: None
+- 文字 [删除] 改前: 操作 ｜ 改后: None
+- 文字 [删除] 改前: 凯悦大床房 ｜ 改后: None
+- 文字 [删除] 改前: MT ｜ 改后: None
+- 文字 [删除] 改前: 有房但要求自己去后台开 ｜ 改后: None
+- 文字 [删除] 改前: 获取时间: 29日上午 ｜ 改后: None
+- 文字 [删除] 改前: 基础房型ID: 2af430086e16cc3d... ｜ 改后: None
+- 文字 [删除] 改前: 现在处理 ｜ 改后: None
+- 文字 [删除] 改前: 2026-10-29 ｜ 改后: None
+- 文字 [删除] 改前: 1730354169 ｜ 改后: None
+- 文字 [删除] 改前: 外呼时间 10-29 10:15 ｜ 改后: None
+- 文字 [删除] 改前: 修改房价房态 ｜ 改后: None
+- 文字 [删除] 改前: 凯悦江景大床房 ｜ 改后: None
+- 文字 [删除] 改前: DY ｜ 改后: None
+- 文字 [删除] 改前: callId 202611110381 ｜ 改后: None
+- 文字 [删除] 改前: 150520064 ｜ 改后: None
+- 文字 [删除] 改前: 获取时间: 29日上午 ｜ 改后: None
+- 文字 [删除] 改前: 基础房型ID: 8c91d4207b31a8f2... ｜ 改后: None
+- 文字 [删除] 改前: 凯悦大床房 ｜ 改后: None
+- 文字 [删除] 改前: 有房但要求自己去后台开 ｜ 改后: None
+- 文字 [删除] 改前: 现在处理 ｜ 改后: None
+- 文字 [删除] 改前: 凯悦江景大床房 ｜ 改后: None
+- 文字 [删除] 改前: DY ｜ 改后: None
+- 文字 [删除] 改前: 2026-10-31 ｜ 改后: None
+- 文字 [删除] 改前: 1730354171 ｜ 改后: None
+- 文字 [删除] 改前: 外呼时间 10-29 10:15 ｜ 改后: None
+- 文字 [删除] 改前: 修改房价房态 ｜ 改后: None
+- 文字 [删除] 改前: 获取时间: 29日上午 ｜ 改后: None
+- 文字 [删除] 改前: 基础房型ID: 8c91d4207b31a8f2... ｜ 改后: None
+- 文字 [删除] 改前: callId 202611110381 ｜ 改后: None
+- 文字 [删除] 改前: 结算任务 ｜ 改后: None
+- 文字 [删除] 改前: 前台无法决定 · 需联系店长 ｜ 改后: None
+- 文字 [删除] 改前: 现在处理 ｜ 改后: None
+- 文字 [删除] 改前: 150520750 ｜ 改后: None
+- 文字 [删除] 改前: 凯悦双床房 ｜ 改后: None
+- 文字 [删除] 改前: MT ｜ 改后: None
+- 文字 [删除] 改前: 2026-10-29 ｜ 改后: None
+- 文字 [删除] 改前: 1730354175 ｜ 改后: None
+- 文字 [删除] 改前: 外呼时间 10-29 11:08 ｜ 改后: None
+- 文字 [删除] 改前: 凯悦双床房 ｜ 改后: None
+- 文字 [删除] 改前: 获取时间: 29日中午 ｜ 改后: None
+- 文字 [删除] 改前: 修改房价房态 ｜ 改后: None
+- 文字 [删除] 改前: 基础房型ID: 7bc056bf3e1ae8f2... ｜ 改后: None
+- 文字 [删除] 改前: callId 202611110392 ｜ 改后: None
+- 文字 [删除] 改前: 全房型房态劣势 · 仅业务 ｜ 改后: None
+- 文字 [删除] 改前: 📋 ｜ 改后: None
+- 文字 [删除] 改前: 总任务数 ｜ 改后: None（所在：总任务数 1）
+- 文字 [删除] 改前: 1 ｜ 改后: None（所在：总任务数 1）
+- 文字 [删除] 改前: 任务价值 ｜ 改后: None（所在：任务价值 1,133.5）
+- 文字 [删除] 改前: 1,133.5 ｜ 改后: None（所在：任务价值 1,133.5）
+- 文字 [删除] 改前: 刷新 ｜ 改后: None
+- 文字 [删除] 改前: 提交匹配纠错 ｜ 改后: None
+- 文字 [删除] 改前: 批量处理 ｜ 改后: None
+- 文字 [删除] 改前: 批量暂缓 ｜ 改后: None
+- 文字 [删除] 改前: 批量跟进 ｜ 改后: None
+- 文字 [删除] 改前: 联系酒店 ｜ 改后: None
+- 文字 [删除] 改前: 📖 操作指南 ｜ 改后: None
+- 文字 [删除] 改前: 全选▾ ｜ 改后: None
+- 文字 [删除] 改前: 携程物理房型 ｜ 改后: None
+- 文字 [删除] 改前: 入住日期 ｜ 改后: None
+- 文字 [删除] 改前: 友商有房（触发证据） ｜ 改后: None
+- 文字 [删除] 改前: 任务ID ｜ 改后: None
+- 文字 [删除] 改前: 操作 ｜ 改后: None
+- 文字 [删除] 改前: 现在处理 ｜ 改后: None
+- 文字 [删除] 改前: 150521557 ｜ 改后: None
+- 文字 [删除] 改前: 外滩景观大床房 ｜ 改后: None
+- 文字 [删除] 改前: MT ｜ 改后: None
+- 文字 [删除] 改前: 2026-10-29 ｜ 改后: None
+- 文字 [删除] 改前: 1730354188 ｜ 改后: None
+- 文字 [删除] 改前: 外滩景观大床 ｜ 改后: None
+- 文字 [删除] 改前: 修改房价房态 ｜ 改后: None
+- 文字 [删除] 改前: 获取时间: 29日下午 ｜ 改后: None
+- 文字 [删除] 改前: 基础房型ID: 4de2109ab88f31c6... ｜ 改后: None
+- 文字 [删除] 改前: 📋 ｜ 改后: None
+- 文字 [删除] 改前: 总任务数 ｜ 改后: None（所在：总任务数 2）
+- 文字 [删除] 改前: 2 ｜ 改后: None（所在：总任务数 2）
+- 文字 [删除] 改前: 任务价值 ｜ 改后: None（所在：任务价值 149.8）
+- 文字 [删除] 改前: 149.8 ｜ 改后: None（所在：任务价值 149.8）
+- 文字 [删除] 改前: 刷新 ｜ 改后: None
+- 文字 [删除] 改前: 批量处理 ｜ 改后: None
+- 文字 [删除] 改前: 批量暂缓 ｜ 改后: None
+- 文字 [删除] 改前: 批量跟进 ｜ 改后: None
+- 文字 [删除] 改前: 联系酒店 ｜ 改后: None
+- 文字 [删除] 改前: 📖 操作指南 ｜ 改后: None
+- 文字 [删除] 改前: 全选▾ ｜ 改后: None
+- 文字 [删除] 改前: 携程物理房型 ｜ 改后: None
+- 文字 [删除] 改前: 入住日期 ｜ 改后: None
+- 文字 [删除] 改前: 外呼时间 ｜ 改后: None
+- 文字 [删除] 改前: 外呼结果 ｜ 改后: None
+- 文字 [删除] 改前: 任务ID ｜ 改后: None
+- 文字 [删除] 改前: 操作 ｜ 改后: None
+- 文字 [删除] 改前: 现在处理 ｜ 改后: None
+- 文字 [删除] 改前: 有房但不同意系统打开 ｜ 改后: None
+- 文字 [删除] 改前: 2026-10-30 ｜ 改后: None
+- 文字 [删除] 改前: 10-29 09:41 ｜ 改后: None
+- 文字 [删除] 改前: 1730354201 ｜ 改后: None
+- 文字 [删除] 改前: 修改房价房态 ｜ 改后: None
+- 文字 [删除] 改前: 150520999 ｜ 改后: None
+- 文字 [删除] 改前: 凯悦行政套房 ｜ 改后: None
+- 文字 [删除] 改前: 现在处理 ｜ 改后: None
+- 文字 [删除] 改前: 有房但不同意系统打开 ｜ 改后: None
+- 文字 [删除] 改前: 2026-10-31 ｜ 改后: None
+- 文字 [删除] 改前: 10-29 09:41 ｜ 改后: None
+- 文字 [删除] 改前: 1730354202 ｜ 改后: None
+- 文字 [删除] 改前: 修改房价房态 ｜ 改后: None
+- 文字 [删除] 改前: 大理桃溪梦蝶秘境庄园 ｜ 改后: None
+- 文字 [删除] 改前: 📞 ｜ 改后: None
+- 文字 [删除] 改前: 总任务数 ｜ 改后: None（所在：总任务数 2）
+- 文字 [删除] 改前: 2 ｜ 改后: None（所在：总任务数 2）
+- 文字 [删除] 改前: 总任务价值 ｜ 改后: None（所在：总任务价值 3,210.4）
+- 文字 [删除] 改前: 3,210.4 ｜ 改后: None（所在：总任务价值 3,210.4）
+- 文字 [删除] 改前: 686412,母酒店,5星,大理市 ｜ 改后: None
+- 文字 [删除] 改前: ⌄ ｜ 改后: None
+- 文字 [删除] 改前: B ｜ 改后: None
+- 文字 [删除] 改前: 总计 条 ｜ 改后: None（所在：总计 24,732 条）
+- 文字 [删除] 改前: 24,732 ｜ 改后: None（所在：总计 24,732 条）
+- 文字 [删除] 改前: ‹ ｜ 改后: None
+- 文字 [删除] 改前: › ｜ 改后: None
+- 另有 4 处文字与前面状态重复
+
+## 原型 · 端到端泳道图（交互版）
+### 状态：泳道图首屏（画面 text，5 处，约 90% 有变化）
+- 变化点 1 [改] 「…否直连」「是否商户可操作房态」两标…」→「…否直连」标签（本期可操作＝非直连；…」
+- 变化点 2 [改] 「…A（带可操作标签与建议值）」→「…A（带售卖房型与直连标签，不带建议…」
+- 变化点 3 [改] 「在「业商双发」内按「是否商户可操作…」→「在「业商双发」内过滤：A 保留可操…」
+- 变化点 4 [改] 「…经营指导做实时可订二次校验，只传可…」→「…经营指导查实时房态、房量做二次校验…」、新增「点「马上行动」」
+- 变化点 5 [改] 「97%」→「96%」
+- 文字 [改] 改前: 每个售卖房型带「是否直连」「是否商户可操作房态」两标签（本期默认可操作＝非直连）上游按任务是否含可操作售卖房型打标分流；本期不做排序与数量上限，房态／房量建议值供给方待定 ｜ 改后: 每个售卖房型带「是否直连」标签（本期可操作＝非直连；「是否商户可操作房态」为进阶指标，见 H21↔E23）上游按是否全直连打标分流；本期不做排序与数量上限；上游不提供房态／房量建议值
+- 文字 [改] 改前: 「业商双发」processId 下发 A（带可操作标签与建议值） ｜ 改后: 「业商双发」processId 下发 A（带售卖房型与直连标签，不带建议值）
+- 文字 [改] 改前: 在「业商双发」内按「是否商户可操作房态」过滤：A 保留 A1，剔除不可操作 A2（本期默认不展示，是否只读见 H17↔E11） ｜ 改后: 在「业商双发」内过滤：A 保留可操作 A1，剔除不可操作 A2（不展示，也不做只读）
+- 文字 [改] 改前: 阶段 2 · 商户改房态／房量【经营指导做实时可订二次校验，只传可操作售卖房型和建议值】 ｜ 改后: 阶段 2 · 商户改房态／房量【经营指导查实时房态、房量做二次校验并给出建议值，只传需要处理的可操作售卖房型】
+- 文字 [改] 改前: 97% ｜ 改后: 96%
+- 文字 [新增] 改前: None ｜ 改后: 点「马上行动」
+
+## 图 · 端到端泳道图（画板）
+### 图片（画面 same，0 处，约 0% 有变化）

@@ -1,0 +1,90 @@
+{
+  "title": "房态 3.0 · HT PRD v0.17 → v0.18 变更档案（含视觉资产）",
+  "repo": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/repos-v2/ht",
+  "base": "45cff396d5d8eca4ca33d453eb9038bc82e91582",
+  "head": "f4e87c35aff66ae639c870f6851bc0190d63d21e",
+  "base_label": "HT PRD v0.17 checkpoint",
+  "head_label": "HT PRD v0.18 checkpoint",
+  "summary": "ht-v017-v018-visual.summary.md",
+  "texts": [
+    {
+      "label": "HT PRD正文",
+      "path": "prd.md"
+    }
+  ],
+  "prototypes": [
+    {
+      "id": "prototype",
+      "label": "嵌入式高保真原型",
+      "path": "visual/prototype.html",
+      "viewport": [
+        1440,
+        1600
+      ],
+      "states": [
+        {
+          "id": "default",
+          "label": "默认页：任务列表与首屏",
+          "js": ""
+        },
+        {
+          "id": "batch",
+          "label": "业商双发 · 批量处理回复弹窗/面板",
+          "js": "try{openBatchModal('dual')}catch(e){try{openBatchModal()}catch(e2){}}",
+          "viewport": [
+            1440,
+            1800
+          ],
+          "full_page": false
+        },
+        {
+          "id": "guide",
+          "label": "操作指南弹窗",
+          "js": "try{openGuideModal('passive')}catch(e){}",
+          "viewport": [
+            1440,
+            1800
+          ],
+          "full_page": false
+        },
+        {
+          "id": "ebkdrawer",
+          "label": "商户经营指导抽屉预览",
+          "js": "try{closeAllOverlays&&closeAllOverlays()}catch(e){};try{openEbkDrawer()}catch(e){}",
+          "viewport": [
+            1440,
+            1800
+          ],
+          "full_page": false
+        },
+        {
+          "id": "detail",
+          "label": "任务详情页/单行任务弹窗",
+          "js": "try{openDetailModal('dual','1730354169')}catch(e){try{openDetailModal('patrol')}catch(e2){try{openSingleModal('1730354169')}catch(e3){}}}",
+          "viewport": [
+            1440,
+            1800
+          ],
+          "full_page": false
+        }
+      ]
+    },
+    {
+      "id": "swimlane",
+      "label": "端到端泳道图 / 画板内容",
+      "path": "visual/swimlane.html",
+      "viewport": [
+        1440,
+        1100
+      ],
+      "states": [
+        {
+          "id": "default",
+          "label": "泳道图首屏与全图",
+          "js": ""
+        }
+      ]
+    }
+  ],
+  "diagrams": []
+}

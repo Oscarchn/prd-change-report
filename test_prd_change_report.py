@@ -1,0 +1,304 @@
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+import prd_change_report as r
+
+
+def page(blocks, width=200):
+    """Stack labelled colour blocks on white, 10px apart, as a stand-in for a screenshot."""
+    height = sum(h for _, h in blocks) + 10 * (len(blocks) + 1)
+    im = Image.new('RGB', (width, height), 'white')
+    d, y = ImageDraw.Draw(im), 10
+    for color, h in blocks:
+        d.rectangle((20, y, 120, y + h - 1), fill=color)
+        d.line((20, y, 120, y + h - 1), fill='black')  # make every row of the block distinct
+        y += h + 10
+    return im
+
+
+class TextDiff(unittest.TestCase):
+    def test_changes_are_classified_and_placed_in_their_section(self):
+        a = ['# 文档', '## 一、范围', '本期只做非直连房型。', '保留这一行。', '## 二、规则', '删掉这一行的内容。']
+        b = ['# 文档', '## 一、范围', '本期只做非直连和直连房型。', '保留这一行。', '新增一行说明。', '## 二、规则']
+        got = [(c['kind'], r.section_of(c['path'])) for c in r.diff_markdown(a, b)]
+        self.assertEqual(got, [('mod', '一、范围'), ('add', '一、范围'), ('del', '二、规则')])
+
+    def test_whitespace_only_edits_are_ignored(self):
+        self.assertEqual(r.diff_lines(['a', '', 'b'], ['a', 'b', '']), [])
+
+    def test_heading_inside_code_fence_is_not_a_section(self):
+        paths = r.heading_paths(['## 真标题', '```', '# 注释', '```', '正文'])
+        self.assertEqual(paths[-1], ('真标题',))
+
+    def test_inline_diff_marks_only_the_changed_run(self):
+        old, new = r.inline_diff('建议房量设为 1 间', '建议房量设为 2 间')
+        self.assertEqual(old, '建议房量设为 <del>1</del> 间')
+        self.assertEqual(new, '建议房量设为 <ins>2</ins> 间')
+
+    def test_inline_diff_escapes_html(self):
+        old, new = r.inline_diff('<b>旧</b>', '<b>新</b>')
+        self.assertNotIn('<b>', old + new)
+
+
+class ImageDiff(unittest.TestCase):
+    def test_identical_images_have_no_bands(self):
+        im = page([('red', 30), ('blue', 40)])
+        self.assertEqual(r.image_bands(im, im.copy()), [])
+
+    def test_inserted_block_is_one_band_and_shifted_content_is_not_reported(self):
+        before = page([('red', 30), ('blue', 40)])
+        after = page([('red', 30), ('green', 50), ('blue', 40)])
+        bands = r.image_bands(before, after)
+        self.assertEqual(len(bands), 1)
+        a0, a1, b0, b1 = bands[0]
+        self.assertEqual(a1 - a0, 0)
+        # The green block sits at rows 50-99; which neighbouring 10px gap joins the band is arbitrary.
+        self.assertLessEqual(b0, 50)
+        self.assertGreaterEqual(b1, 100)
+        self.assertLessEqual(b1 - b0, 60)
+
+    def test_unchanged_panel_does_not_hide_a_shift_in_the_other_panel(self):
+        left = [('red', 30), ('blue', 40), ('red', 30)]
+        before = Image.new('RGB', (400, 300), 'white')
+        after = before.copy()
+        before.paste(page(left), (0, 0))
+        after.paste(page(left), (0, 0))
+        before.paste(page([('blue', 40)]), (200, 0))
+        after.paste(page([('green', 50), ('blue', 40)]), (200, 0))
+        res_dir = Path(tempfile.mkdtemp())
+        res = r.compare_images(before, after, res_dir, 't')
+        self.assertEqual([s['kind'] for s in res['spots']], ['add'])
+        self.assertLess(res['ratio'], 0.2)
+
+    def test_one_pixel_drift_is_noise_but_a_recolour_is_not(self):
+        before = page([('red', 30), ('blue', 40)])
+        drift = before.copy()
+        drift.paste(before.crop((0, 61, 200, 100)), (0, 60))  # lower part of the blue block moves up 1px
+        self.assertTrue(all(r.is_shift_noise(before, drift, b) for b in r.image_bands(before, drift)))
+        recolour = before.copy()
+        ImageDraw.Draw(recolour).rectangle((60, 55, 80, 65), fill='yellow')
+        self.assertFalse(any(r.is_shift_noise(before, recolour, b) for b in r.image_bands(before, recolour)))
+
+    def test_changed_block_reports_its_horizontal_extent(self):
+        before = page([('red', 30), ('blue', 40)])
+        after = before.copy()
+        ImageDraw.Draw(after).rectangle((60, 55, 80, 65), fill='yellow')
+        bands = r.image_bands(before, after)
+        self.assertEqual(len(bands), 1)
+        self.assertEqual(r.band_xrange(before, after, bands[0]), (60, 81))
+
+
+class Summary(unittest.TestCase):
+    def test_mini_markdown_escapes_and_formats(self):
+        out = r.mini_markdown('## 结论\n- **重点** <script>\n1. 第一步')
+        self.assertIn('<h3>结论</h3>', out)
+        self.assertIn('<strong>重点</strong> &lt;script&gt;', out)
+        self.assertIn('<ol>', out)
+
+
+def item(t, x, y, w=60, h=16):
+    return {'t': t, 'c': '', 'b': [x, y, x + w, y + h]}
+
+
+class TextOnPicture(unittest.TestCase):
+    def test_moved_text_is_paired_and_only_real_edits_are_reported(self):
+        before = [item('标题', 10, 10), item('建议房量 1 间', 10, 40), item('旧提示', 10, 70), item('确定', 10, 100)]
+        after = [item('确定', 300, 400), item('标题', 300, 10), item('建议房量 2 间', 300, 40), item('新按钮', 300, 70)]
+        link, changes = r.match_items(before, after)
+        self.assertEqual(link[0], 1)
+        self.assertEqual(link[3], 0)
+        got = sorted((c['kind'], c['b'], c['a']) for c in changes)
+        self.assertEqual(got, [('add', None, 3), ('del', 2, None), ('mod', 1, 2)])
+
+    def test_repeated_labels_pair_in_reading_order(self):
+        before = [item('查看', 10, 10), item('查看', 10, 40)]
+        after = [item('查看', 10, 10), item('新增行', 10, 40), item('查看', 10, 70)]
+        link, changes = r.match_items(before, after)
+        self.assertEqual(link, [0, 2])
+        self.assertEqual([(c['kind'], c['a']) for c in changes], [('add', 1)])
+
+    def test_nearby_changes_become_one_spot_and_far_ones_stay_apart(self):
+        view = {'ib': [], 'ia': [[0, 0, 50, 16], [0, 20, 50, 36], [0, 500, 50, 516]],
+                'ch': [{'kind': 'add', 'b': None, 'a': i, 'old': None, 'new': f'n{i}'} for i in range(3)]}
+        spots = r.text_spots(view)
+        self.assertEqual(len(spots), 2)
+        self.assertEqual(spots[0]['a'], [0, 0, 50, 36])
+        self.assertEqual(spots[0]['kind'], 'add')
+
+    def test_redesigned_screen_is_located_by_text_not_pixels(self):
+        before = Image.new('RGB', (300, 200), 'white')
+        ImageDraw.Draw(before).rectangle((0, 0, 299, 199), fill='navy')
+        after = Image.new('RGB', (300, 200), 'white')
+        items = ([item('保留', 10, 10), item('删掉的', 10, 50)], [item('保留', 200, 150), item('新加的', 200, 20)])
+        res = r.compare_images(before, after, Path(tempfile.mkdtemp()), 't', items)
+        self.assertTrue(res['overall'])
+        self.assertEqual(res['mode'], 'text')
+        self.assertEqual(sorted(s['kind'] for s in res['spots']), ['add', 'del'])
+        self.assertEqual(res['view']['link'], [0, -1])
+
+    def test_text_boxes_follow_the_picture_when_widths_differ(self):
+        before = Image.new('RGB', (400, 100), 'white')
+        after = Image.new('RGB', (200, 100), 'white')
+        items = ([item('甲', 100, 20, 40, 20)], [item('乙', 10, 10)])
+        res = r.compare_images(before, after, Path(tempfile.mkdtemp()), 't', items)
+        self.assertTrue(res['resized'])
+        self.assertEqual(res['view']['ib'], [[50, 10, 70, 20]])
+
+
+class DraftConfig(unittest.TestCase):
+    def test_states_come_from_view_opening_onclicks_with_literal_args(self):
+        page = ('<button onclick="openBatchModal(\'dual\')">a</button>'
+                '<button onclick="openBatchModal(\'dual\')">dup</button>'
+                '<button onclick="showHtToast(\'hi\')">toast</button>'
+                '<button onclick="openRow(${row.id})">template</button>'
+                '<button onclick="closeDrawer()">close</button>'
+                '<button onclick="switchTab(\'done\', 2)">tab</button>')
+        got = [s['js'] for s in r.suggest_states(page)]
+        self.assertEqual(got, ['', "openBatchModal('dual')", "switchTab('done', 2)"])
+
+    def test_state_suggestions_are_capped(self):
+        page = ''.join(f'<a onclick="openX({i})"></a>' for i in range(20))
+        self.assertEqual(len(r.suggest_states(page, limit=3)), 4)
+
+class SnapshotFolders(unittest.TestCase):
+    def test_folders_work_as_versions_without_git(self):
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            for root, body in ((a, 'old'), (b, 'new')):
+                (Path(root) / 'prd.md').write_text(body)
+                (Path(root) / 'same.md').write_text('x')
+                (Path(root) / 'snapshot.json').write_text('{"revision": 7}')
+            (Path(b) / 'prototypes').mkdir()
+            (Path(b) / 'prototypes' / 'p.html').write_text('<p>')
+            self.assertTrue(r.is_snapshot(a))
+            self.assertEqual(r.read_version(None, a, 'prd.md'), b'old')
+            self.assertIsNone(r.read_version(None, a, 'prototypes/p.html'))
+            self.assertEqual(r.changed_files(None, a, b), ['prd.md', 'prototypes/p.html'])
+            self.assertEqual(r.describe_ref(None, a), '飞书 revision 7')
+
+    def test_relative_names_and_commits_are_not_snapshots(self):
+        self.assertFalse(r.is_snapshot('HEAD'))
+        self.assertFalse(r.is_snapshot(r.WORKTREE))
+        self.assertFalse(r.is_snapshot('pilots'))
+
+    def test_pair_ids_drop_the_shared_prefix(self):
+        used = set()
+        self.assertEqual(r.pair_id('HT v0.17', 'HT v0.18', 1, used), 'HT-v0.17-v0.18')
+        self.assertEqual(r.pair_id('旧版', '新版', 2, used), 'p02')
+
+
+class SingleFileReport(unittest.TestCase):
+    def test_viewer_images_are_inlined(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            (out / 'img').mkdir()
+            Image.new('RGB', (4, 4), 'red').save(out / 'img' / 'a.png')
+            _, html_text = r.Viewers(out).widget({'src': ['img/a.png', 'img/a.png']})
+            self.assertIn('data:image/png;base64,', html_text)
+            self.assertFalse(r.LOOSE_IMAGE.search(html_text))
+
+    def test_loose_image_reference_is_detected(self):
+        self.assertTrue(r.LOOSE_IMAGE.search('"src":["img/p1-s0-before.png"'))
+        self.assertFalse(r.LOOSE_IMAGE.search('assets/img/logo.png'))
+
+    def test_against_a_placeholder_nothing_is_marked(self):
+        img = {'mode': 'text', 'spots': [1], 'text': [1], 'ratio': 0.4, 'view': {'mode': 'text', 'spots': [1], 'ch': [1]}}
+        r.unmark(img)
+        self.assertEqual((img['mode'], img['spots'], img['text'], img['view']['ch']), ('whole', [], [], []))
+
+
+class DraftAndValidate(unittest.TestCase):
+    def test_series_init_lists_unchanged_pictures_too(self):
+        name = 'zz-unittest-series'
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            for root, body in ((a, 'old'), (b, 'new')):
+                (Path(root) / 'prd.md').write_text(body)
+                (Path(root) / 'snapshot.json').write_text('{"revision": 1}')
+                (Path(root) / 'diagrams').mkdir()
+                (Path(root) / 'diagrams' / 'flow.svg').write_text('<svg/>')
+                (Path(root) / 'diagrams' / 'flow.mmd').write_text('graph TD')
+            try:
+                _, cfg, _ = r.draft_config(name, None, None, versions=[a, b])
+                self.assertEqual([d['image'] for d in cfg['diagrams']], ['diagrams/flow.svg'])
+                self.assertEqual(cfg['diagrams'][0]['source'], 'diagrams/flow.mmd')
+            finally:
+                (r.ROOT / 'pilots' / f'{name}.json').unlink(missing_ok=True)
+                shutil.rmtree(r.ROOT / 'pilots' / name, ignore_errors=True)
+
+    def test_wrong_field_names_give_a_readable_error(self):
+        cfg = {'base': 'a', 'head': 'b', 'diagrams': [{'id': 'd1', 'label': '泳道图', 'path': 'x.svg'}]}
+        with self.assertRaises(SystemExit) as e:
+            r.validate_config(cfg, 'x.json')
+        self.assertIn('"image"', str(e.exception))
+
+    def test_unchanged_files_are_said_out_loud(self):
+        data = {'texts': [], 'prototypes': [{'label': 'P', 'missing': None, 'source_changed': False,
+                                             'skipped': [], 'states': []}],
+                'diagrams': [{'label': 'D', 'missing': None, 'identical': True, 'image': None, 'source': None}]}
+        md = r.render_changes_md({'title': 't'}, data)
+        self.assertIn('两版文件完全一样：画面没变', md)
+        self.assertIn('两版文件完全一样：图没变', md)
+
+class FeishuSnapshot(unittest.TestCase):
+    def setUp(self):
+        import feishu_snapshot
+        self.f = feishu_snapshot
+
+    def test_html_tables_become_one_line_per_row(self):
+        md = ('前文\n<table><thead><tr><th>版本</th><th>说明</th></tr></thead>'
+              '<tbody><tr><td><b>v0.2</b></td><td>第一行<br/>第二行 | 竖线</td></tr></tbody></table>\n后文')
+        self.assertEqual(self.f.clean_markdown(md).splitlines(),
+                         ['前文', '| 版本 | 说明 |', '| --- | --- |', '| v0.2 | 第一行 / 第二行 \\| 竖线 |', '后文'])
+
+    def test_embeds_become_short_markers_without_volatile_urls(self):
+        md = ('<callout emoji="💡">\n<html5-block alt="原型 &amp; 说明" data-ref="html5_1"></html5-block>\n'
+              '![现状图](https://x.feishu.cn/file/TOKEN123)\n</callout>')
+        self.assertEqual(self.f.clean_markdown(md).splitlines(), ['> 〔嵌入原型〕原型 & 说明', '〔图片〕现状图'])
+
+    def test_version_cells_come_from_first_table_column(self):
+        md = '| 版本 | 说明 |\n| --- | --- |\n| **v0.18** | 写了 v0.17 |\n| [v0.2](http://x) | a |\n| 备注 | v0.9 |'
+        self.assertEqual(self.f.version_cells(md), ['v0.18', 'v0.2'])
+
+    def test_declared_version_and_version_table_header(self):
+        md = ('| **版本** | v0.16（依据 11-24 专题会） |\n|-|-|\n\n'
+              '| 版本 | 日期 | 链接 |\n|-|-|-|\n| v0.15 | 11-23 | [a](http://x) |')
+        self.assertEqual(self.f.declared_version(md), 'v0.16')
+        self.assertEqual(self.f.version_header(md), ('版本', '日期', '链接'))
+
+    def test_snapshots_stop_before_the_body_moves_on_and_before_archive_columns(self):
+        filler = '正文' * 120
+
+        def doc(rev):
+            body = 'v0.1' if rev <= 5 else 'v0.2'
+            rows = ['v0.1'] + (['v0.2'] if rev >= 10 else [])
+            cols = ['版本', '说明'] + (['链接'] if rev >= 18 else [])
+            table = ['| ' + ' | '.join(cols) + ' |', '|' + ' --- |' * len(cols)]
+            table += ['| ' + ' | '.join([v] + ['x'] * (len(cols) - 1)) + ' |' for v in rows]
+            return f'| 版本 | {body} |\n| --- | --- |\n\n' + '\n'.join(table) + '\n\n' + filler
+
+        def fake_fetch(_doc, rev, _fmt, _cwd, _identity='user'):
+            rev = 20 if rev == -1 else rev
+            return {'content': doc(rev), 'revision_id': rev}
+
+        real, self.f.fetch = self.f.fetch, fake_fetch
+        try:
+            rows = {x['version']: x for x in self.f.find_versions('D', jobs=1)['versions']}
+        finally:
+            self.f.fetch = real
+        self.assertEqual((rows['v0.1']['first_revision'], rows['v0.1']['snapshot_revision']), (1, 5))
+        self.assertIn('rev 6 已标成 v0.2', rows['v0.1']['note'])
+        self.assertEqual((rows['v0.2']['first_revision'], rows['v0.2']['snapshot_revision']), (10, 17))
+        self.assertIn('rev 18 改了表头', rows['v0.2']['note'])
+    def test_names_ignore_section_numbers_and_explanations(self):
+        self.assertEqual(self.f.slug('1.3 端到端泳道图（交互版）：顶部 6 个角色'), '端到端泳道图')
+        self.assertEqual(self.f.slug('HT 业务任务流高保真交互原型（v0.18）'), 'HT-业务任务流高保真交互原型')
+        used = set()
+        self.assertEqual(self.f.pick_name('泳道图 v2', [('泳道图', 'swim')], 'x', used), 'swim')
+        self.assertEqual(self.f.pick_name('泳道图 v3', [('泳道图', 'swim')], 'x', used), 'swim-2')
+
+
+if __name__ == '__main__':
+    unittest.main()

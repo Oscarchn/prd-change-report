@@ -1,0 +1,841 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>房态 3.0 · EBK PRD v0.14 → v0.15 变更档案</title><style>:root{
+  --bg:#e8edf5;--ink:#0d1526;--ink-2:#46526a;--ink-3:#8590a6;
+  --glass:rgba(255,255,255,.44);--glass-2:rgba(255,255,255,.26);--glass-3:rgba(255,255,255,.62);
+  --rim-1:rgba(255,255,255,.95);--rim-2:rgba(255,255,255,.18);--hair:rgba(13,21,38,.08);
+  --shadow:0 1px 1px rgba(13,21,38,.04),0 18px 50px -22px rgba(22,34,70,.38),0 4px 14px -6px rgba(22,34,70,.12);
+  --accent:#0a84ff;--accent-2:#5e5ce6;
+  --add:#22b45a;--add-ink:#0a6b30;--add-bg:rgba(48,209,88,.17);
+  --del:#ff453a;--del-ink:#b4231b;--del-bg:rgba(255,69,58,.14);
+  --mod:#ff9f0a;--mod-ink:#8f4e00;--mod-bg:rgba(255,159,10,.19);
+  --b1:#79c6ff;--b2:#ffb39b;--b3:#8ff0c6;--b4:#b8b2ff;--blob-o:.85;
+  --stage:#0b1120;--stage-2:#141c30;
+  --r-xl:30px;--r-l:22px;--r-m:15px;--r-s:10px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC",sans-serif;
+  --round:ui-rounded,"SF Pro Rounded",-apple-system,"PingFang SC",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+}
+:root[data-theme=dark]{
+  --bg:#05080f;--ink:#eef2fb;--ink-2:#a8b3ca;--ink-3:#6c7891;
+  --glass:rgba(255,255,255,.075);--glass-2:rgba(255,255,255,.04);--glass-3:rgba(255,255,255,.13);
+  --rim-1:rgba(255,255,255,.34);--rim-2:rgba(255,255,255,.04);--hair:rgba(255,255,255,.09);
+  --shadow:0 1px 1px rgba(0,0,0,.3),0 24px 60px -24px rgba(0,0,0,.8),0 6px 18px -8px rgba(0,0,0,.5);
+  --add-ink:#6fe3a0;--add-bg:rgba(48,209,88,.16);--del-ink:#ff8f86;--del-bg:rgba(255,69,58,.17);--mod-ink:#ffc266;--mod-bg:rgba(255,159,10,.17);
+  --b1:#1067ff;--b2:#ff2e7e;--b3:#00bfa5;--b4:#7b3dff;--blob-o:.42;
+  --stage:#03060c;--stage-2:#0b1222;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#05080f;--ink:#eef2fb;--ink-2:#a8b3ca;--ink-3:#6c7891;
+  --glass:rgba(255,255,255,.075);--glass-2:rgba(255,255,255,.04);--glass-3:rgba(255,255,255,.13);
+  --rim-1:rgba(255,255,255,.34);--rim-2:rgba(255,255,255,.04);--hair:rgba(255,255,255,.09);
+  --shadow:0 1px 1px rgba(0,0,0,.3),0 24px 60px -24px rgba(0,0,0,.8),0 6px 18px -8px rgba(0,0,0,.5);
+  --add-ink:#6fe3a0;--add-bg:rgba(48,209,88,.16);--del-ink:#ff8f86;--del-bg:rgba(255,69,58,.17);--mod-ink:#ffc266;--mod-bg:rgba(255,159,10,.17);
+  --b1:#1067ff;--b2:#ff2e7e;--b3:#00bfa5;--b4:#7b3dff;--blob-o:.42;
+  --stage:#03060c;--stage-2:#0b1222;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;font:15px/1.72 var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;transition:background .5s var(--ease),color .5s var(--ease)}
+.defs{position:absolute;width:0;height:0}
+::selection{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+
+/* atmosphere */
+.aurora{position:fixed;inset:-20vmax;z-index:-2;pointer-events:none;opacity:var(--blob-o);contain:strict}
+.aurora i{position:absolute;border-radius:50%;width:56vmax;height:56vmax;will-change:transform;animation:drift 38s ease-in-out infinite alternate}
+.aurora i:nth-child(1){background:radial-gradient(circle,var(--b1),transparent 64%);left:-4vmax;top:-6vmax}
+.aurora i:nth-child(2){background:radial-gradient(circle,var(--b2),transparent 64%);right:-8vmax;top:6vmax;animation-duration:46s;animation-delay:-12s}
+.aurora i:nth-child(3){background:radial-gradient(circle,var(--b3),transparent 64%);left:18vmax;bottom:-14vmax;animation-duration:52s;animation-delay:-20s}
+.aurora i:nth-child(4){background:radial-gradient(circle,var(--b4),transparent 62%);right:14vmax;bottom:4vmax;width:44vmax;height:44vmax;animation-duration:42s;animation-delay:-6s}
+@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(7vmax,-5vmax,0) scale(1.12)}100%{transform:translate3d(-5vmax,6vmax,0) scale(.94)}}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* liquid glass material */
+.glass{position:relative;isolation:isolate;border-radius:var(--r-l);
+  background:linear-gradient(150deg,var(--glass-3),var(--glass) 38%,var(--glass-2));
+  -webkit-backdrop-filter:blur(26px) saturate(185%);backdrop-filter:blur(26px) saturate(185%);
+  box-shadow:inset 0 1px 0 0 var(--rim-1),inset 0 -1px 0 0 var(--rim-2),var(--shadow)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:-1;
+  background:linear-gradient(135deg,var(--rim-1),transparent 34%,transparent 62%,color-mix(in srgb,var(--rim-1) 70%,transparent));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(420px circle at var(--mx,18%) var(--my,-30%),rgba(255,255,255,.38),transparent 46%);
+  opacity:.7;transition:opacity .4s var(--ease)}
+:root[data-theme=dark] .glass::after{opacity:.22}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .glass::after{opacity:.22}}
+.lens{-webkit-backdrop-filter:blur(14px) saturate(200%);backdrop-filter:blur(14px) saturate(200%)}
+.lens{backdrop-filter:url(#lg-refract) blur(10px) saturate(210%) brightness(1.04)}
+
+main{max-width:1320px;margin:0 auto;padding:118px 28px 120px}
+
+/* dock */
+.dock{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:999px;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:9px;font:650 14px/1 var(--display);letter-spacing:-.01em;margin-right:6px}
+.brand b{width:18px;height:18px;border-radius:50%;background:conic-gradient(from 210deg,var(--accent),var(--add),var(--mod),var(--del),var(--accent));box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
+.links{position:relative;display:flex;gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.links a{position:relative;z-index:1;color:var(--ink-2);text-decoration:none;font:560 13.5px/1 var(--sans);padding:9px 16px;border-radius:999px;transition:color .3s var(--ease)}
+.links a.on{color:var(--ink)}
+.links .ind{position:absolute;z-index:0;top:3px;bottom:3px;left:0;border-radius:999px;background:var(--glass-3);
+  box-shadow:inset 0 1px 0 var(--rim-1),0 4px 14px -4px rgba(10,30,80,.25);transition:transform .55s cubic-bezier(.3,1.4,.4,1),width .55s cubic-bezier(.3,1.4,.4,1)}
+.theme{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--ink-2);cursor:pointer;transition:background .3s,transform .5s var(--ease)}
+.theme:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);transform:rotate(40deg)}
+.theme svg,.ic svg,.cmp svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* hero */
+.hero{padding:26px 4px 8px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 12px/1 var(--sans);letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+.eyebrow::before{content:"";width:22px;height:2px;border-radius:2px;background:currentColor}
+h1{font:700 clamp(28px,3.4vw,46px)/1.16 var(--display);letter-spacing:-.028em;margin:14px 0 22px;max-width:22ch;text-wrap:balance}
+.versions{display:flex;align-items:stretch;gap:14px;flex-wrap:wrap}
+.ver{display:grid;gap:2px;padding:14px 18px 14px 20px;border-radius:var(--r-l);min-width:260px}
+.ver span{font:600 11.5px/1.2 var(--sans);letter-spacing:.12em;color:var(--ink-3)}
+.ver span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.ver.b span::before{background:var(--del)}.ver.a span::before{background:var(--add)}
+.ver b{font:620 15.5px/1.4 var(--sans)}
+.ver code{justify-self:start;margin-top:4px}
+.arrow{display:grid;place-items:center;color:var(--ink-3)}
+.arrow svg{width:40px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.meta{margin-top:14px;color:var(--ink-3);font-size:12.5px}
+
+/* summary + metrics */
+#sum{margin-top:30px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.metric{padding:18px 20px 18px;border-radius:var(--r-l);display:flex;flex-direction:column;gap:2px;min-height:146px;overflow:hidden}
+.metric .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);margin-bottom:8px}
+.metric b{font:700 38px/1.05 var(--round);letter-spacing:-.02em}
+.metric b small{font-size:20px;color:var(--ink-3);font-weight:600}
+.metric span{color:var(--ink-2);font-size:13px}
+.metric .kbar,.metric .dots{margin-top:auto;padding-top:10px}
+.kbar{display:flex;gap:3px;height:6px;border-radius:6px;overflow:hidden;margin:10px 0 4px}
+.kbar i{display:block;border-radius:6px;min-width:6px}
+.kbar .k-mod{background:var(--mod)}.kbar .k-add{background:var(--add)}.kbar .k-del{background:var(--del)}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.dots i.on{background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+.summary{padding:28px 34px 26px;border-radius:var(--r-xl)}
+.summary h3{font:650 13px/1.3 var(--sans);letter-spacing:.14em;color:var(--ink-3);margin:22px 0 8px}
+.summary h3:first-child{margin-top:0}
+.summary h3:first-child+p{font:600 clamp(18px,1.8vw,23px)/1.55 var(--display);letter-spacing:-.01em;margin:0 0 6px;max-width:48ch}
+.summary ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.summary li{position:relative;padding-left:20px}
+.summary li::before{content:"";position:absolute;left:3px;top:.72em;width:7px;height:7px;border-radius:50%;background:var(--accent);opacity:.75}
+.summary h3:last-of-type+ul li::before{background:var(--mod)}
+
+/* sections */
+section{margin-top:68px}
+.sec-h{display:flex;align-items:center;gap:14px;font:700 26px/1.2 var(--display);letter-spacing:-.02em;margin:0 0 18px}
+.sec-h .no{font:700 13px/1 var(--round);color:var(--accent);padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.sec-h .tools{margin-left:auto;display:flex;gap:8px}
+.pill{font:560 13px/1 var(--sans);color:var(--ink-2);padding:9px 14px;border-radius:999px;border:0;cursor:pointer;
+  background:var(--glass);box-shadow:inset 0 1px 0 var(--rim-1),0 2px 10px -4px rgba(10,30,80,.2);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:transform .25s var(--ease),color .25s}
+.pill:hover{color:var(--ink);transform:translateY(-1px)}
+h3.group{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font:650 18px/1.3 var(--display);margin:34px 4px 12px}
+.path{font:12px/1.4 var(--mono);color:var(--ink-3);font-weight:400;overflow-wrap:anywhere}
+
+/* text diff */
+.doc{padding:20px 22px 12px;margin:14px 0;border-radius:var(--r-l)}
+.doc>header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.doc h3{font:650 17px/1.3 var(--display);margin:0 0 4px}
+.doc>.kbar{margin:12px 0 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip-s{display:inline-flex;align-items:center;gap:5px;font:600 12px/1 var(--sans);padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink-2);white-space:nowrap}
+.chip-s.k-add{background:var(--add-bg);color:var(--add-ink)}.chip-s.k-del{background:var(--del-bg);color:var(--del-ink)}.chip-s.k-mod{background:var(--mod-bg);color:var(--mod-ink)}
+.chip-s.same{background:var(--add-bg);color:var(--add-ink)}
+details.sec{border-top:1px solid var(--hair)}
+details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:13px 4px}
+details>summary::-webkit-details-marker{display:none}
+.sname{font-weight:600;flex:1;min-width:0}
+.chev{width:22px;height:22px;flex:none;border-radius:50%;background:color-mix(in srgb,var(--ink) 6%,transparent);position:relative;transition:transform .35s var(--ease)}
+.chev::after{content:"";position:absolute;left:8px;top:7px;width:5px;height:5px;border-right:1.7px solid var(--ink-2);border-bottom:1.7px solid var(--ink-2);transform:rotate(45deg)}
+details[open]>summary .chev{transform:rotate(180deg)}
+details>.body{padding:0 4px 12px;animation:open .35s var(--ease)}
+@keyframes open{from{opacity:0;transform:translateY(-4px)}}
+.chg{padding:11px 14px;margin:6px 0;border-radius:var(--r-m);background:color-mix(in srgb,var(--ink) 3.2%,transparent);display:grid;gap:4px}
+.chg.locate{cursor:pointer;transition:background .25s,transform .25s var(--ease),box-shadow .25s}
+.chg.locate:hover,.chg.locate:focus-visible{background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent);outline:0}
+.chg.locate.hit{animation:hit 1.1s var(--ease)}
+@keyframes hit{0%{box-shadow:inset 0 0 0 2px var(--accent)}100%{box-shadow:inset 0 0 0 0 transparent}}
+.where{font-size:12px;color:var(--ink-3)}
+.row{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:baseline;font-size:14px}
+.lab{font:600 11px/1 var(--sans);color:var(--ink-3);padding:4px 0;border-radius:6px;text-align:center;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.lab.k-add{background:var(--add-bg);color:var(--add-ink)}.lab.k-del{background:var(--del-bg);color:var(--del-ink)}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.old .txt{color:var(--ink-2)}
+.ctx{font-size:12px;color:var(--ink-3);padding-left:56px}
+del{background:var(--del-bg);color:var(--del-ink);text-decoration:line-through;text-decoration-thickness:1.5px;border-radius:4px;padding:0 2px}
+ins{background:var(--add-bg);color:var(--add-ink);text-decoration:none;border-radius:4px;padding:0 2px}
+code{font:12.5px/1.4 var(--mono);background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:6px;padding:2px 6px}
+.same{color:var(--add-ink);font-weight:560}
+.warn{font-size:13.5px;margin:10px 0;padding:10px 14px;border-radius:var(--r-m);background:var(--mod-bg);color:var(--mod-ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mod) 30%,transparent)}
+.note-s{font-size:13.5px;color:var(--ink-2);margin:10px 0 0;padding:10px 14px;border-radius:var(--r-m);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.stat{font-size:13px;color:var(--ink-3);margin:12px 2px 0}
+.hint-s{font-size:12.5px;color:var(--ink-3);margin:2px 2px 6px}
+.muted{font-size:12px;color:var(--ink-3);font-weight:400}
+details.inner{margin-top:14px;border-radius:var(--r-m);background:color-mix(in srgb,var(--ink) 2.5%,transparent);box-shadow:inset 0 0 0 1px var(--hair)}
+details.inner>summary{padding:11px 14px;font-weight:600;font-size:14px;flex-wrap:wrap}
+details.inner>summary .chips{flex:1}
+details.inner>.body{padding:0 10px 10px}
+
+/* state card */
+.state{padding:20px 22px 22px;margin:14px 0 22px;border-radius:var(--r-xl)}
+.state>header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.state h4{font:650 16px/1.35 var(--display);margin:0}
+.state code.js{display:inline-block;margin-top:6px;color:var(--ink-3)}
+
+/* ---------------- compare viewer ---------------- */
+.cmp{margin-top:14px;outline:0;--ctl:color-mix(in srgb,var(--ink) 6%,transparent)}
+.cmp:focus-visible .cmp-stage{box-shadow:0 0 0 2px var(--accent),inset 0 1px 0 rgba(255,255,255,.08)}
+.cmp-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.seg{position:relative;display:flex;padding:4px;border-radius:999px;background:var(--ctl);box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+.seg button{position:relative;z-index:1;display:flex;align-items:center;gap:6px;border:0;background:none;cursor:pointer;color:var(--ink-2);font:560 13px/1 var(--sans);padding:8px 13px;border-radius:999px;transition:color .3s}
+.seg button.on{color:var(--ink)}
+.seg button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.seg .si{position:absolute;z-index:0;top:4px;bottom:4px;left:0;border-radius:999px;background:var(--glass-3);
+  box-shadow:inset 0 1px 0 var(--rim-1),0 3px 12px -3px rgba(10,30,80,.28);transition:transform .5s cubic-bezier(.3,1.35,.4,1),width .5s cubic-bezier(.3,1.35,.4,1)}
+.cmp .sp{flex:1}
+.tg,.zb,.fs{border:0;cursor:pointer;font:560 13px/1 var(--sans);color:var(--ink-2);background:var(--ctl);border-radius:999px;padding:9px 13px;transition:background .25s,color .25s}
+.tg:hover,.zb:hover,.fs:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.tg.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent)}
+.zoom{display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:var(--ctl)}
+.zoom .zb{background:none;padding:6px 10px}
+.zoom output{min-width:48px;text-align:center;font:600 12.5px/1 var(--round);color:var(--ink-2)}
+.onion{display:none;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2);padding:5px 12px;border-radius:999px;background:var(--ctl)}
+.cmp[data-mode=onion] .onion{display:flex}
+.onion input{width:130px;accent-color:var(--accent)}
+
+.cmp-stage{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;height:clamp(380px,72vh,780px);padding:10px;border-radius:24px;
+  background:radial-gradient(120% 90% at 50% 0%,var(--stage-2),var(--stage));box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(255,255,255,.04),0 20px 50px -28px rgba(0,0,0,.6);
+  overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.cmp:not([data-mode=side]) .cmp-stage{grid-template-columns:1fr}
+.cmp:not([data-mode=side]) .pane{grid-area:1/1}
+.pane{position:relative;overflow:hidden;border-radius:16px;cursor:grab;background:
+  conic-gradient(from 90deg at 1px 1px,transparent 90deg,rgba(255,255,255,.035) 0) 0 0/22px 22px}
+.pane.drag{cursor:grabbing}
+.world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.world img{display:block;max-width:none;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 18px 40px -12px rgba(0,0,0,.7);border-radius:2px;image-rendering:auto}
+.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.ov .m{fill-opacity:.14;stroke-width:1.4}
+.ov .k-add{fill:var(--add);stroke:var(--add)}.ov .k-del{fill:var(--del);stroke:var(--del)}.ov .k-mod{fill:var(--mod);stroke:var(--mod)}
+.ov .spr{fill:none;stroke-width:2.2}
+.ov .spr.k-add{stroke:var(--add)}.ov .spr.k-del{stroke:var(--del)}.ov .spr.k-mod{stroke:var(--mod)}
+.ov .spr.on{stroke-width:3;filter:drop-shadow(0 0 8px currentColor)}
+.ov .ins{stroke-width:3;stroke-dasharray:6 5;fill:none}
+.ov .bd circle{stroke:rgba(255,255,255,.9);stroke-width:1.5}
+.ov .bd text{fill:#fff;font:700 11px var(--round);text-anchor:middle;dominant-baseline:central}
+.ov .hl{fill:color-mix(in srgb,var(--accent) 18%,transparent);stroke:var(--accent);stroke-width:2}
+.ov .ghost{fill:none;stroke:#fff;stroke-width:1.5;stroke-opacity:.9}
+.ov .ghost2{fill:var(--accent);fill-opacity:.9}
+.ov .scrim{fill:rgba(3,6,12,.72)}
+.ptag{position:absolute;top:10px;left:10px;z-index:3;display:flex;align-items:center;gap:7px;font:600 12px/1 var(--sans);color:#fff;padding:7px 11px;border-radius:999px;
+  background:rgba(20,26,40,.42);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 14px rgba(0,0,0,.25);pointer-events:none;transition:opacity .25s}
+.ptag::before{content:"";width:8px;height:8px;border-radius:50%}
+.pb .ptag::before{background:var(--del)}.pa .ptag::before{background:var(--add)}
+.cmp[data-mode=swipe] .pa .ptag{left:auto;right:10px}
+.cmp[data-mode=onion] .ptag,.cmp[data-mode=spot] .pb{display:none}
+.cmp[data-mode=onion] .pa .ptag{display:flex}
+.cmp[data-mode=blink] .ptag{display:none}
+.handle{display:none;position:absolute;top:10px;bottom:10px;z-index:5;width:0;cursor:ew-resize}
+.cmp[data-mode=swipe] .handle{display:block}
+.handle::before{content:"";position:absolute;left:-1px;top:0;bottom:0;width:2px;background:rgba(255,255,255,.85);box-shadow:0 0 12px rgba(0,0,0,.45)}
+.handle b{position:absolute;top:50%;left:-22px;width:44px;height:44px;margin-top:-22px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(10px) saturate(180%);backdrop-filter:blur(10px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 24px rgba(0,0,0,.4)}
+.handle b::before{content:"‹ ›";font:700 15px/1 var(--round);letter-spacing:2px}
+.btag{display:none;position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:4;font:650 13px/1 var(--sans);color:#fff;padding:8px 14px;border-radius:999px;
+  background:rgba(20,26,40,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.cmp[data-mode=blink] .btag{display:flex;gap:8px;align-items:center}
+.btag i{width:8px;height:8px;border-radius:50%;background:var(--del)}.btag.a i{background:var(--add)}
+.tip{position:absolute;z-index:6;pointer-events:none;max-width:320px;font-size:12.5px;line-height:1.5;color:#fff;padding:8px 11px;border-radius:12px;
+  background:rgba(16,22,36,.72);-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .15s}
+.tip.on{opacity:1}
+.tip b{font-weight:650;margin-right:6px}
+.toast{position:absolute;left:50%;bottom:14px;transform:translate(-50%,10px);z-index:6;opacity:0;pointer-events:none;font:560 12.5px/1 var(--sans);color:#fff;padding:9px 14px;border-radius:999px;
+  background:rgba(16,22,36,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);transition:opacity .3s,transform .3s var(--ease)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.cmp-hint{font-size:12px;color:var(--ink-3);margin:8px 4px 0}
+
+.rail{display:flex;align-items:center;gap:8px;margin-top:12px}
+.rail .nav{flex:none;width:34px;height:34px;border:0;border-radius:50%;cursor:pointer;background:var(--ctl);color:var(--ink-2);font:600 16px/1 var(--round)}
+.rail .nav:hover{color:var(--ink)}
+.rail .list{display:flex;gap:8px;overflow-x:auto;scroll-behavior:smooth;padding:4px 2px;scrollbar-width:thin;flex:1;mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.chip{flex:none;display:flex;align-items:center;gap:8px;max-width:340px;border:0;cursor:pointer;font:560 12.5px/1.25 var(--sans);color:var(--ink);padding:6px 12px 6px 6px;border-radius:999px;
+  background:var(--glass);box-shadow:inset 0 1px 0 var(--rim-1),inset 0 0 0 1px var(--hair);transition:transform .25s var(--ease),box-shadow .25s}
+.chip:hover{transform:translateY(-1px)}
+.chip.on{box-shadow:inset 0 1px 0 var(--rim-1),0 0 0 2px var(--accent)}
+.chip .n{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font:700 11px/1 var(--round)}
+.chip.k-add .n{background:var(--add)}.chip.k-del .n{background:var(--del)}.chip.k-mod .n{background:var(--mod)}
+.chip span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.closeups{margin-top:16px}
+.closeups>h5{display:flex;align-items:center;gap:10px;font:650 13px/1 var(--sans);letter-spacing:.1em;color:var(--ink-3);margin:0 2px 10px}
+.closeups>h5 i{flex:1;height:1px;background:var(--hair)}
+.grid-cu{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}
+.cu{border:0;text-align:left;cursor:pointer;padding:10px;border-radius:18px;color:inherit;font:inherit;background:var(--glass-2);box-shadow:inset 0 0 0 1px var(--hair);transition:transform .3s var(--ease),box-shadow .3s}
+.cu:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent),0 14px 30px -16px rgba(10,30,80,.4)}
+.cu .t{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:560;margin:0 2px 8px;min-width:0}
+.cu .t span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cu .t .n{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font:700 10.5px/1 var(--round)}
+.cu.k-add .n{background:var(--add)}.cu.k-del .n{background:var(--del)}.cu.k-mod .n{background:var(--mod)}
+.cu .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cu.wide{grid-column:1/-1}.cu.stack .two{grid-template-columns:1fr}
+.crop{position:relative;border-radius:10px;background-repeat:no-repeat;background-color:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.crop::after{content:attr(data-l);position:absolute;left:6px;top:6px;font:600 10.5px/1 var(--sans);color:#fff;padding:4px 7px;border-radius:999px;background:rgba(16,22,36,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.crop.none{display:grid;place-items:center;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 4%,transparent) 0 8px,transparent 8px 16px);color:var(--ink-3);font-size:12px;box-shadow:inset 0 0 0 1px var(--hair)}
+.more{margin-top:10px}
+
+.cmp:fullscreen{background:var(--bg);padding:20px;display:flex;flex-direction:column}
+.cmp:fullscreen .cmp-stage{flex:1;height:auto}
+.cmp:fullscreen .closeups,.cmp:fullscreen .cmp-hint{display:none}
+
+/* how to */
+.howto .card{padding:20px 26px;border-radius:var(--r-l)}
+.howto ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;color:var(--ink-2)}
+.howto b{color:var(--ink)}
+kbd{font:600 11.5px/1 var(--round);padding:3px 7px;border-radius:6px;background:var(--glass-3);box-shadow:inset 0 -1px 0 var(--hair),0 1px 2px rgba(0,0,0,.08);color:var(--ink)}
+
+/* motion */
+.reveal{opacity:0;transform:translateY(18px) scale(.99);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.aurora i{animation:none}.reveal{opacity:1;transform:none;transition:none}*{scroll-behavior:auto!important}}
+
+@media (max-width:1000px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  main{padding:96px 14px 80px}.dock .brand{display:none}.links a{padding:8px 11px}
+  .metrics{grid-template-columns:1fr 1fr}.cmp[data-mode=side] .cmp-stage{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+  .seg button span{display:none}.grid-cu{grid-template-columns:1fr}.summary{padding:22px}
+}
+@media print{.aurora,.grain,.dock{display:none}.glass{backdrop-filter:none;background:#fff}.reveal{opacity:1;transform:none}}
+</style></head><body><svg class="defs" aria-hidden="true"><filter id="lg-refract" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="2" result="nb"/><feDisplacementMap in="SourceGraphic" in2="nb" scale="28" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="grain" aria-hidden="true"></div><nav class="dock glass lens"><span class="brand"><b></b>变更说明</span><span class="links"><a href="#sum">总结</a><a href="#text">文字</a><a href="#proto">原型</a><a href="#diag">图</a><i class="ind"></i></span><button class="theme" id="theme" title="切换深色 / 浅色"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></nav><main><header class="hero reveal"><div class="eyebrow">PRD 变更说明</div><h1>房态 3.0 · EBK PRD v0.14 → v0.15 变更档案</h1><div class="versions"><div class="glass ver b"><span>改前</span><b>EBK PRD v0.14 checkpoint</b><code>b744699</code></div><div class="arrow"><svg viewBox="0 0 40 16"><path d="M0 8h36M30 2l6 6-6 6"/></svg></div><div class="glass ver a"><span>改后</span><b>EBK PRD v0.15 checkpoint</b><code>f99d22c</code></div></div><div class="meta">生成于 2026-11-26T00:46:12-08:00</div></header><section id="sum" class="reveal"><div class="metrics"><div class="glass metric"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h10M5 18h12"/></svg></div><b>114</b><span>行文字有变化 · 1 份文档</span><div class="kbar"><i class="k-mod" style="flex:0.6316"></i><i class="k-add" style="flex:0.2018"></i><i class="k-del" style="flex:0.1667"></i></div></div><div class="glass metric"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/></svg></div><b>0<small> / 0</small></b><span>个原型状态有变化</span><div class="dots"></div></div><div class="glass metric"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="6" rx="2"/><rect x="14" y="15" width="7" height="6" rx="2"/><path d="M6.5 9v4a2 2 0 0 0 2 2H14"/></svg></div><b>0<small> / 0</small></b><span>张图有变化</span></div><div class="glass metric"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/></svg></div><b>0</b><span>处画面变化可一键放大</span></div></div><div class="glass summary"><h3>一句话</h3>
+<p>v0.15 的核心变化：同步 HT PRD v0.17（11-24 业务任务流展示预期）：① 同步共享的 §1.3 泳道图与 §1.4 上游数据表（细化友商证据字段并去掉截图/抓取价格，外呼明细补入外呼时间及巡房详情联系电话/场景，纯业务/全直连不展示外呼）；</p>
+<h3>文字</h3>
+<ul>
+<li><strong>版本表说明</strong>：同步 HT PRD v0.17（11-24 业务任务流展示预期）：① 同步共享的 §1.3 泳道图与 §1.4 上游数据表（细化友商证据字段并去掉截图/抓取价格，外呼明细补入外呼时间及巡房详情联系电话/场景，纯业务/全直连不展示外呼）；② 同步 §6.1 镜像待确认项（H3↔E16 移除查服/张洁璇与截图、H4↔E17 补外呼时间与纯业务去外呼列、H12↔E1 与 H19↔E21 明确主动巡房标题为「智能外呼巡房」）；③ 商户端卡片、浮层与状态闭环逻辑不变。</li>
+<li><strong>对比范围</strong>：v0.14 → v0.15 的 PRD 正文逐行差异；链接仅保留文字，不把链接格式变化当作业务变化。</li>
+<li><strong>快照来源</strong>：改前 = 飞书 revision 359（版本表首次出现该版本行的 checkpoint）；改后 = 本地 git 基线 56089eb（EBK v0.15）。</li>
+</ul>
+<h3>原型</h3>
+<ul>
+<li>未纳入：本档案只对比 PRD 正文，未逐屏对比原型。</li>
+</ul>
+<h3>图</h3>
+<ul>
+<li>未纳入：本档案只对比 PRD 正文，未逐图对比画板或泳道图。</li>
+</ul>
+<h3>需要你留意</h3>
+<ul>
+<li>这是最佳可用归档：飞书在线 revision 不等同于每次正式发版的完整快照；若版本在在线历史中被压缩，已优先用本地快照补齐。</li>
+</ul></div></section><section id="text"><h2 class="sec-h reveal"><span class="no">01</span>文字改了什么<span class="tools"><button class="pill" data-open="1">全部展开</button><button class="pill" data-open="0">全部收起</button></span></h2><article class="glass doc reveal"><header><div><h3>EBK PRD正文</h3><div class="path">prd.md</div></div><div class="chips"><span class="chip-s k-mod">改 72 行</span><span class="chip-s k-add">新增 23 行</span><span class="chip-s k-del">删除 19 行</span></div></header><div class="kbar"><i class="k-mod" style="flex:0.6316"></i><i class="k-add" style="flex:0.2018"></i><i class="k-del" style="flex:0.1667"></i></div><details class="sec"><summary><span class="sname">房态任务 3.0 · 商户任务流（EBK 经营指导）PRD</span><span class="chips"><span class="chip-s k-mod">改 3 行</span><span class="chip-s k-add">新增 3 行</span><span class="chip-s k-del">删除 1 行</span></span><i class="chev"></i></summary><div class="body"><div class="chg"><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>| **版本** | v0.15（同步 HT PRD v0.17 业务侧展示修订：§1.3 泳道图、§1.4 上游数据表、§6.1 镜像待确认项及主动巡房标题「智能外呼巡房」；商户端卡片、浮层与状态逻辑不变） |</ins></div></div></div><div class="chg"><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>| **版本** | v0.14（依据 11-23 初评会修订：被动拆两流程、商户可操作口径、打开浮层二次校验、星级+城市灰度等，与 HT PRD v0.16 对齐） |</del></div></div></div><div class="chg"><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>| **交互原型** | 房态 3.0 · 任务浮层高保真交互原型 · 飞书嵌入块 |</ins></div></div></div><div class="chg"><div class="row old"><span class="lab">改前</span><div class="txt">| **日期** | 2026-11-2<del>3</del> |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| **日期** | 2026-11-2<ins>4</ins> |</div></div></div><div class="chg"><div class="row old"><span class="lab">改前</span><div class="txt">| **关联方案** | 房态任务 3.0 · 业务任务流（HT）PRD v0.1<del>6</del> · 【房态】以“3.0模式”实现无需处理的任务流回撤（平台侧链路方案） · 房态劣势任务 3.0 方案（10-13） |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| **关联方案** | 房态任务 3.0 · 业务任务流（HT）PRD v0.1<ins>7</ins> · 【房态】以“3.0模式”实现无需处理的任务流回撤（平台侧链路方案） · 房态劣势任务 3.0 方案（10-13） |</div></div></div><div class="chg"><div class="row old"><span class="lab">改前</span><div class="txt">| v0.14 | 2026-11-23 | 芮欣耀 | 依据 11-23 初评会修订：① 被动房态劣势拆分为「业商双发」与「纯业务」2 个 processId（加主动巡房共 3 个），经营指导仅绑定「业商双发」流程，取消「同源范围」表述（§0、§1.1～§1.3、§2.1、§3.3、§6.1、§6.3、附录同步）；② 商户过滤与传参口径由「非直连」改为「是否商户可操作房态」（本期默认可操作 = 非直连），新增待确认 H21↔E23，直连「展示但只读」H17↔E11 移回 §6.1 待确认；③ 明确点「马上行动」打开浮层时由经营指导后端做一次实时可订检查（二次校验），具体条件与是否结单并入 H6↔E19（§3.1、§1.3 同步）；④ 明确售卖房型清单与前置过滤仅在比态触发时计算一次，补充在途变更待确认 H22↔E24 及在途命中过滤条件已知风险；⑤ 调整灰度切换为「星级 + 城市」、允许新旧流程短暂并行、由比态侧停发老流程、扩量当天历史已采集劣势直接下发（§4.2、§1.3、附录同步）；⑥ 本期不做售卖房型排序与数量上限，H18↔E20 移入 §6.3 已关闭；⑦ 标明房态/房量建议值供给方待定（§1.4、§3.1、H9↔E12）、上游只传售卖房型 ID（§1.4）、外呼后开房成功达标与空列区分（H4↔E17）、上游过滤现状（H1↔E13）；关联 HT v0.16。 |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| v0.14 | 2026-11-23 | 芮欣耀 | 依据 11-23 初评会修订：① 被动房态劣势拆分为「业商双发」与「纯业务」2 个 processId（加主动巡房共 3 个），经营指导仅绑定「业商双发」流程，取消「同源范围」表述（§0、§1.1～§1.3、§2.1、§3.3、§6.1、§6.3、附录同步）；② 商户过滤与传参口径由「非直连」改为「是否商户可操作房态」（本期默认可操作 = 非直连），新增待确认 H21↔E23，直连「展示但只读」H17↔E11 移回 §6.1 待确认；③ 明确点「马上行动」打开浮层时由经营指导后端做一次实时可订检查（二次校验），具体条件与是否结单并入 H6↔E19（§3.1、§1.3 同步）；④ 明确售卖房型清单与前置过滤仅在比态触发时计算一次，补充在途变更待确认 H22↔E24 及在途命中过滤条件已知风险；⑤ 调整灰度切换为「星级 + 城市」、允许新旧流程短暂并行、由比态侧停发老流程、扩量当天历史已采集劣势直接下发（§4.2、§1.3、附录同步）；⑥ 本期不做售卖房型排序与数量上限，H18↔E20 移入 §6.3 已关闭；⑦ 标明房态/房量建议值供给方待定（§1.4、§3.1、H9↔E12）、上游只传售卖房型 ID（§1.4）、外呼后开房成功达标与空列区分（H4↔E17）、上游过滤现状（H1↔E13）；关联 HT v0.16<ins>；11-23 补充浮层母基『已选择』开关。11-23 浮层改为不展示价格，只展示房态与房量</ins>。 |</div></div></div><div class="chg"><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>| v0.15 | 2026-11-24 | 芮欣耀 | 同步 HT PRD v0.17（11-24 业务任务流展示预期）：① 同步共享的 §1.3 泳道图与 §1.4 上游数据表（细化友商证据字段并去掉截图/抓取价格，外呼明细补入外呼时间及巡房详情联系电话/场景，纯业务/全直连不展示外呼）；② 同步 §6.1 镜像待确认项（H3↔E16 移除查服/张洁璇与截图、H4↔E17 补外呼时间与纯业务去外呼列、H12↔E1 与 H19↔E21 明确主动巡房标题为「智能外呼巡房」）；③ 商户端卡片、浮层与状态闭环逻辑不变。 |</ins></div></div></div></div></details><details class="sec"><summary><span class="sname">0. 阅读说明与职责边界</span><span class="chips"><span class="chip-s k-mod">改 7 行</span><span class="chip-s k-add">新增 1 行</span><span class="chip-s k-del">删除 1 行</span></span><i class="chev"></i></summary><div class="body"><div class="chg"><div class="row old"><span class="lab">改前</span><div class="txt">本文与《业务任务流（HT）PRD v0.1<del>5</del>》共同定义两端消费什么、展示什么、回传什么。</div></div><div class="row"><span class="lab">改后</span><div class="txt">本文与《业务任务流（HT）PRD v0.1<ins>7</ins>》共同定义两端消费什么、展示什么、回传什么。</div></div></div><div class="chg"><div class="row old"><span class="lab">改前</span><div class="txt">- **依据**：11-17 专题会、11-18 PM 确认的职责边界与端到端泳道图 v2。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **依据**：11-17 专题会、11-18 PM 确认的职责边界与端到端泳道图 v2<ins>、11-23 项目初评会结论、11-24 业务任务流展示预期</ins>。</div></div></div><div class="chg"><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>- **经营指导（芮欣耀、胡文、闫卓文、魏莹莹）**：仅绑定并消费被动「业商双发」流程，按售卖房型「是否商户可操作房态」标签保留可操作项、剔除不可操作项（本期默认可操作 = 非直连；是否改为只读展示见 H17 ↔ E11）并聚合卡片；点「马上行动」时由后端做一次实时可订检查（二次校验），向浮层传入仍需处理的可操作售卖房型 ID、入住日和上游建议值（供给方待定）。回传实际提交与行为事件，消费状态通知。</ins></div></div></div><div class="chg"><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>- **经营指导（芮欣耀、胡文、闫卓文、魏莹莹）**：消费被动任务及售卖房型连接标记，保留非直连、剔除直连并聚合卡片，按上游顺序向浮层传参。回传实际提交与行为事件，消费状态通知。</del></div></div></div><div class="chg"><div class="row old"><span class="lab">改前</span><div class="txt">- **房态组件与浮层（朱善亚）**：提供现有价量态日历组件（本场景<del>可</del>改房态和房量，不<del>可改价格</del>）、提交与关闭事件，本期不新增商户单任务关单入口。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **房态组件与浮层（朱善亚）**：提供现有价量态日历组件（本场景<ins>只展示并可修</ins>改房态和房量，不<ins>展示价格；按母基折叠展示</ins>）、提交与关闭事件，本期不新增商户单任务关单入口。</div></div></div><div class="chg"><div class="row old"><span class="lab">改前</span><div class="txt">- **HT（芮欣耀、tangyu、胡文、闫卓文）**：<del>跟进任务内通过</del>准入和<del>校验的直连与非直连</del>售卖房型，展示证据和外呼<del>结果</del>、支持回复，并同步两端状态。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **HT（芮欣耀、tangyu、胡文、闫卓文）**：<ins>承接被动「业商双发」「纯业务」两个流程和主动巡房（「智能外呼巡房」）流程的完整任务（包含通过上游</ins>准入和<ins>前置过滤的全部</ins>售卖房型<ins>）</ins>，展示证据和外呼<ins>信息（「纯业务」全直连不展示外呼信息）</ins>、支持回复，并同步两端状态。</div></div></div><div class="chg"><div class="row old"><span class="lab">改前</span><div class="txt">- **上游**：任务生成与有效性、外呼、校验和结果判定由比态、数仓、策略平台及外呼平台负责；经营指导不制定内部规则，依赖及对接人见 §6.2。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **上游**：任务生成与有效性<ins>、分流打标</ins>、外呼、校验和结果判定由比态、数仓、策略平台及外呼平台负责；经营指导不制定内部规则，依赖及对接人见 §6.2。</div></div></div><div class="chg"><div class="row old"><span class="lab">改前</span><div class="txt">- **流程范围**：被动劣势<del>使用</del> **<del>1</del> 个 processId**<del>，向业务和商户下发</del>，标题暂定「全房型房态劣势<del>」；</del>经营指导绑定该流程。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **流程范围**：被动劣势<ins>拆分为</ins> **<ins>2</ins> 个 processId**<ins>——「业商双发」（存在商户可操作房态的售卖房型</ins>，标题暂定「全房型房态劣势<ins> · 业商双发」，</ins>经营指导绑定该流程<ins>）与「纯业务」（无商户可操作房态的售卖房型，标题暂定「全房型房态劣势 · 仅业务」，只发业务、不到经营指导、不对商户展示）</ins>。</div></div></div><div class="chg"><div class="row old"><span class="lab">改前</span><div class="txt">- **主动巡房**：使用独立 processId，只发业务，**不生成经营指导任务**。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **主动巡房**：使用独立 processId，<ins>标题「智能外呼巡房」，</ins>只发业务，**不生成经营指导任务**。<ins>被动双流程加主动巡房共 **3 个 processId**。</ins></div></div></div></div></details><details class="sec"><summary><span class="sname">1. 背景、目标与协同全景</span><span class="chips"><span class="chip-s k-mod">改 14 行</span><span class="chip-s k-add">新增 4 行</span><span class="chip-s k-del">删除 4 行</span></span><i class="chev"></i></summary><div class="body"><div class="chg"><div class="where">1.1 现状痛点与核心目标</div><div class="row old"><span class="lab">改前</span><div class="txt">- **一店一卡**：将同店可展示的待处理房态任务聚成一张卡片。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **一店一卡**：将同店<ins>在「业商双发」流程下当前</ins>可展示的待处理房态任务聚成一张卡片。</div></div></div><div class="chg"><div class="where">1.1 现状痛点与核心目标</div><div class="row old"><span class="lab">改前</span><div class="txt">- **快捷开房**：点击「马上行动」<del>直接</del>在浮层按建议打开房态或补充房量，只操作<del>非直连</del>售卖房型。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **快捷开房**：点击「马上行动」<ins>经实时可订二次校验后，</ins>在浮层按建议打开房态或补充房量，只操作<ins>商户可操作房态的</ins>售卖房型<ins>（本期默认 = 非直连）</ins>。</div></div></div><div class="chg"><div class="where">1.1 现状痛点与核心目标</div><div class="row old"><span class="lab">改前</span><div class="txt">- **<del>全直连母基</del>**：不出商户卡、不计数，BD 仍跟进该任务。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **<ins>纯业务流程（全不可操作母基）</ins>**：<ins>由上游分流至「纯业务」流程，不到经营指导、</ins>不出商户卡、不计数，BD 仍跟进该任务。</div></div></div><div class="chg"><div class="where">1.2 经营指导交付范围与协同矩阵</div><div class="row old"><span class="lab">改前</span><div class="txt">| 模板绑定 | 新建「房态优化提醒」，1:1 绑定被动「业商双发」processId（不绑定被动「纯业务」与「<del>主动</del>巡房」） | 消费流程配置，配置中文文案、点位和抽屉交互 | 魏莹莹、胡文、吴晓刚、苏惠玲、tangyu |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| 模板绑定 | 新建「房态优化提醒」，1:1 绑定被动「业商双发」processId（不绑定被动「纯业务」与「<ins>智能外呼</ins>巡房」） | 消费流程配置，配置中文文案、点位和抽屉交互 | 魏莹莹、胡文、吴晓刚、苏惠玲、tangyu |</div></div></div><div class="chg"><div class="where">1.3 端到端泳道图</div><div class="row old"><span class="lab">改前</span><div class="txt">  Note over U: 每个售卖房型带「是否直连」<del>标签（本期可操作＝非直连；</del>「是否商户可操作房态」<del>为进阶指标，见 H21↔E23</del>）&lt;br/&gt;上游按<del>是否全直连</del>打标分流；本期不做排序与数量上限<del>；上游不提供</del>房态／房量建议值</div></div><div class="row"><span class="lab">改后</span><div class="txt">  Note over U: 每个售卖房型带「是否直连」「是否商户可操作房态」<ins>两标签（本期默认可操作＝非直连</ins>）&lt;br/&gt;上游按<ins>任务是否含可操作售卖房型</ins>打标分流；本期不做排序与数量上限<ins>，</ins>房态／房量建议值<ins>供给方待定</ins></div></div></div><div class="chg"><div class="where">1.3 端到端泳道图</div><div class="row old"><span class="lab">改前</span><div class="txt">  U-&gt;&gt;G: 「业商双发」processId 下发 A（带<del>售卖房型与直连标签，不带</del>建议值）</div></div><div class="row"><span class="lab">改后</span><div class="txt">  U-&gt;&gt;G: 「业商双发」processId 下发 A（带<ins>可操作标签与</ins>建议值）</div></div></div><div class="chg"><div class="where">1.3 端到端泳道图</div><div class="row old"><span class="lab">改前</span><div class="txt">  G-&gt;&gt;G: 在「业商双发」内过滤：A 保留<del>可操作</del> A1，剔除不可操作 A2（不展示，<del>也不做只读</del>）</div></div><div class="row"><span class="lab">改后</span><div class="txt">  G-&gt;&gt;G: 在「业商双发」内<ins>按「是否商户可操作房态」</ins>过滤：A 保留 A1，剔除不可操作 A2（<ins>本期默认</ins>不展示，<ins>是否只读见 H17↔E11</ins>）</div></div></div><div class="chg"><div class="where">1.3 端到端泳道图</div><div class="row old"><span class="lab">改前</span><div class="txt">  Note over U,H: 阶段 2 · 商户改房态／房量【经营指导<del>查实时房态、房量做</del>二次校验<del>并给出建议值</del>，只传<del>需要处理的</del>可操作售卖房型】</div></div><div class="row"><span class="lab">改后</span><div class="txt">  Note over U,H: 阶段 2 · 商户改房态／房量【经营指导<ins>做实时可订</ins>二次校验，只传可操作售卖房型<ins>和建议值</ins>】</div></div></div><div class="chg"><div class="where">1.3 端到端泳道图</div><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>  G-&gt;&gt;G: 经营指导后端做一次实时可订检查（二次校验），剔除已恢复可订或劣势已消失的项</ins></div></div></div><div class="chg"><div class="where">1.3 端到端泳道图</div><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>  G-&gt;&gt;G: 二次校验：逐个查 A1 的实时房态、房量，满房建议改为有房，限量且剩余为 0 建议房量设为 1；有房且还能卖的不传</del></div></div></div><div class="chg"><div class="where">1.3 端到端泳道图</div><div class="row old"><span class="lab">改前</span><div class="txt">  G-&gt;&gt;C: 传参：仍需处理的可操作售卖房型 A1 的 ID、入住日和建议值（<del>只传需要的一项</del>）</div></div><div class="row"><span class="lab">改后</span><div class="txt">  G-&gt;&gt;C: 传参：仍需处理的可操作售卖房型 A1 的 ID、入住日和<ins>上游</ins>建议值（<ins>供给方待定</ins>）</div></div></div><div class="chg"><div class="where">1.3 端到端泳道图</div><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>- **任务构成与分流**：A 母基下有商户可操作售卖房型 A1 与不可操作售卖房型 A2，走「业商双发」流程；B 母基只有不可操作售卖房型 B1，走「纯业务」流程（本期默认可操作 = 非直连）。</ins></div></div></div><div class="chg"><div class="where">1.3 端到端泳道图</div><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>- **任务构成**：A 母基下有非直连 A1、直连 A2，B 母基只有直连 B1。</del></div></div></div><div class="chg"><div class="where">1.3 端到端泳道图</div><div class="row old"><span class="lab">改前</span><div class="txt">- **两端可见**：BD 看到 A、B；经营指导卡片只含 A 母基，<del>浮层</del>只出现 A1。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **两端可见**：BD <ins>在「全房型房态劣势 · 业商双发」</ins>看到 A、<ins>在「全房型房态劣势 · 仅业务」看到 </ins>B；经营指导<ins>只消费「业商双发」流程，</ins>卡片只含 A 母基，<ins>打开浮层前经实时可订二次校验且</ins>只出现 A1。</div></div></div><div class="chg"><div class="where">1.3 端到端泳道图</div><div class="row old"><span class="lab">改前</span><div class="txt">- **计数**：B 不影响商户卡片数量，也不计入 HT 母酒店卡片的「商户经营指导(N)」入口。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **计数**：B <ins>走纯业务流程，不到经营指导、</ins>不影响商户卡片数量，也不计入 HT 母酒店卡片的「商户经营指导(N)」入口。</div></div></div><div class="chg"><div class="where">1.4 上游需为每条任务提供的数据</div><div class="row old"><span class="lab">改前</span><div class="txt">一条任务 = 母酒店 + 母基 × 入住日。上游至少传 10 项：任务级 7 项，任务下每个售卖房型 3 项；另有 3 项有则传。本域只消费，不计算、不补全。</div></div><div class="row"><span class="lab">改后</span><div class="txt">一条任务 = 母酒店 + 母基 × 入住日。上游至少传 10 项<ins>必传数据</ins>：任务级 7 项，任务下每个售卖房型 3 项；另有 3 项有则传<ins>；「顺序」本期不要求。上游只传售卖房型 ID，不给名称，名称等展示信息由组件侧按现有方式获取</ins>。本域只消费，不计算、不补全。</div></div></div><div class="chg"><div class="where">1.4 上游需为每条任务提供的数据</div><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>| 任务 | 友商证据 | 必传（被动流程） | 列表展示友商（比对来源）、友商基础房型 ID、友商基础房型名称、获取时间（不展示友商子房型名称，不展示截图与抓取价格）；详情页另展示友商酒店 ID 与名称、友商子房型名称、查询时间；不展示未自动开房原因 | 不使用 |</ins></div></div></div><div class="chg"><div class="where">1.4 上游需为每条任务提供的数据</div><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>| 任务 | 外呼明细（外呼结果、外呼时间、callId；智能外呼巡房详情另含联系电话、场景） | 有则传（纯业务/全直连不传） | 被动「业商双发」列表与详情展示外呼结果、外呼时间与 callId（无结果留空，外呼结束后更新同一任务）；「智能外呼巡房」列表展示外呼时间与外呼结果，详情另展示联系电话、场景与 callId；被动「纯业务」不展示 | 不使用 |</ins></div></div></div><div class="chg"><div class="where">1.4 上游需为每条任务提供的数据</div><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>| 任务 | 友商证据 | 必传 | 展示在第 4 列 | 不使用 |</del></div></div></div><div class="chg"><div class="where">1.4 上游需为每条任务提供的数据</div><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>| 任务 | 外呼结果与外呼编号 | 有则传 | 展示在第 5 列，没有就留空（被动任务外呼结束后更新同一任务） | 不使用 |</del></div></div></div><div class="chg"><div class="where">1.4 上游需为每条任务提供的数据</div><div class="row old"><span class="lab">改前</span><div class="txt">- **缺必传项**：缺<del>连接</del>标记无法<del>剔除直连</del>，缺售卖房型 ID 或入住日无法打开浮层，缺任务标识无法关联提交与通知。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **缺必传项**：缺<ins>「是否商户可操作房态」</ins>标记无法<ins>过滤可操作售卖房型</ins>，缺售卖房型 ID 或入住日无法打开浮层，缺任务标识无法关联提交与通知。</div></div></div><div class="chg"><div class="where">1.4 上游需为每条任务提供的数据</div><div class="row old"><span class="lab">改前</span><div class="txt">- **交付方式**：字段与接口待 H12 ↔ E1 确认，价值分过渡口径待 H2 ↔ E3 确认，建议值供给<del>见</del> H9 ↔ E12。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **交付方式**：字段与接口待 H12 ↔ E1 确认，<ins>可操作标签口径与时效见 H21 ↔ E23，</ins>价值分过渡口径待 H2 ↔ E3 确认，建议值供给<ins>方待</ins> H9 ↔ E12<ins> 确认</ins>。</div></div></div></div></details><details class="sec"><summary><span class="sname">2. 经营指导卡片展示与触达设计</span><span class="chips"><span class="chip-s k-mod">改 12 行</span><span class="chip-s k-add">新增 2 行</span><span class="chip-s k-del">删除 2 行</span></span><i class="chev"></i></summary><div class="body"><div class="chg"><div class="where">2.1 卡片聚合与多点位触达 › 1. 用户视角体验</div><div class="row old"><span class="lab">改前</span><div class="txt">- **一店一卡**：一家酒店最多一张待处理「房态优化提醒」卡片，卡片汇总当前待处理<del>、含非直连售卖房型</del>的母基任务。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **一店一卡**：一家酒店最多一张待处理「房态优化提醒」卡片，卡片汇总<ins>「业商双发」流程下</ins>当前待处理<ins>且经过滤后有可展示项</ins>的母基任务。</div></div></div><div class="chg"><div class="where">2.1 卡片聚合与多点位触达 › 1. 用户视角体验</div><div class="row old"><span class="lab">改前</span><div class="txt">- **<del>全直连母基</del>**：不出卡、不计入卡片数量，也不计入 HT 母酒店卡片的「商户经营指导(N)」入口。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **<ins>纯业务流程（全不可操作母基）</ins>**：<ins>由上游分流至「纯业务」流程，不到经营指导、</ins>不出卡、不计入卡片数量，也不计入 HT 母酒店卡片的「商户经营指导(N)」入口。</div></div></div><div class="chg"><div class="where">2.1 卡片聚合与多点位触达 › 1. 用户视角体验</div><div class="row old"><span class="lab">改前</span><div class="txt">- **混合母基**：卡片照常纳入该母基，浮层中只出现其<del>非直连</del>售卖房型；BD 在同一条任务中跟进<del>直连和非直连两部分</del>。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **混合母基**：<ins>进入「业商双发」流程，</ins>卡片照常纳入该母基，浮层中只出现其<ins>中商户可操作房态的</ins>售卖房型<ins>（本期默认 = 非直连；不可操作直连部分本期默认不展示，是否只读展示见 H17 ↔ E11）</ins>；BD 在同一条任务中跟进<ins>全部售卖房型</ins>。</div></div></div><div class="chg"><div class="where">2.1 卡片聚合与多点位触达 › 1. 用户视角体验</div><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>- **两端范围**：业务端承接「业商双发」与「纯业务」两个被动流程的全部任务（含可操作与不可操作售卖房型）；商户端只消费「业商双发」流程，并在该流程内只展示商户可操作房态的售卖房型。</ins></div></div></div><div class="chg"><div class="where">2.1 卡片聚合与多点位触达 › 1. 用户视角体验</div><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>- **两端范围**：业务端和商户端看到的都是通过上游准入和校验的售卖房型，区别只在商户端剔除直连。</del></div></div></div><div class="chg"><div class="where">2.1 卡片聚合与多点位触达 › 2. 适配的系统逻辑</div><div class="row old"><span class="lab">改前</span><div class="txt">- **任务粒度**：一条任务 = **母酒店 + 物理房型（母基）× 入住日**。一个母基可对应多个售卖房型，上游<del>给</del>每个售卖房型提供<del>直连 /</del> 非直连<del>标记</del>。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **任务粒度**：一条任务 = **母酒店 + 物理房型（母基）× 入住日**。一个母基可对应多个售卖房型，上游<ins>在任务上打标分流至「业商双发」或「纯业务」流程，并为</ins>每个售卖房型提供<ins>「是否直连」「是否商户可操作房态」两个标签（本期默认可操作 =</ins> 非直连<ins>；是否纳入直连可编辑及口径一致性见 H21 ↔ E23）</ins>。</div></div></div><div class="chg"><div class="where">2.1 卡片聚合与多点位触达 › 2. 适配的系统逻辑</div><div class="row old"><span class="lab">改前</span><div class="txt">- **经营指导只做过滤和传参**：<del>消费</del>最新待处理任务，<del>只保留含非直连</del>售卖房型<del>的母基任务</del>并按店聚合成卡片；<del>剔除直连售卖房型后，把非直连</del>售卖房型 ID 传给浮层。选品<del>和排序</del>消费上游下发结果，<del>不另做选品或排序</del>。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **经营指导只做过滤<ins>、二次校验</ins>和传参**：<ins>只消费「业商双发」流程的</ins>最新待处理任务，<ins>按「是否商户可操作房态」标签剔除不可操作</ins>售卖房型<ins>（本期默认不展示，是否改为只读见 H17 ↔ E11）</ins>并按店聚合成卡片；<ins>点「马上行动」时做一次实时可订检查后把仍需处理的可操作</ins>售卖房型 ID 传给浮层。选品消费上游下发结果，<ins>本期不做排序与数量上限，浮层由组件按母基折叠展示</ins>。</div></div></div><div class="chg"><div class="where">2.1 卡片聚合与多点位触达 › 2. 适配的系统逻辑</div><div class="row old"><span class="lab">改前</span><div class="txt">- **聚合条件**：按「母酒店 + 房态模板」聚合过滤后的待处理任务，排除系统校验中、已结单（达标、BD 回复、终止、过期）任务和 30 天忽略期。没有剩余可展示项时不出卡。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **聚合条件**：按「母酒店 + 房态模板」聚合<ins>「业商双发」流程</ins>过滤后的待处理任务，排除系统校验中、已结单（达标、BD 回复、终止、过期）任务和 30 天忽略期。没有剩余可展示项时不出卡。</div></div></div><div class="chg"><div class="where">2.1 卡片聚合与多点位触达 › 2. 适配的系统逻辑</div><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>- **清单更新与集合变化**：上游售卖房型清单和前置过滤只在比态触发时计算一次，之后固定，直到下一次比态才更新。下一次比态更新后按最新结果处理（母基在「含可操作」与「全不可操作」间变化时终止重发还是保留原任务换流程见 H22 ↔ E24）；两次比态之间由打开浮层时的实时可订检查兜底，无剩余可处理项时展示空态「当前无可处理的房态任务」。已知风险：在途任务命中过滤条件（例如推荐级别变化）但未重新比态时，任务会继续存在，商户可能无法处理也无法达标（会上已知悉并接受先上线观察）。</ins></div></div></div><div class="chg"><div class="where">2.1 卡片聚合与多点位触达 › 2. 适配的系统逻辑</div><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>- **集合变空**：在途期间某母基的非直连可操作集合变空，该母基从卡片和浮层中移除；整店没有剩余可展示母基时，卡片直接消失。底层任务不变，HT 照常跟进。</del></div></div></div><div class="chg"><div class="where">2.1 卡片聚合与多点位触达 › 2. 适配的系统逻辑</div><div class="row old"><span class="lab">改前</span><div class="txt">- **计数**：<del>全直连母基</del>不参与房态展示项或卡片数量，也不计入 HT 母酒店卡片的「商户经营指导(N)」入口；N 沿用经营指导卡片口径，不按 HT 母基行数累加，其他模板不受影响。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **计数**：<ins>「纯业务」流程任务（及主动巡房）不到经营指导，</ins>不参与房态展示项或卡片数量，也不计入 HT 母酒店卡片的「商户经营指导(N)」入口；N 沿用经营指导卡片口径，不按 HT 母基行数累加，其他模板不受影响。</div></div></div><div class="chg"><div class="where">2.2 卡片文案 › 1. 用户视角体验</div><div class="row old"><span class="lab">改前</span><div class="txt">- **标题**：有房但忘记打开房态？别让订单白白流失</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **标题**：<ins>`</ins>有房但忘记打开房态？别让订单白白流失<ins>`</ins></div></div></div><div class="chg"><div class="where">2.2 卡片文案 › 1. 用户视角体验</div><div class="row old"><span class="lab">改前</span><div class="txt">- **正文**：您的部分房型显示满房，可能客人正在浏览却无法预订，如仍有房可售，请及时开房并补充房量，把握每一个成交机会。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **正文**：<ins>`</ins>您的部分房型显示满房，可能客人正在浏览却无法预订，如仍有房可售，请及时开房并补充房量，把握每一个成交机会。<ins>`</ins></div></div></div><div class="chg"><div class="where">2.2 卡片文案 › 1. 用户视角体验</div><div class="row old"><span class="lab">改前</span><div class="txt">- **按钮**：马上行动</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **按钮**：<ins>`</ins>马上行动<ins>`</ins></div></div></div><div class="chg"><div class="where">2.2 卡片文案 › 2. 适配的系统逻辑</div><div class="row old"><span class="lab">改前</span><div class="txt">- **浮层范围**：传给浮层的是<del>过滤后完整的非直连</del>待处理范围。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **浮层范围**：传给浮层的是<ins>经过可操作标签过滤和实时可订二次校验后仍</ins>待处理<ins>的</ins>范围。</div></div></div><div class="chg"><div class="where">2.2 卡片文案 › 2. 适配的系统逻辑</div><div class="row old"><span class="lab">改前</span><div class="txt">- **选品与<del>排序</del>**：浮层中的售卖房型<del>，选品和排序</del>消费上游下发结果。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **选品与<ins>折叠</ins>**：浮层中的售卖房型<ins>选品</ins>消费上游下发结果<ins>，本期不做排序与数量上限，由组件按母基折叠展示</ins>。</div></div></div></div></details><details class="sec"><summary><span class="sname">3. 商户开房操作与状态闭环</span><span class="chips"><span class="chip-s k-mod">改 13 行</span><span class="chip-s k-add">新增 4 行</span><span class="chip-s k-del">删除 2 行</span></span><i class="chev"></i></summary><div class="body"><div class="chg"><div class="where">3.1 唤起浮层、过滤与传参</div><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>**交互原型**：下方为 商户任务浮层高保真原型，以本 PRD 为准。（本地文件：房态3.0-任务浮层高保真原型.html）</ins></div></div></div><div class="chg"><div class="where">3.1 唤起浮层、过滤与传参 › 1. 用户视角体验</div><div class="row old"><span class="lab">改前</span><div class="txt">!EBK 房态组件现状（<del>复用开关房能力</del>）</div></div><div class="row"><span class="lab">改后</span><div class="txt">!EBK 房态组件现状（<ins>截图为只改房态的配置，本场景另开放房量</ins>）</div></div></div><div class="chg"><div class="where">3.1 唤起浮层、过滤与传参 › 1. 用户视角体验</div><div class="row old"><span class="lab">改前</span><div class="txt">- **打开方式**：点击「马上行动」后，当前页面右侧滑出抽屉，复用 EBK 现有价量态日历组件。本场景<del>可</del>改房态和房量，不<del>可改</del>价格。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **打开方式**：点击「马上行动」后，当前页面右侧滑出抽屉，复用 EBK 现有价量态日历组件。本场景<ins>只展示并可修</ins>改房态和房量，不<ins>展示</ins>价格。</div></div></div><div class="chg"><div class="where">3.1 唤起浮层、过滤与传参 › 1. 用户视角体验</div><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>- **母基「已选择」开关**：每个母基分组头部默认开启「已选择」开关；关闭后该母基下所有售卖房型的房态与房量行（所有日期）整体置灰且不可编辑，已有修改保留显示但不计入提交，再打开恢复可编辑且修改仍在；提交仅带出「已选择=开」且有修改的母基进系统校验，底部提交区修改计数实时随开关变化，全部关闭或开启项无修改时禁用提交；关闭的母基等同未提交，不改变任务状态。</ins></div></div></div><div class="chg"><div class="where">3.1 唤起浮层、过滤与传参 › 1. 用户视角体验</div><div class="row old"><span class="lab">改前</span><div class="txt">- 打开浮层时按最新任务状态加载。已被处理<del>或</del>进入系统校验中<del>的任务</del>不出现，避免对旧卡片重复操作。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- 打开浮层时按最新任务状态加载<ins>，并由经营指导后端做一次实时可订检查（二次校验）</ins>。已被处理<ins>、</ins>进入系统校验中<ins>、已恢复可订或劣势已消失的项</ins>不出现，避免对旧卡片重复操作。</div></div></div><div class="chg"><div class="where">3.1 唤起浮层、过滤与传参 › 1. 用户视角体验</div><div class="row old"><span class="lab">改前</span><div class="txt">- 没有可展示待处理项时提示「当前无可处理的房态任务」，关闭后刷新列表。该空态也覆盖过滤后集合为空，以及页面未刷新、商户仍点开旧卡片的情况，不表示所有底层任务均已完成。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- 没有可展示待处理项时提示「当前无可处理的房态任务」，关闭后刷新列表。该空态也覆盖<ins>二次校验后全部不需要处理、</ins>过滤后集合为空，以及页面未刷新、商户仍点开旧卡片的情况，不表示所有底层任务均已完成。</div></div></div><div class="chg"><div class="where">3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑</div><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>1. **只传经营指导过滤并二次校验后的范围**：传入母酒店、仍待处理的母基任务及其商户可操作售卖房型 ID 和入住日（本期默认可操作 = 非直连；不可操作直连本期默认不展示，是否改为只读展示见 H17 ↔ E11）。点「马上行动」时，由经营指导后端做一次实时可订检查（沿用价格劣势现有做法），已恢复可订或劣势已消失的不再传给浮层；具体检查条件及检查出已可订后是否触发结单待 H6 ↔ E19 确认。</ins></div></div></div><div class="chg"><div class="where">3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑</div><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>1. **只传经营指导过滤后的范围**：传入母酒店、仍待处理的母基任务及其非直连售卖房型 ID 和入住日，保持上游顺序；不把直连作为只读房型传入，也不由经营指导再次判断准入有效性。</del></div></div></div><div class="chg"><div class="where">3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑</div><div class="row old"><span class="lab">改前</span><div class="txt">2. **建议值只透传**：房态、房量建议值由上游按「售卖房型 × 入住日」随任务明细给出，可能只有其中一项，也可能两项都有。经营指导在商户点击时取最新明细，原样传给组件；没有建议的一项不传，不用 0 或「关」代替，也不自行计算或补全建议。当前房态和房量由组件读取，经营指导不传。</div></div><div class="row"><span class="lab">改后</span><div class="txt">2. **建议值只透传<ins>（供给方未定）</ins>**：房态、房量建议值<ins>（供给方未定，见 H9 ↔ E12）</ins>由上游按「售卖房型 × 入住日」随任务明细给出，可能只有其中一项，也可能两项都有。经营指导在商户点击时取最新明细，原样传给组件；没有建议的一项不传，不用 0 或「关」代替，也不自行计算或补全建议。当前房态和房量由组件读取，经营指导不传。</div></div></div><div class="chg"><div class="where">3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑</div><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>4. **打开浮层二次校验与兜底**：每次打开浮层消费「业商双发」最新任务状态及可展示明细，排除系统校验中和已完结任务，按「是否商户可操作房态」过滤，并由经营指导后端执行一次实时可订检查（二次校验），剔除已恢复可订或劣势已消失的项；上游售卖房型清单仍以最近一次比态计算为准。下一次比态更新后若变化则按最新结果处理；在两次比态之间，或商户页面未刷新仍打开旧卡片、且二次校验后全部不需要处理时，显示空态「当前无可处理的房态任务」。</ins></div></div></div><div class="chg"><div class="where">3.1 唤起浮层、过滤与传参 › 2. 适配的系统逻辑</div><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>4. **实时展示自检**：每次打开浮层消费最新任务状态及可展示明细，排除系统校验中和已完结任务，再按连接标记过滤。某母基的非直连可操作集合变空时，该母基从卡片的描述和浮层中移除，整店没有剩余可展示母基时卡片直接消失，底层任务不关闭。商户页面未刷新、仍打开旧卡片时，浮层按最新状态加载，以「当前无可处理的房态任务」兜底。</del></div></div></div><div class="chg"><div class="where">3.2 实际提交、校验与退回 › 1. 用户视角体验</div><div class="row old"><span class="lab">改前</span><div class="txt">以酒店三个均<del>含非直连</del>房型的母基任务 A、B、C 为例。本例与 §1.3 贯穿案例相互独立；全直连母基不出卡（§2.1）。</div></div><div class="row"><span class="lab">改后</span><div class="txt">以酒店三个均<ins>走「业商双发」流程、含商户可操作</ins>房型的母基任务 A、B、C 为例。本例与 §1.3 贯穿案例相互独立；<ins>「纯业务」流程（全不可操作母基，如</ins>全直连母基<ins>）不到经营指导、</ins>不出卡（§2.1）。</div></div></div><div class="chg"><div class="where">3.2 实际提交、校验与退回 › 2. 适配的系统逻辑</div><div class="row old"><span class="lab">改前</span><div class="txt">- **任一售卖房型即达标**：任务下任一售卖房型恢复可订，整条母基 × 入住日任务即达标；混合母基中商户不可<del>见的直连</del>售卖房型不要求处理。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **任一售卖房型即达标**：任务下任一售卖房型恢复可订，整条母基 × 入住日任务即达标；混合母基中商户不可<ins>操作的</ins>售卖房型不要求处理。</div></div></div><div class="chg"><div class="where">3.2 实际提交、校验与退回 › 2. 适配的系统逻辑</div><div class="row old"><span class="lab">改前</span><div class="txt">- **系统校验中**：对应任务不出现在两端待处理和已完成列表中，商户浮层也不展示；BD 可在 HT「所有任务」中查到。卡片是否保留，仅取决于是否还有未忽略且<del>含非直连</del>售卖房型的待处理项。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **系统校验中**：对应任务不出现在两端待处理和已完成列表中，商户浮层也不展示；BD 可在 HT「所有任务」中查到。卡片是否保留，仅取决于是否还有未忽略且<ins>有可展示</ins>售卖房型的<ins>「业商双发」</ins>待处理项。</div></div></div><div class="chg"><div class="where">3.2 实际提交、校验与退回 › 2. 适配的系统逻辑</div><div class="row old"><span class="lab">改前</span><div class="txt">- **校验结果**：校验通过，HT 和商户进入已完成；校验不通过退回，HT 恢复待处理，商户卡片恢复，再次打开浮层时<del>对应房型重新出现，</del>并继续<del>执行连接属性过滤</del>；忽略期内不出卡，手动恢复或到期后按<del>最新</del>待处理展示。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **校验结果**：校验通过，HT 和商户进入已完成；校验不通过退回，HT 恢复待处理，商户卡片恢复，再次打开浮层时<ins>做实时可订检查</ins>并继续<ins>按「是否商户可操作房态」过滤后展示</ins>；忽略期内不出卡，手动恢复或到期后按<ins>当前</ins>待处理展示。</div></div></div><div class="chg"><div class="where">3.3 已完成列表与其他结单入口 › 2. 适配的系统逻辑（显隐矩阵）</div><div class="row old"><span class="lab">改前</span><div class="txt">| 未重新比态时打开浮层，经二次校验发现已可订 / 无可处理项 | 底层任务在上游未重新比态前维持原状（二次校验是否触发结单见 H6 ↔ E19） | <del>仍待处理且未忽略时，按最新明细将该母基重新纳入卡片和浮层</del> | 不展示 |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| 未重新比态时打开浮层，经二次校验发现已可订 / 无可处理项 | 底层任务在上游未重新比态前维持原状（二次校验是否触发结单见 H6 ↔ E19） | <ins>经营指导后端实时可订检查过滤已可订项；全部无需处理时展示空态「当前无可处理的房态任务」</ins> | 不展示 |</div></div></div><div class="chg"><div class="where">3.3 已完成列表与其他结单入口 › 2. 适配的系统逻辑（显隐矩阵）</div><div class="row old"><span class="lab">改前</span><div class="txt">| 忽略恢复（手动恢复或 30 天到期） | 状态不变 | 按<del>最新</del>待处理任务和<del>连接标记</del>重新展示，不恢复已完结任务 | 不展示 |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| 忽略恢复（手动恢复或 30 天到期） | 状态不变 | 按<ins>当前</ins>待处理任务和<ins>可操作标签</ins>重新展示<ins>（清单以最近一次比态为准，开浮层时再做二次校验）</ins>，不恢复已完结任务 | 不展示 |</div></div></div><div class="chg"><div class="where">3.3 已完成列表与其他结单入口 › 2. 适配的系统逻辑（显隐矩阵）</div><div class="row old"><span class="lab">改前</span><div class="txt">| 未提交关闭 / 取消选择 | 状态不变 | 按<del>最新</del>待处理范围展示，仅记录事件 | 不展示 |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| 未提交关闭 / 取消选择 | 状态不变 | 按<ins>当前</ins>待处理范围展示，仅记录事件 | 不展示 |</div></div></div><div class="chg"><div class="where">3.4 忽略 30 天 › 2. 适配的系统逻辑</div><div class="row old"><span class="lab">改前</span><div class="txt">- **恢复**：手动恢复或屏蔽期结束时重新按<del>最新</del>待处理任务和<del>连接标记过滤</del>，不恢复已经完结的任务。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **恢复**：手动恢复或屏蔽期结束时重新按<ins>当前「业商双发」</ins>待处理任务和<ins>「是否商户可操作房态」过滤（售卖房型清单以最近一次比态计算为准，打开浮层时再做实时可订检查）</ins>，不恢复已经完结的任务。</div></div></div></div></details><details class="sec"><summary><span class="sname">4. 触达跳转与灰度切换</span><span class="chips"><span class="chip-s k-mod">改 6 行</span><span class="chip-s k-add">新增 2 行</span></span><i class="chev"></i></summary><div class="body"><div class="chg"><div class="row old"><span class="lab">改前</span><div class="txt">## 4. 触达跳转与<del>城市</del>切换</div></div><div class="row"><span class="lab">改后</span><div class="txt">## 4. 触达跳转与<ins>灰度</ins>切换</div></div></div><div class="chg"><div class="where">4.1 分享链接与空态 › 2. 适配的系统逻辑</div><div class="row old"><span class="lab">改前</span><div class="txt">- **展示范围**：落地页消费当前可展示任务，不恢复已关闭任务、不绕过<del>直连</del>过滤和忽略状态。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **展示范围**：落地页消费<ins>「业商双发」</ins>当前可展示任务，不恢复已关闭任务、不绕过<ins>可操作标签</ins>过滤和忽略状态<ins>，点「马上行动」时同样执行实时可订检查</ins>。</div></div></div><div class="chg"><div class="where">4.2 按「星级 + 城市」灰度切换与旧通知停发</div><div class="row old"><span class="lab">改前</span><div class="txt">### 4.2 按<del>城市</del>切换与旧通知停发</div></div><div class="row"><span class="lab">改后</span><div class="txt">### 4.2 按<ins>「星级 + 城市」灰度</ins>切换与旧通知停发</div></div></div><div class="chg"><div class="where">4.2 按「星级 + 城市」灰度切换与旧通知停发 › 1. 用户视角体验</div><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>- **切换方式**：按「星级 + 城市」圈选灰度范围，由策略平台控制下发范围；城市列表沿用价格劣势的历史节奏，可先从低星起步。</ins></div></div></div><div class="chg"><div class="where">4.2 按「星级 + 城市」灰度切换与旧通知停发 › 1. 用户视角体验</div><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>- **老流程停发**：在对应「星级 + 城市」范围切入 3.0 后，由比态侧（肖芳鑫）在对应范围停发老流程，停发后老任务随之消失；不再由 HT 逐条撤回。</ins></div></div></div><div class="chg"><div class="where">4.2 按「星级 + 城市」灰度切换与旧通知停发 › 2. 适配的系统逻辑</div><div class="row old"><span class="lab">改前</span><div class="txt">- **分工**：策略平台（苏惠玲、吴晓刚）负责<del>城市切换与存量撤回，</del>经营指导（芮欣耀、胡文、魏莹莹）按同一范围启用房态模板；小铃铛切换由平台策略（吴兆龙）与 EBK 房态（朱善亚）配合。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **分工**：策略平台（苏惠玲、吴晓刚）负责<ins>按「星级 + 城市」控制新流程下发范围，比态侧（肖芳鑫）负责在对应范围停发老流程；</ins>经营指导（芮欣耀、胡文、魏莹莹）按同一范围启用房态模板；小铃铛切换由平台策略（吴兆龙）与 EBK 房态（朱善亚）配合。</div></div></div><div class="chg"><div class="where">4.2 按「星级 + 城市」灰度切换与旧通知停发 › 2. 适配的系统逻辑</div><div class="row old"><span class="lab">改前</span><div class="txt">- **非灰度<del>城市</del>**：维持现网。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **非灰度<ins>范围</ins>**：维持现网。</div></div></div><div class="chg"><div class="where">4.2 按「星级 + 城市」灰度切换与旧通知停发 › 2. 适配的系统逻辑</div><div class="row old"><span class="lab">改前</span><div class="txt">- **<del>城市级</del>回滚**：若执行<del>城市级</del>回滚，两端按平台通知切换并恢复旧通知配置；回滚操作与监控由策略平台负责；切换与回滚联调不改变已完结保护。</div></div><div class="row"><span class="lab">改后</span><div class="txt">- **回滚**：若执行回滚，两端按平台通知切换并恢复旧通知配置；回滚操作与监控由策略平台负责；切换与回滚联调不改变已完结保护。</div></div></div></div></details><details class="sec"><summary><span class="sname">4. 触达跳转与城市切换</span><span class="chips"><span class="chip-s k-del">删除 2 行</span></span><i class="chev"></i></summary><div class="body"><div class="chg"><div class="where">4.2 按城市切换与旧通知停发 › 1. 用户视角体验</div><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>- **切换方式**：与价格劣势一致，按城市切换。</del></div></div></div><div class="chg"><div class="where">4.2 按城市切换与旧通知停发 › 1. 用户视角体验</div><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>- **灰度城市**：房态劣势任务全部改由新的 processId 下发，老 process 存量任务撤回。</del></div></div></div></div></details><details class="sec"><summary><span class="sname">5. 埋点与数据验收</span><span class="chips"><span class="chip-s k-mod">改 1 行</span></span><i class="chev"></i></summary><div class="body"><div class="chg"><div class="where">5.1 本域行为记录</div><div class="row old"><span class="lab">改前</span><div class="txt">1. 按模板和点位记录卡片曝光、点击「马上行动」、忽略，关联**当时实际展示**的任务实例，不包含<del>被过滤的全直连</del>任务。</div></div><div class="row"><span class="lab">改后</span><div class="txt">1. 按模板和点位记录卡片曝光、点击「马上行动」、忽略，关联**当时实际展示**的任务实例，不包含<ins>走「纯业务」流程（不到经营指导）的</ins>任务。</div></div></div></div></details><details class="sec"><summary><span class="sname">6. 待确认事项与上游依赖</span><span class="chips"><span class="chip-s k-mod">改 9 行</span><span class="chip-s k-add">新增 5 行</span><span class="chip-s k-del">删除 5 行</span></span><i class="chev"></i></summary><div class="body"><div class="chg"><div class="where">6.1 两端交付待确认</div><div class="row old"><span class="lab">改前</span><div class="txt">| **H3 ↔ E16** | HT <del>第 4 列</del>的友商证据明细、更新方式和加载响应如何交付？ | 策略平台（吴晓刚）、比价/比态（肖芳鑫）、干预（史传富、邓瞻）、<del>查服（张洁璇）、</del>数仓（邓鑫、曹俊）、HT（胡文） | 接收母基与入住日对应的完整证据；交付明细与响应时效待确认 |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| **H3 ↔ E16** | HT <ins>劣势列表与详情</ins>的友商证据明细<ins>（列表：比对来源、友商基础房型 ID/名称、获取时间；详情另含友商酒店 ID/名称、友商子房型名称、查询时间；不展示截图与抓取价格）</ins>、更新方式和加载响应如何交付？ | 策略平台（吴晓刚）、比价/比态（肖芳鑫）、干预（史传富、邓瞻）、数仓（邓鑫、曹俊）、HT（胡文） | 接收母基与入住日对应的完整证据；<ins>不展示截图与抓取价格，</ins>交付明细与响应时效待确认 |</div></div></div><div class="chg"><div class="where">6.1 两端交付待确认</div><div class="row old"><span class="lab">改前</span><div class="txt">| **H4 ↔ E17** | HT <del>第 5 列结果和外呼编号</del>通过什么明细链路更新，何时联调？ | 干预 / 外呼（史传富、邓瞻、王佳斯）、策略平台（吴晓刚）、比价/比态（肖芳鑫） | 有结果展示、无结果留空；<del>只确认展示接口，</del>不设计外呼规则 |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| **H4 ↔ E17** | HT <ins>被动「业商双发」列表/详情及「智能外呼巡房」的外呼信息（外呼结果、外呼时间、callId；巡房详情另含联系电话、场景）</ins>通过什么明细链路更新<ins>（含被动任务更新同一任务、巡房下发即带）</ins>，何时联调<ins>；「业商双发」该列为空时业务无法区分「还没轮到 / 没取到结果」，是否需要区分展示</ins>？ | 干预 / 外呼（史传富、邓瞻、王佳斯）、策略平台（吴晓刚）、比价/比态（肖芳鑫） | <ins>「纯业务（全直连）」列表与详情已去掉外呼展示；「业商双发」更新同一任务 ID、</ins>有结果展示、无结果留空；<ins>空列是否区分展示由王佳斯提出待确认；</ins>不设计外呼规则 |</div></div></div><div class="chg"><div class="where">6.1 两端交付待确认</div><div class="row old"><span class="lab">改前</span><div class="txt">| **H6 ↔ E19** | 部分提交对应任务、校验通过 / 退回和完成来源通知如何在两端核对，联调何时完成？ | HT（tangyu、胡文）、经营指导（胡文、闫卓文）、策略平台（苏惠玲、吴晓刚） | 已定状态规则按 §3 验收，补齐通知关联与联调排期<del>，不决定来源判定规则</del> |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| **H6 ↔ E19** | 部分提交对应任务、校验通过 / 退回和完成来源通知如何在两端核对，联调何时完成<ins>；打开浮层时经营指导后端实时可订检查（二次校验）具体检查哪些条件、检查出已可订后是否触发结单</ins>？ | HT（tangyu、胡文）、经营指导（胡文、闫卓文）、策略平台（苏惠玲、吴晓刚） | 已定状态规则按 §3 验收，补齐通知关联与联调排期<ins>；二次校验检查条件与是否触发结单待胡文确认</ins> |</div></div></div><div class="chg"><div class="where">6.1 两端交付待确认</div><div class="row old"><span class="lab">改前</span><div class="txt">| **H12 ↔ E1** | 被动与主动<del>两</del>个 processId 的实际配置值、<del>被动流程的</del>房态模板绑定及售卖房型<del>连接标记</del> / <del>顺序</del> / 入住日 / 房态与房量建议值如何交付？ | 策略平台（吴晓刚、苏惠玲）、HT（胡文、tangyu）、经营指导（胡文、闫卓文）、EBK 房态（朱善亚）、运营（魏莹莹） | <del>被动流程与模板 1:1 绑定</del>，主动<del>流程</del>只供 HT 承接；经营指导<del>筛出非直连</del>后传参，实际接入信息及建议值<del>随任务明细交付的</del>方式待确认 |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| **H12 ↔ E1** | 被动<ins>「业商双发」「纯业务」</ins>与主动<ins>「智能外呼巡房」3 </ins>个 processId 的实际配置值、<ins>「业商双发」与</ins>房态模板<ins>的</ins>绑定及售卖房型<ins>是否直连</ins> / <ins>是否商户可操作房态</ins> / 入住日 / 房态与房量建议值<ins>（供给方未定，见 H9 ↔ E12）</ins>如何交付？ | 策略平台（吴晓刚、苏惠玲）、HT（胡文、tangyu）、经营指导（胡文、闫卓文）、EBK 房态（朱善亚）、运营（魏莹莹） | <ins>经营指导仅绑定「业商双发」流程</ins>，主动<ins>与被动「纯业务」</ins>只供 HT 承接；经营指导<ins>按「是否商户可操作房态」过滤</ins>后传参，实际接入信息及建议值<ins>交付</ins>方式待确认 |</div></div></div><div class="chg"><div class="where">6.1 两端交付待确认</div><div class="row old"><span class="lab">改前</span><div class="txt">| **H15 ↔ E5** | 价量态日历组件按「<del>房态、房量可改，价格不可改</del>」配置后，建议值传入与展示、通用浮层、实际提交及未提交关闭事件的联调排期是什么？ | 房态组件与浮层（朱善亚）、经营指导（闫卓文、胡文） | 复用现有组件能力；不新增商户单任务关单入口；联调需验证只下发一个入住日时浮层可编辑的日期范围、房态和房量分别成功或失败时回传的成功明细，以及 PC / APP / 小程序三端的提交结果回传 |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| **H15 ↔ E5** | 价量态日历组件按「<ins>只展示并可修改房态和房量，不展示价格</ins>」配置后，建议值传入与展示、通用浮层、实际提交及未提交关闭事件的联调排期是什么？ | 房态组件与浮层（朱善亚）、经营指导（闫卓文、胡文） | 复用现有组件能力；不新增商户单任务关单入口；联调需验证只下发一个入住日时浮层可编辑的日期范围、房态和房量分别成功或失败时回传的成功明细，以及 PC / APP / 小程序三端的提交结果回传<ins>；需确认组件支持隐藏价格行</ins> |</div></div></div><div class="chg"><div class="where">6.1 两端交付待确认</div><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>| **H17 ↔ E11** | 不可操作的直连售卖房型是否改为在浮层「全部展示、不可操作的只读」，还是维持本期默认不展示？ | 平台策略（吴兆龙、高文韬）、干预/外呼（王佳斯）、房态组件（朱善亚、申哲铭）、经营指导（胡文、闫卓文）、朱飞、钱若楠 | 本期默认仍不展示不可操作的售卖房型；平台方希望最终做到「全部展示、不可操作的只读」，本期想做但可接受不做，需与组件侧（朱善亚、申哲铭）评估改动量，做不了就维持现方案 |</ins></div></div></div><div class="chg"><div class="where">6.1 两端交付待确认</div><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>|---|---|---|---|</del></div></div></div><div class="chg"><div class="where">6.1 两端交付待确认</div><div class="row old"><span class="lab">改前</span><div class="txt">| **H19 ↔ E21** | 被动任务对业务展示的最终标题是否采用「全房型房态劣势<del>」？</del> | 产品（芮欣耀）、平台策略（吴兆龙）、HT（tangyu）、经营指导（芮欣耀、魏莹莹） | <del>暂定该标题；</del>不影响<del>单个被动 processId </del>与过滤规则 |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| **H19 ↔ E21** | <ins>两个</ins>被动任务对业务展示的最终标题是否<ins>分别</ins>采用「全房型房态劣势<ins> · 业商双发」「全房型房态劣势 · 仅业务」？（主动巡房任务标题已确认为「智能外呼巡房」）</ins> | 产品（芮欣耀）、平台策略（吴兆龙）、HT（tangyu）、经营指导（芮欣耀、魏莹莹） | <ins>主动巡房已定名为「智能外呼巡房」；两个被动标题暂定，</ins>不影响<ins>分流</ins>与过滤规则 |</div></div></div><div class="chg"><div class="where">6.1 两端交付待确认</div><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>| **H21 ↔ E23** | 是否把「直连但已开通 EBK 编辑」的售卖房型算作「商户可操作房态」；该标签的数据来源和更新时效（会上说可能是离线、次日生效）；上游分流打标与该标签是否采用同一口径（会上口头说的是「是否全直连」）？ | 平台策略（吴兆龙、高文韬）、干预/外呼（王佳斯）、数仓（邓鑫、曹俊）、房态组件（朱善亚）、汪胜楠 | 本期默认口径为可操作 = 非直连；确认前经营指导按「是否商户可操作房态」标签过滤与传参，需明确数据源、更新时效及与分流打标的一致性 |</ins></div></div></div><div class="chg"><div class="where">6.1 两端交付待确认</div><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>| **H22 ↔ E24** | 重新比态后母基从「含可操作」变成「全不可操作」或反之时，任务是终止后在另一流程重发，还是保留原任务换流程？ | 平台策略（吴兆龙）、策略平台（苏惠玲、吴晓刚）、数仓（邓鑫、曹俊） | 上游售卖房型清单只在比态触发时计算一次，会上吴兆龙表示「按最新状态」处理，具体终止重发或保留原任务迁移待策略平台与上游确认 |</ins></div></div></div><div class="chg"><div class="where">6.1 两端交付待确认</div><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>|---|---|---|---|</del></div></div></div><div class="chg"><div class="where">6.1 两端交付待确认</div><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>|---|---|---|---|</del></div></div></div><div class="chg"><div class="where">6.2 上游依赖</div><div class="row old"><span class="lab">改前</span><div class="txt">| **H1 ↔ E13** | 依赖上游完成任务生成、准入及基础有效性检查并供给有效任务，对接平台策略（高文韬、吴兆龙）、比价/比态（肖芳鑫）、干预（史传富、邓瞻）、数仓（邓鑫、曹俊）、策略平台（苏惠玲、吴晓刚）。 |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| **H1 ↔ E13** | 依赖上游完成任务生成、准入及<ins>前置过滤/</ins>基础有效性检查并供给有效任务，对接平台策略（高文韬、吴兆龙）、比价/比态（肖芳鑫）、干预（史传富、邓瞻<ins>、王佳斯</ins>）、数仓（邓鑫、曹俊）、策略平台（苏惠玲、吴晓刚）。<ins>现状：过滤后没有有效售卖房型的任务不下发；任务流黑名单已不存在，不再作为过滤条件；推荐级别过滤是否保留、数据来源待调研（高文韬、王佳斯）。已知风险：售卖房型清单与前置过滤只在比态触发时计算一次，在途任务命中过滤条件（例如推荐级别变化）但未重新比态时，任务会继续存在，商户可能无法处理也无法达标（会上已知悉并接受先上线观察）。</ins> |</div></div></div><div class="chg"><div class="where">6.2 上游依赖</div><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>| **H9 ↔ E12** | 房态、房量建议值供给方未定，本域只透传消费、不自行计算建议值。数仓在 11-23 初评会表示只下发「存在劣势」，不提供怎么开；开房时房态设成哪种状态、房量怎么设、当前是缺房态还是缺房量由谁判断均未确定，会上有意见认为应在最靠近操作的一层实时判断。后续由王佳斯牵头找肖芳鑫评审开房设置逻辑；对接平台策略（吴兆龙、高文韬）、干预/外呼（王佳斯）、比价/比态（肖芳鑫）、数仓（邓鑫、曹俊）。 |</ins></div></div></div><div class="chg"><div class="where">6.2 上游依赖</div><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>| **H9 ↔ E12** | 需加房量等任务适用范围，以及房态、房量建议值，由上游确定并体现在供给明细中，对接平台策略（吴兆龙）、数仓（邓鑫、曹俊）；本域只消费，不设准入细则，也不计算建议值。 |</del></div></div></div><div class="chg"><div class="where">6.3 已关闭决策</div><div class="row old"><span class="lab">改前</span><div class="txt">| **H7 ↔ E7** | 商户「确认无房」本期不做，因需求及信息可信度未验证，不是技术不可行；原 E8、E9 并入此记录。先观察未提交关闭事件，后续方向是经营指导层「酒店当前任务」维度的通用不提交反馈，不恢复母基勾选方案。 | 吴兆龙、高文韬、苏惠玲、钱若楠、陈可茜、朱善亚、申哲铭 |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| **H7 ↔ E7** | 商户「确认无房」本期不做，因需求及信息可信度未验证，不是技术不可行；原 E8、E9 并入此记录。先观察未提交关闭事件，后续方向是经营指导层「酒店当前任务」维度的通用不提交反馈，不恢复母基勾选方案。<ins>注：浮层母基『已选择』开关只控制本次提交范围，不是确认无房反馈（11-23 初评会）。</ins> | 吴兆龙、高文韬、苏惠玲、钱若楠、陈可茜、朱善亚、申哲铭 |</div></div></div><div class="chg"><div class="where">6.3 已关闭决策</div><div class="row old"><span class="lab">改前</span><div class="txt">| **H8 ↔ E10** | <del>被动与主动分别使用独立</del> processId；主动只发业务、不生成经营指导任务；同一母基同一入住日已有被动任务在途时，上游不发主动任务。配置值与绑定交付归 H12 ↔ E1，不再等待流程划分决策。 | 高文韬、吴兆龙、苏惠玲、吴晓刚 |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| **H8 ↔ E10** | <ins>11-23 初评会确认被动房态劣势由 1 个拆分为「业商双发」与「纯业务」2 个 processId，加主动巡房共 3 个</ins> processId；主动只发业务、不生成经营指导任务；同一母基同一入住日已有被动任务在途时，上游不发主动任务。配置值与绑定交付归 H12 ↔ E1，不再等待流程划分决策。 | 高文韬、吴兆龙、苏惠玲、吴晓刚 |</div></div></div><div class="chg"><div class="where">6.3 已关闭决策</div><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>| **H18 ↔ E20** | 本期不做售卖房型排序与数量上限，浮层由组件按母基折叠展示；后续如需截断再议。 | 高文韬、吴兆龙、朱善亚、邓鑫、曹俊 |</ins></div></div></div><div class="chg"><div class="where">6.3 已关闭决策</div><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>| **H17 ↔ E11** | 全直连母基不出商户卡片、不计数；直连售卖房型剔除，不采用「展示但只读」替代方案。业务方朱飞提出的只读后续诉求不在本期范围。 | 朱飞、吴兆龙、钱若楠、朱善亚 |</del></div></div></div></div></details><details class="sec"><summary><span class="sname">附录：经营指导「房态优化提醒」规则配置清单</span><span class="chips"><span class="chip-s k-mod">改 7 行</span><span class="chip-s k-add">新增 2 行</span><span class="chip-s k-del">删除 2 行</span></span><i class="chev"></i></summary><div class="body"><div class="chg"><div class="row old"><span class="lab">改前</span><div class="txt">与 HT PRD v0.1<del>5</del> 附录 A 配套，供魏莹莹及前后端核对。</div></div><div class="row"><span class="lab">改后</span><div class="txt">与 HT PRD v0.1<ins>7</ins> 附录 A 配套，供魏莹莹及前后端核对。</div></div></div><div class="chg"><div class="row old"><span class="lab">改前</span><div class="txt">| 绑定流程 | 被动「全房型房态劣势」1 个 processId，模板 1:1 绑定；不绑定<del>主动巡房</del> |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| 绑定流程 | 被动「全房型房态劣势<ins> · 业商双发</ins>」1 个 processId，模板 1:1 绑定；不绑定<ins>被动「纯业务」与「智能外呼巡房」</ins> |</div></div></div><div class="chg"><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>| 展示过滤 | 仅消费「业商双发」流程，按「是否商户可操作房态」保留可操作项、剔除不可操作项（本期默认可操作 = 非直连；不可操作直连是否改为只读展示见 H17 ↔ E11）；售卖房型清单仅在比态触发时计算一次，打开浮层时由经营指导后端做实时可订二次校验，全部无需处理时展示空态「当前无可处理的房态任务」 |</ins></div></div></div><div class="chg"><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>| 展示过滤 | 只保留含非直连售卖房型的待处理母基任务；直连剔除，非直连可操作集合变空时该母基移出卡片和浮层，整店无剩余母基则卡片消失，不改底层任务 |</del></div></div></div><div class="chg"><div class="row old"><span class="lab">改前</span><div class="txt">| 聚合与计数 | 按母酒店 + 房态模板最多一张待处理卡；<del>全直连</del>不出卡、不计数、不计入 HT 母酒店卡片的商户经营指导(N)；卡片累加可展示任务价值分 |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| 聚合与计数 | 按母酒店 + 房态模板最多一张待处理卡；<ins>「纯业务」流程（全不可操作母基）不到经营指导，</ins>不出卡、不计数、不计入 HT 母酒店卡片的商户经营指导(N)；卡片累加可展示任务价值分 |</div></div></div><div class="chg"><div class="row old"><span class="lab">改前</span><div class="txt">| 文案拼接 | 标题和正文为固定文案，不拼接母基与入住日，不截断；浮层接收过滤<del>后完整的非直连</del>待处理范围 |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| 文案拼接 | 标题和正文为固定文案，不拼接母基与入住日，不截断；浮层接收过滤<ins>并二次校验后仍</ins>待处理<ins>的可操作</ins>范围 |</div></div></div><div class="chg"><div class="row old"><span class="lab">改前</span><div class="txt">| 浮层交互 | 复用现有价量态日历组件，<del>房态、房量可改，价格不可改；传非直连</del>售卖房型 ID、入住日及上游给出的房态 / 房量建议值，没有建议的一项不传；当前值和房型名称等展示由组件产出；选品<del>排序</del>消费上游下发，不新增单任务关单入口 |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| 浮层交互 | 复用现有价量态日历组件，<ins>只展示并可修改房态和房量，不展示价格；传可操作</ins>售卖房型 ID、入住日及上游给出的房态 / 房量建议值<ins>（供给方未定，见 H9 ↔ E12）</ins>，没有建议的一项不传；当前值和房型名称等展示由组件产出；选品消费上游下发<ins>，本期不做排序与数量上限，由组件按母基折叠</ins>，不新增单任务关单入口 |</div></div></div><div class="chg"><div class="row old"><span class="lab">改前</span><div class="txt">| 校验与退回 | 成功提交对应的任务移出两端待处理、商户浮层及已完成列表，HT「所有任务」可查；通过进两端已完成，退回恢复 HT 待处理，EBK <del>按连接属性</del>及忽略状态恢复卡片和浮层 |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| 校验与退回 | 成功提交对应的任务移出两端待处理、商户浮层及已完成列表，HT「所有任务」可查；通过进两端已完成，退回恢复 HT 待处理，EBK <ins>开浮层时做实时可订检查并按可操作标签</ins>及忽略状态恢复卡片和浮层 |</div></div></div><div class="chg"><div class="row old"><span class="lab">改前</span><div class="txt">| 其他结单 | BD 回复、上游达标 / 终止 / 过期通知消减对应项；尚有可展示项保留卡片，全部消减才隐藏 |</div></div><div class="row"><span class="lab">改后</span><div class="txt">| 其他结单 | BD 回复、上游达标<ins>（含动信可售、外呼后开房成功、外呼回复满房/无房等）</ins> / 终止 / 过期通知消减对应项；尚有可展示项保留卡片，全部消减才隐藏 |</div></div></div><div class="chg"><div class="row"><span class="lab k-add">新增</span><div class="txt"><ins>| 灰度切换 | 按「星级 + 城市」圈选（策略平台控制下发范围，可先从低星起步）；允许新旧短暂并行并提前告知业务；比态侧（肖芳鑫）在对应范围停发老流程后老任务随之消失；扩量当天此前已采集劣势直接下发，不另做筛选；同步启用模板、停发旧小铃铛 |</ins></div></div></div><div class="chg"><div class="row old"><span class="lab k-del">删除</span><div class="txt"><del>| 城市切换 | 与价格劣势一致，灰度城市全部切新 processId，老 process 存量任务撤回；同步启用模板、停发旧小铃铛 |</del></div></div></div></div></details></article></section><section id="proto"><h2 class="sec-h reveal"><span class="no">02</span>原型改了什么</h2></section><section id="diag"><h2 class="sec-h reveal"><span class="no">03</span>图改了什么</h2></section><section class="howto reveal"><h2 class="sec-h"><span class="no">?</span>怎么读这页</h2><div class="glass card"><ul><li><b>文字</b>：按章节分组，红色删除线是删掉的字，绿色是新加的字。</li><li><b>画面对比</b>有五种看法：<kbd>1</kbd> 并排（两边同步缩放）、<kbd>2</kbd> 滑动（拖中间的把手）、<kbd>3</kbd> 叠化（调透明度）、<kbd>4</kbd> 闪烁（两版来回切，变化会“跳”出来）、<kbd>5</kbd> 聚光（只亮出改动处）。</li><li><b>放大</b>：点下面的变化点或「变化特写」，画面会自动放大并把两版对齐到同一处；<kbd>←</kbd> <kbd>→</kbd> 切换变化点，<kbd>0</kbd> 回到全图，<kbd>F</kbd> 全屏。触控板捏合或按住 <kbd>⌘</kbd>/<kbd>Ctrl</kbd> 滚轮缩放，拖动平移，双击放大。</li><li><b>整体改版</b>的画面按页面文字定位：只在一边出现的文字才标出来；鼠标停在文字上，另一版会同时高亮它的位置。</li><li>原型只覆盖配置里列出的状态，没列出的交互状态不在这页里。</li><li>“总结”是人或 AI 读完明细后写的，不是脚本自动得出的结论。</li></ul></div></section></main><script>(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const KIND = {add: '新增', del: '删除', mod: '改'};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const escH = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+/* ---------- theme ---------- */
+const root = document.documentElement;
+try { const t = localStorage.getItem('prd-report-theme'); if (t) root.dataset.theme = t; } catch (e) {}
+$('#theme')?.addEventListener('click', () => {
+  const cur = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  root.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('prd-report-theme', root.dataset.theme); } catch (e) {}
+});
+
+/* ---------- dock scroll-spy ---------- */
+const links = $$('.dock .links a');
+const ind = $('.dock .ind');
+function moveInd(a) {
+  if (!a || !ind) return;
+  ind.style.width = a.offsetWidth + 'px';
+  ind.style.transform = `translateX(${a.offsetLeft}px)`;
+  links.forEach(l => l.classList.toggle('on', l === a));
+}
+const spy = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) moveInd(links.find(l => l.getAttribute('href') === '#' + e.target.id));
+}), {rootMargin: '-40% 0px -55% 0px'});
+links.forEach(l => { const s = document.getElementById(l.getAttribute('href').slice(1)); if (s) spy.observe(s); });
+requestAnimationFrame(() => moveInd(links[0]));
+addEventListener('resize', () => moveInd(links.find(l => l.classList.contains('on'))));
+
+/* ---------- specular highlight follows the pointer ---------- */
+document.addEventListener('pointermove', e => {
+  const g = e.target.closest && e.target.closest('.glass');
+  if (!g) return;
+  const r = g.getBoundingClientRect();
+  g.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+  g.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+}, {passive: true});
+
+/* ---------- reveal ---------- */
+const rv = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); }
+}), {rootMargin: '0px 0px -6% 0px'});
+$$('.reveal').forEach((el, i) => { el.style.transitionDelay = Math.min(i, 4) * 60 + 'ms'; rv.observe(el); });
+// Never leave content hidden if the observer does not fire (print, full-page capture, embedded views).
+setTimeout(() => $$('.reveal:not(.in)').forEach(el => { el.style.transitionDelay = '0ms'; el.classList.add('in'); }), 1400);
+
+$$('[data-open]').forEach(b => b.addEventListener('click', () => {
+  const open = b.dataset.open === '1';
+  $$('#text details').forEach(d => { d.open = open; });
+}));
+
+/* ---------- compare viewer ---------- */
+const MODES = [
+  ['side', '并排', '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="7.5" height="14" rx="2"/><rect x="13.5" y="5" width="7.5" height="14" rx="2"/></svg>'],
+  ['swipe', '滑动', '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 3v18"/></svg>'],
+  ['onion', '叠化', '<svg viewBox="0 0 24 24"><circle cx="9.5" cy="12" r="6"/><circle cx="14.5" cy="12" r="6"/></svg>'],
+  ['blink', '闪烁', '<svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>'],
+  ['spot', '聚光', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>'],
+];
+const NS = 'http://www.w3.org/2000/svg';
+const viewers = {};
+
+class Compare {
+  constructor(el, v) {
+    this.el = el; this.v = v;
+    this.mode = 'side'; this.marks = true; this.active = -1;
+    this.t = {s: 1, x: 0, y: 0};
+    this.d = [[0, 0], [0, 0]];
+    this.swipe = 0.5; this.onion = 0.5; this.hover = null; this.ghost = null;
+    this.H = Math.max(v.hb, v.ha);
+    this.rev = new Array(v.ia.length).fill(-1);
+    v.link.forEach((j, i) => { if (j >= 0) this.rev[j] = i; });
+    this.chOf = [new Map(), new Map()];
+    v.ch.forEach((c, n) => { if (c.b != null) this.chOf[0].set(c.b, n); if (c.a != null) this.chOf[1].set(c.a, n); });
+    this.build();
+    this.lastW = 0;
+    new ResizeObserver(() => {
+      const w = this.stage.clientWidth;
+      if (w !== this.lastW) { this.lastW = w; this.fit(false); } else this.draw();
+    }).observe(this.stage);
+  }
+
+  build() {
+    const v = this.v, el = this.el;
+    el.dataset.mode = this.mode;
+    const n = v.spots.length;
+    const changed = v.mode !== 'same' || v.ch.length;
+    el.innerHTML = `
+<div class="cmp-bar">
+  <div class="seg">${MODES.map(([k, name, ic], i) => `<button data-mode="${k}" title="${name}（按 ${i + 1}）">${ic}<span>${name}</span></button>`).join('')}<i class="si"></i></div>
+  <label class="onion">改前<input type="range" min="0" max="100" value="50" aria-label="改后透明度">改后</label>
+  <span class="sp"></span>
+  <button class="tg on" data-act="marks" title="标出变化（M）">标记</button>
+  <div class="zoom"><button class="zb" data-act="out" title="缩小">−</button><output>100%</output><button class="zb" data-act="in" title="放大">+</button><button class="zb" data-act="fit" title="回到全图（0）">全图</button></div>
+  <button class="fs" data-act="fs" title="全屏（F）">全屏</button>
+</div>
+<div class="cmp-stage">
+  <div class="pane pb"><div class="world"><img alt="改前" draggable="false" decoding="async" src="${escH(v.src[0])}" width="${v.w}" height="${v.hb}"></div><svg class="ov"></svg><span class="ptag">改前</span></div>
+  <div class="pane pa"><div class="world"><img alt="改后" draggable="false" decoding="async" src="${escH(v.src[1])}" width="${v.w}" height="${v.ha}"></div><svg class="ov"></svg><span class="ptag">改后</span></div>
+  <div class="handle"><b></b></div>
+  <div class="btag"><i></i><span>改前</span></div>
+  <div class="tip"></div><div class="toast"></div>
+</div>
+${n ? `<div class="rail"><button class="nav" data-act="prev" title="上一处（←）">‹</button><div class="list">${v.spots.map((s, i) =>
+  `<button class="chip k-${s.kind}" data-spot="${i}" title="${escH(KIND[s.kind] + '：' + s.note)}"><span class="n">${i + 1}</span><span>${escH(s.note || KIND[s.kind])}</span></button>`).join('')}</div><button class="nav" data-act="next" title="下一处（→）">›</button></div>` : ''}
+<div class="cmp-hint">${changed ? '捏合或 ⌘/Ctrl + 滚轮缩放 · 拖动平移 · 双击放大 · 键盘 1–5 切换看法' : '两版画面完全一样。'}</div>
+${n ? `<div class="closeups"><h5>变化特写<i></i></h5><div class="grid-cu"></div></div>` : ''}`;
+    this.stage = $('.cmp-stage', el);
+    this.panes = $$('.pane', el).map(p => ({el: p, world: $('.world', p), ov: $('.ov', p)}));
+    this.zoomOut = $('output', el);
+    this.tip = $('.tip', el); this.toast = $('.toast', el);
+    this.handle = $('.handle', el); this.btag = $('.btag', el);
+    this.seg = $('.seg', el);
+    $$('.world img', el).forEach((im, i) => { im.style.width = v.w + 'px'; im.style.height = (i ? v.ha : v.hb) + 'px'; });
+    this.renderCloseups();
+    this.bind();
+    this.setMode('side');
+  }
+
+  renderCloseups() {
+    const g = $('.grid-cu', this.el);
+    if (!g) return;
+    const v = this.v, LIMIT = 8;
+    const cards = v.spots.map((s, i) => {
+      const pad = 26;
+      const has = b => b && b[3] - b[1] >= 2;
+      const boxes = [s.b, s.a].filter(has);
+      let cw = Math.max(...boxes.map(b => b[2] - b[0])) + pad * 2;
+      cw = clamp(Math.max(cw, 320), 1, v.w);
+      let ch = Math.max(...boxes.map(b => b[3] - b[1])) + pad * 2;
+      ch = Math.min(Math.max(ch, 90), cw * 0.8);
+      const crop = (b, ih, label) => {
+        if (!has(b)) return `<div class="crop none" data-l="${label}" style="aspect-ratio:${cw}/${ch}">${label === '改前' ? '改前没有这块' : '改后已删除'}</div>`;
+        const cx = (b[0] + b[2]) / 2, x0 = clamp(cx - cw / 2, 0, Math.max(0, v.w - cw));
+        const y0 = clamp(b[1] - pad, 0, Math.max(0, ih - ch));
+        const px = v.w > cw ? x0 / (v.w - cw) * 100 : 0, py = ih > ch ? y0 / (ih - ch) * 100 : 0;
+        const src = label === '改前' ? v.src[0] : v.src[1];
+        return `<div class="crop" data-l="${label}" style="aspect-ratio:${cw.toFixed(1)}/${ch.toFixed(1)};background-image:url('${escH(src)}');background-size:${(v.w / cw * 100).toFixed(3)}% auto;background-position:${px.toFixed(3)}% ${py.toFixed(3)}%"></div>`;
+      };
+      const shape = cw > 1000 ? ' wide stack' : (cw > 560 ? ' wide' : '');
+      return `<button class="cu k-${s.kind}${shape}" data-spot="${i}"${i >= LIMIT ? ' hidden' : ''}><div class="t"><span class="n">${i + 1}</span><span>${escH(KIND[s.kind] + ' · ' + (s.note || ''))}</span></div><div class="two">${crop(s.b, v.hb, '改前')}${crop(s.a, v.ha, '改后')}</div></button>`;
+    });
+    g.innerHTML = cards.join('');
+    if (v.spots.length > LIMIT) {
+      const more = document.createElement('button');
+      more.className = 'pill more';
+      more.textContent = `展开全部 ${v.spots.length} 个特写`;
+      more.onclick = () => { $$('.cu[hidden]', g).forEach(c => { c.hidden = false; }); more.remove(); };
+      g.after(more);
+    }
+  }
+
+  bind() {
+    const el = this.el;
+    el.addEventListener('click', e => {
+      const m = e.target.closest('.seg button[data-mode]'); if (m) return this.setMode(m.dataset.mode);
+      const sp = e.target.closest('[data-spot]');
+      if (sp) {
+        this.focusSpot(+sp.dataset.spot);
+        if (sp.classList.contains('cu')) this.stage.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'});
+        return;
+      }
+      const a = e.target.closest('[data-act]'); if (!a) return;
+      ({marks: () => this.toggleMarks(), in: () => this.zoomBy(1.4), out: () => this.zoomBy(1 / 1.4), fit: () => this.fit(true),
+        fs: () => this.fullscreen(), prev: () => this.step(-1), next: () => this.step(1)})[a.dataset.act]?.();
+    });
+    $('.onion input', el).addEventListener('input', e => { this.onion = e.target.value / 100; this.applyMode(); });
+    el.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT') return;
+      const k = e.key;
+      if (k >= '1' && k <= '5') this.setMode(MODES[+k - 1][0]);
+      else if (k === 'ArrowRight') this.step(1);
+      else if (k === 'ArrowLeft') this.step(-1);
+      else if (k === '0') this.fit(true);
+      else if (k === '+' || k === '=') this.zoomBy(1.4);
+      else if (k === '-') this.zoomBy(1 / 1.4);
+      else if (k === 'f' || k === 'F') this.fullscreen();
+      else if (k === 'm' || k === 'M') this.toggleMarks();
+      else return;
+      e.preventDefault();
+    });
+    const st = this.stage;
+    st.addEventListener('wheel', e => this.onWheel(e), {passive: false});
+    st.addEventListener('dblclick', e => {
+      const p = this.local(e);
+      if (this.t.s * this.v.w > this.paneW() * 2.6) this.fit(true);
+      else this.zoomAt(p.x, p.y, 2.2, true);
+    });
+    let drag = null;
+    st.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      if (e.target.closest('.handle')) {
+        drag = {swipe: true};
+      } else {
+        drag = {x: e.clientX, y: e.clientY, moved: false};
+        this.panes.forEach(p => p.el.classList.add('drag'));
+      }
+      st.setPointerCapture(e.pointerId);
+      this.el.focus({preventScroll: true});
+    });
+    st.addEventListener('pointermove', e => {
+      if (drag && drag.swipe) {
+        const r = st.getBoundingClientRect();
+        this.swipe = clamp((e.clientX - r.left - 10) / (r.width - 20), 0, 1);
+        this.applyMode();
+        return;
+      }
+      if (drag) {
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (Math.abs(dx) + Math.abs(dy) > 2) drag.moved = true;
+        drag.x = e.clientX; drag.y = e.clientY;
+        this.t.x += dx; this.t.y += dy;
+        this.schedule();
+        return;
+      }
+      this.onHover(e);
+    });
+    const end = () => { drag = null; this.panes.forEach(p => p.el.classList.remove('drag')); };
+    st.addEventListener('pointerup', end);
+    st.addEventListener('pointercancel', end);
+    st.addEventListener('pointerleave', () => { this.hover = null; this.ghost = null; this.tip.classList.remove('on'); this.schedule(); });
+    document.addEventListener('fullscreenchange', () => requestAnimationFrame(() => this.fit(false)));
+  }
+
+  /* geometry */
+  paneW() { return this.panes[1].el.clientWidth; }
+  paneH() { return this.panes[1].el.clientHeight; }
+  local(e) {
+    const pi = this.paneAt(e);
+    const r = this.panes[pi].el.getBoundingClientRect();
+    return {x: e.clientX - r.left, y: e.clientY - r.top, pi};
+  }
+  paneAt(e) {
+    if (this.mode === 'side') {
+      const r = this.panes[0].el.getBoundingClientRect();
+      return e.clientX <= r.right + 5 && e.clientY <= r.bottom + 5 ? 0 : 1;
+    }
+    if (this.mode === 'swipe') {
+      const r = this.panes[1].el.getBoundingClientRect();
+      return e.clientX - r.left < this.swipe * r.width ? 0 : 1;
+    }
+    if (this.mode === 'blink') return this.blinkA ? 1 : 0;
+    return 1;
+  }
+  toWorld(pi, x, y) { const {s} = this.t; return [(x - this.t.x) / s - this.d[pi][0], (y - this.t.y) / s - this.d[pi][1]]; }
+  toScreen(pi, b) {
+    const {s, x, y} = this.t, [dx, dy] = this.d[pi];
+    return [(b[0] + dx) * s + x, (b[1] + dy) * s + y, (b[2] + dx) * s + x, (b[3] + dy) * s + y];
+  }
+
+  fit(anim) {
+    const W = this.paneW(), H = this.paneH();
+    if (!W) return;
+    const s = Math.min(W / this.v.w, 2);
+    const t = {s, x: (W - this.v.w * s) / 2, y: this.H * s < H ? (H - this.H * s) / 2 : 0};
+    this.active = -1; this.markChips();
+    if (anim) this.tween(t, [[0, 0], [0, 0]]);
+    else { this.t = t; this.d = [[0, 0], [0, 0]]; this.apply(); }
+  }
+  clampT() {
+    const W = this.paneW(), H = this.paneH(), {s} = this.t;
+    const cw = this.v.w * s, chh = this.H * s, m = 60;
+    this.t.x = cw <= W ? clamp(this.t.x, -m, W - cw + m) : clamp(this.t.x, W - cw - m, m);
+    this.t.y = chh <= H ? clamp(this.t.y, -m, H - chh + m) : clamp(this.t.y, H - chh - m, m);
+  }
+  zoomAt(px, py, f, anim, pi = 1) {
+    const s2 = clamp(this.t.s * f, 0.04, 8);
+    const [wx, wy] = this.toWorld(pi, px, py);
+    const [dx, dy] = this.d[pi];
+    const t = {s: s2, x: px - (wx + dx) * s2, y: py - (wy + dy) * s2};
+    if (anim) this.tween(t, this.d);
+    else { this.t = t; this.schedule(); }
+  }
+  zoomBy(f) { this.zoomAt(this.paneW() / 2, this.paneH() / 2, f, true); }
+  onWheel(e) {
+    const p = this.local(e);
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      this.zoomAt(p.x, p.y, Math.exp(-e.deltaY * 0.0105), false, p.pi);
+      return;
+    }
+    const before = [this.t.x, this.t.y];
+    const k = e.deltaMode === 1 ? 32 : 1;
+    this.t.x -= e.deltaX * k; this.t.y -= e.deltaY * k;
+    this.clampT();
+    if (Math.abs(this.t.x - before[0]) + Math.abs(this.t.y - before[1]) > 0.5) { e.preventDefault(); this.schedule(); }
+  }
+
+  /* focus a change: zoom in and line both versions up on it */
+  focusBoxes(bb, ab) {
+    const W = this.paneW(), H = this.paneH(), pad = 56;
+    const real = b => b && b[3] - b[1] >= 2;
+    const ref = real(ab) ? ab : (real(bb) ? bb : (ab || bb));
+    if (!ref) return;
+    let bw = 0, bh = 0;
+    [bb, ab].forEach(b => { if (b) { bw = Math.max(bw, b[2] - b[0]); bh = Math.max(bh, b[3] - b[1]); } });
+    const s = clamp(Math.min(W / (bw + pad * 2), H / (bh + pad * 2)), 0.08, 3);
+    const cx = (ref[0] + ref[2]) / 2, cy = (ref[1] + ref[3]) / 2;
+    let dB = [0, 0];
+    if (bb && ab && ref === ab) dB = [cx - (bb[0] + bb[2]) / 2, cy - (bb[1] + bb[3]) / 2];
+    this.tween({s, x: W / 2 - cx * s, y: H / 2 - cy * s}, [dB, [0, 0]]);
+    const shift = Math.hypot(dB[0], dB[1]);
+    if (shift > 8) this.say(`改前画面已平移 ${Math.round(shift)}px，对齐到同一处`);
+  }
+  focusSpot(i) {
+    const s = this.v.spots[i]; if (!s) return;
+    this.active = i; this.markChips();
+    this.focusBoxes(s.b, s.a);
+  }
+  focusChange(ci) {
+    const c = this.v.ch[ci]; if (!c) return;
+    this.active = -1; this.markChips();
+    this.flash = ci;
+    this.focusBoxes(c.b != null ? this.v.ib[c.b] : null, c.a != null ? this.v.ia[c.a] : null);
+    clearTimeout(this.flashT); this.flashT = setTimeout(() => { this.flash = null; this.schedule(); }, 1800);
+  }
+  step(dir) {
+    const n = this.v.spots.length; if (!n) return;
+    this.focusSpot(this.active < 0 ? (dir > 0 ? 0 : n - 1) : (this.active + dir + n) % n);
+  }
+  markChips() {
+    $$('.chip', this.el).forEach((c, i) => {
+      c.classList.toggle('on', i === this.active);
+      if (i === this.active) c.scrollIntoView({block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth'});
+    });
+  }
+  say(msg) {
+    this.toast.textContent = msg; this.toast.classList.add('on');
+    clearTimeout(this.toastT); this.toastT = setTimeout(() => this.toast.classList.remove('on'), 2200);
+  }
+
+  tween(to, dTo) {
+    cancelAnimationFrame(this.tw);
+    const from = {...this.t}, dFrom = this.d.map(a => [...a]);
+    const t0 = performance.now(), dur = reduce ? 0 : 520;
+    const ls0 = Math.log(from.s), ls1 = Math.log(to.s);
+    const stepF = now => {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1;
+      const e = k < 1 ? 1 - Math.pow(1 - k, 4) : 1;
+      this.t = {s: Math.exp(ls0 + (ls1 - ls0) * e), x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e};
+      this.d = dFrom.map((a, i) => [a[0] + (dTo[i][0] - a[0]) * e, a[1] + (dTo[i][1] - a[1]) * e]);
+      this.apply();
+      if (k < 1) this.tw = requestAnimationFrame(stepF);
+    };
+    this.tw = requestAnimationFrame(stepF);
+  }
+  schedule() {
+    if (this.raf) return;
+    this.raf = requestAnimationFrame(() => { this.raf = 0; this.apply(); });
+  }
+  apply() {
+    const {s, x, y} = this.t;
+    this.panes.forEach((p, i) => {
+      const [dx, dy] = this.d[i];
+      p.world.style.transform = `translate3d(${x + dx * s}px,${y + dy * s}px,0) scale(${s})`;
+    });
+    this.zoomOut.value = Math.round(s * 100) + '%';
+    this.draw();
+  }
+
+  /* modes */
+  setMode(m) {
+    this.mode = m; this.el.dataset.mode = m;
+    $$('.seg button', this.el).forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+    const on = $(`.seg button[data-mode="${m}"]`, this.el), si = $('.si', this.el);
+    requestAnimationFrame(() => { si.style.width = on.offsetWidth + 'px'; si.style.transform = `translateX(${on.offsetLeft - 4}px)`; });
+    clearInterval(this.blinkT);
+    this.blinkA = true;
+    if (m === 'blink') this.blinkT = setInterval(() => { this.blinkA = !this.blinkA; this.applyMode(); }, reduce ? 1200 : 650);
+    this.hover = null; this.ghost = null; this.tip.classList.remove('on');
+    this.applyMode();
+    requestAnimationFrame(() => { const w = this.stage.clientWidth; this.lastW = w; this.fitKeep(); });
+  }
+  fitKeep() {
+    if (this.active >= 0) { const s = this.v.spots[this.active]; this.focusBoxes(s.b, s.a); }
+    else this.fit(false);
+  }
+  applyMode() {
+    const [pb, pa] = this.panes.map(p => p.el), m = this.mode;
+    pa.style.clipPath = m === 'swipe' ? `inset(0 0 0 ${(this.swipe * 100).toFixed(2)}%)` : '';
+    pa.style.opacity = m === 'onion' ? this.onion : (m === 'blink' ? (this.blinkA ? 1 : 0) : 1);
+    pb.style.visibility = m === 'spot' ? 'hidden' : '';
+    if (m === 'swipe') this.handle.style.left = `calc(10px + ${(this.swipe * 100).toFixed(2)}% - ${this.swipe * 20}px)`;
+    if (m === 'blink') {
+      this.btag.classList.toggle('a', this.blinkA);
+      this.btag.lastChild.textContent = this.blinkA ? '改后' : '改前';
+    }
+    this.draw();
+  }
+  toggleMarks() {
+    this.marks = !this.marks;
+    $('[data-act=marks]', this.el).classList.toggle('on', this.marks);
+    this.draw();
+  }
+
+  /* hover: point at text in one version, see it in the other */
+  onHover(e) {
+    if (!this.v.ib.length && !this.v.ia.length) return;
+    const p = this.local(e), pi = p.pi;
+    const [wx, wy] = this.toWorld(pi, p.x, p.y);
+    const boxes = pi ? this.v.ia : this.v.ib;
+    let best = -1, area = Infinity;
+    for (let i = 0; i < boxes.length; i++) {
+      const b = boxes[i];
+      if (wx >= b[0] && wx <= b[2] && wy >= b[1] && wy <= b[3]) {
+        const a = (b[2] - b[0]) * (b[3] - b[1]);
+        if (a < area) { area = a; best = i; }
+      }
+    }
+    this.ghost = this.mode === 'side' ? {pi: 1 - pi, w: [wx, wy]} : null;
+    this.hover = null;
+    let tip = '';
+    if (best >= 0) {
+      const other = pi ? this.rev[best] : this.v.link[best];
+      this.hover = pi ? [other >= 0 ? this.v.ib[other] : null, boxes[best]] : [boxes[best], other >= 0 ? this.v.ia[other] : null];
+      const ci = this.chOf[pi].get(best);
+      if (ci != null) {
+        const c = this.v.ch[ci];
+        tip = c.kind === 'mod' ? `<b>改</b>${escH(c.old)} → ${escH(c.new)}` : `<b>${KIND[c.kind]}</b>${escH(c.kind === 'add' ? c.new : c.old)}`;
+      } else if (other >= 0 && this.mode === 'side') {
+        tip = '<b>两版都有</b>另一边已同时高亮';
+      }
+    }
+    if (tip) {
+      const r = this.stage.getBoundingClientRect();
+      this.tip.innerHTML = tip;
+      const tx = clamp(e.clientX - r.left + 14, 6, r.width - 330), ty = clamp(e.clientY - r.top + 16, 6, r.height - 60);
+      this.tip.style.transform = `translate(${tx}px,${ty}px)`;
+      this.tip.style.left = '0'; this.tip.style.top = '0';
+      this.tip.classList.add('on');
+    } else this.tip.classList.remove('on');
+    this.schedule();
+  }
+
+  /* overlay drawing in screen space keeps strokes and badges crisp at any zoom */
+  draw() {
+    const v = this.v, m = this.mode;
+    this.panes.forEach((p, pi) => {
+      const W = p.el.clientWidth, H = p.el.clientHeight;
+      const vis = r => r[2] >= -20 && r[0] <= W + 20 && r[3] >= -20 && r[1] <= H + 20;
+      const parts = [];
+      if (m === 'spot' && pi === 1) {
+        let d = `M0 0H${W}V${H}H0Z`;
+        const holes = v.spots.map(s => s.a).filter(b => b && b[3] - b[1] >= 2);
+        if (!holes.length) v.ch.forEach(c => { if (c.a != null) holes.push(v.ia[c.a]); });
+        holes.forEach(b => {
+          const r = this.toScreen(1, b), q = 10;
+          const x0 = r[0] - q, y0 = r[1] - q, x1 = r[2] + q, y1 = r[3] + q, rr = 8;
+          d += `M${x0 + rr} ${y0}H${x1 - rr}Q${x1} ${y0} ${x1} ${y0 + rr}V${y1 - rr}Q${x1} ${y1} ${x1 - rr} ${y1}H${x0 + rr}Q${x0} ${y1} ${x0} ${y1 - rr}V${y0 + rr}Q${x0} ${y0} ${x0 + rr} ${y0}Z`;
+        });
+        parts.push(`<path class="scrim" fill-rule="evenodd" d="${d}"/>`);
+      }
+      if (this.marks && m !== 'spot') {
+        const items = pi ? v.ia : v.ib, key = pi ? 'a' : 'b';
+        v.ch.forEach((c, ci) => {
+          const idx = c[key]; if (idx == null) return;
+          const r = this.toScreen(pi, items[idx]); if (!vis(r)) return;
+          const fl = this.flash === ci ? ' style="stroke-width:3;fill-opacity:.3"' : '';
+          parts.push(`<rect class="m k-${c.kind}" x="${r[0] - 2}" y="${r[1] - 1}" width="${r[2] - r[0] + 4}" height="${r[3] - r[1] + 2}" rx="3"${fl}/>`);
+        });
+        v.spots.forEach((s, i) => {
+          const b = pi ? s.a : s.b; if (!b) return;
+          const r = this.toScreen(pi, b);
+          if (!vis(r)) return;
+          if (b[3] - b[1] < 2) {
+            parts.push(`<line class="ins k-${s.kind}" stroke="currentColor" style="color:var(--${s.kind})" x1="${r[0]}" y1="${r[1]}" x2="${r[2]}" y2="${r[1]}"/>`);
+          } else {
+            parts.push(`<rect class="spr k-${s.kind}${i === this.active ? ' on' : ''}" style="color:var(--${s.kind})" x="${r[0] - 4}" y="${r[1] - 4}" width="${r[2] - r[0] + 8}" height="${r[3] - r[1] + 8}" rx="7"/>`);
+          }
+          const bx = clamp(r[0] - 4, 12, W - 12), by = clamp(r[1] - 4, 12, H - 12);
+          parts.push(`<g class="bd"><circle cx="${bx}" cy="${by}" r="10.5" style="fill:var(--${s.kind})"/><text x="${bx}" y="${by + .5}">${i + 1}</text></g>`);
+        });
+      }
+      if (this.hover && this.hover[pi]) {
+        const r = this.toScreen(pi, this.hover[pi]);
+        parts.push(`<rect class="hl" x="${r[0] - 3}" y="${r[1] - 2}" width="${r[2] - r[0] + 6}" height="${r[3] - r[1] + 4}" rx="4"/>`);
+      }
+      if (this.ghost && this.ghost.pi === pi) {
+        const r = this.toScreen(pi, [this.ghost.w[0], this.ghost.w[1], this.ghost.w[0], this.ghost.w[1]]);
+        parts.push(`<circle class="ghost" cx="${r[0]}" cy="${r[1]}" r="11"/><circle class="ghost2" cx="${r[0]}" cy="${r[1]}" r="2.5"/>`);
+      }
+      p.ov.innerHTML = parts.join('');
+    });
+  }
+
+  fullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else this.el.requestFullscreen?.();
+  }
+}
+
+$$('.cmp[data-src]').forEach(el => {
+  const data = JSON.parse(document.getElementById(el.dataset.src).textContent);
+  viewers[el.id] = new Compare(el, data);
+});
+
+/* text-change rows point into their viewer */
+document.addEventListener('click', e => {
+  const row = e.target.closest('.chg[data-ci]'); if (!row) return;
+  const box = row.closest('[data-for]'), cv = box && viewers[box.dataset.for];
+  if (!cv) return;
+  cv.focusChange(+row.dataset.ci);
+  row.classList.remove('hit'); void row.offsetWidth; row.classList.add('hit');
+  cv.stage.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'});
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.chg[data-ci]')) { e.preventDefault(); e.target.click(); }
+});
+window.__viewers = viewers;
+})();
+</script></body></html>

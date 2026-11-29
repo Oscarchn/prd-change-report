@@ -1,0 +1,17 @@
+{
+  "title": "房态 3.0 · EBK PRD v0.12 → v0.13 变更档案",
+  "repo": "/Users/thatsririmacmini/Projects/prd-change-report/out/prd-version-archive-work/repos/ebk",
+  "base": "f44843b21868f0a72607a17597d19535b9018ac3",
+  "head": "18f886ee03a46e0be13374cf32a3521c2d9031cb",
+  "base_label": "EBK PRD v0.12 checkpoint",
+  "head_label": "EBK PRD v0.13 checkpoint",
+  "summary": "ebk-v012-v013.summary.md",
+  "texts": [
+    {
+      "label": "EBK PRD正文",
+      "path": "prd.md"
+    }
+  ],
+  "prototypes": [],
+  "diagrams": []
+}

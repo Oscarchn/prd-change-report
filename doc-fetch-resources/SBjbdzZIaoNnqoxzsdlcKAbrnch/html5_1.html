@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="use-iframe" content="true">
+  <!-- auto：由下方 .ebk-app 固定高度撑开飞书 HTML 块（viewport 模式高度偏矮且不可拖拽调） -->
+  <meta name="html-box-height-mode" content="auto">
+  <meta name="description" content="商户任务浮层高保真交互原型：经营指导卡片点「马上行动」后右侧抽屉、价量态日历（只展示房态与房量）、母基「已选择」开关与建议值预填；以本 PRD 为准。">
+  <title>任务浮层 · 经营指导开房抽屉（房态任务 3.0 · EBK 商户任务流高保真原型）</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      color: #1d2129;
+      background: #f0f2f5;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= 底层：携程 eBooking 真实框架（1:1 复刻 VGDFbnJ3ToUJOYxcSNSc690Indg.png） ================= */
+    .ebk-app {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* 飞书 HTML 块：不可拖拽改尺寸；用固定壳高度 + 浮层铺满，把可用阅读面积拉大 */
+    body.in-iframe {
+      height: auto;
+      overflow: visible;
+      background: #fff;
+    }
+    body.in-iframe .ebk-app {
+      width: 100%;
+      max-width: 100%;
+      height: 820px;
+      overflow: hidden;
+    }
+    body.in-iframe .ebk-avail-drawer {
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+    }
+    body.in-iframe .drawer-mask {
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    /* 顶部白底导航栏 */
+    .ebk-topbar {
+      height: 50px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e6eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px 0 16px;
+      flex-shrink: 0;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .hamburger-icon {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #4e5969;
+    }
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      background: #e8eaef;
+      border-radius: 4px;
+      height: 30px;
+      overflow: hidden;
+      font-size: 13px;
+    }
+    .mode-switch .tab-item {
+      padding: 0 14px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      color: #1d2129;
+    }
+    .mode-switch .tab-item.active {
+      background: #1456f0;
+      color: #ffffff;
+      font-weight: 500;
+      gap: 6px;
+    }
+    .hotel-picker {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #c9cdd4;
+      border-radius: 3px;
+      height: 30px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .hotel-picker-name {
+      padding: 0 12px;
+      width: 240px;
+      font-size: 13px;
+      color: #1d2129;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hotel-picker-btn {
+      width: 32px;
+      height: 30px;
+      border-left: 1px solid #c9cdd4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1d2129;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    /* 主体区域：左侧深蓝导航 + 右侧经营指导列表 */
+    .ebk-workspace {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .ebk-sidebar {
+      width: 180px;
+      background: #19233c;
+      color: #9aa4b8;
+      display: flex;
+      flex-direction: column;
+      padding-top: 4px;
+      flex-shrink: 0;
+    }
+    .side-row {
+      height: 42px;
+      padding: 0 16px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .side-row .caret {
+      font-size: 10px;
+      color: #6b778d;
+      width: 10px;
+    }
+    .side-row.expanded {
+      color: #ffffff;
+    }
+    .red-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #f53f3f;
+      margin-left: -4px;
+      margin-top: -8px;
+    }
+    .side-sub {
+      background: #131b30;
+      padding: 4px 0;
+    }
+    .side-sub-row {
+      height: 40px;
+      margin: 2px 8px;
+      padding: 0 12px 0 28px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #9aa4b8;
+      cursor: pointer;
+    }
+    .side-sub-row.active {
+      background: #1456f0;
+      color: #ffffff;
+      font-weight: 500;
+    }
+    .badge-new {
+      background: #e62e2e;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 10px;
+      line-height: 14px;
+    }
+    .badge-xin {
+      background: #e62e2e;
+      color: #ffffff;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 8px;
+      line-height: 14px;
+    }
+
+    /* 经营指导底层列表（1:1 复刻 VGDFbnJ3ToUJOYxcSNSc690Indg.png 左侧卡片样式） */
+    .ebk-guidance-main {
+      flex: 1;
+      background: #f0f2f5;
+      padding: 16px 20px;
+      overflow-y: auto;
+    }
+    .guidance-panel {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 8px 32px;
+      min-height: calc(100vh - 82px);
+    }
+    .guidance-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 0;
+      border-bottom: 1px solid #eaedf2;
+      gap: 24px;
+    }
+    .guidance-item:last-child {
+      border-bottom: none;
+    }
+    .guidance-item-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      flex: 1;
+    }
+    .guidance-illus {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      background: #eef2f8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .guidance-illus.gold-bg {
+      background: #f7f4eb;
+    }
+    .guidance-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #1d2129;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+    .guidance-desc {
+      font-size: 13px;
+      color: #595959;
+      line-height: 1.65;
+    }
+    .guidance-action-btn {
+      background: #1664ff;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .guidance-action-btn:hover {
+      background: #0e52d9;
+    }
+
+    .guidance-tabs-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #eaedf2;
+      padding: 14px 0 12px;
+      margin-bottom: 4px;
+    }
+    .guidance-tabs {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 14px;
+      color: #4e5969;
+    }
+    .guidance-tabs .gtab {
+      cursor: pointer;
+      padding-bottom: 12px;
+      margin-bottom: -13px;
+    }
+    .guidance-tabs .gtab.active {
+      color: #1664ff;
+      font-weight: 600;
+      border-bottom: 2px solid #1664ff;
+    }
+    .guidance-cat-row {
+      display: flex;
+      gap: 8px;
+      padding: 12px 0 4px;
+    }
+    .guidance-cat-chip {
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      background: #f2f3f5;
+      color: #4e5969;
+      cursor: pointer;
+    }
+    .guidance-cat-chip.active {
+      background: #e8f3ff;
+      color: #1664ff;
+      font-weight: 600;
+    }
+    .guidance-right-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .guidance-ignore-btn {
+      font-size: 12px;
+      color: #86909c;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+    .guidance-ignore-btn:hover {
+      color: #1664ff;
+    }
+    .guidance-item.is-room-card {
+      background: #f8fbff;
+      margin: 8px -16px 0;
+      padding: 22px 16px;
+      border-radius: 8px;
+      border: 1px solid #d4e4ff;
+    }
+
+    /* ================= 全屏半透明遮罩 + 右侧抽屉浮层（复用 EBK 现有价量态日历组件 · 对齐 EBK PRD v0.14 §3.1） ================= */
+    .drawer-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 1000;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .drawer-mask.hidden {
+      display: none;
+    }
+
+    .ebk-avail-drawer {
+      width: 780px;
+      max-width: 94vw;
+      height: 100vh;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -4px 0 24px rgba(0, 0, 0, 0.14);
+    }
+
+    .drawer-hd {
+      padding: 18px 24px 14px;
+      border-bottom: 1px solid #eef0f4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .drawer-hd-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .drawer-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #102247;
+    }
+    .drawer-badge {
+      font-size: 11px;
+      color: #1664ff;
+      background: #e8f3ff;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    .drawer-close {
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #4e5969;
+      border-radius: 4px;
+    }
+    .drawer-close:hover {
+      background: #f2f3f5;
+    }
+
+    .drawer-bd {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .overlay-headline {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .overlay-headline-icon {
+      font-size: 22px;
+      line-height: 1;
+    }
+    .overlay-headline-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #102247;
+    }
+    .overlay-headline-sub {
+      font-size: 12.5px;
+      color: #4e5969;
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+    .comp-tip-bar {
+      background: #f4f8ff;
+      border: 1px solid #d6e6ff;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: #273859;
+      line-height: 1.55;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* ================= EBK 现有价量态日历组件（只展示并可修改房态、房量；按母基折叠，不排序不截断） ================= */
+    .ebk-comp-card {
+      border: 1px solid #ebedf0;
+      border-radius: 10px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    /* 顶部周日历表头：左侧空白列 + 右侧月份与 5 列周日历 */
+    .comp-cal-hd {
+      display: grid;
+      grid-template-columns: 128px 1fr;
+      border-bottom: 1px solid #ebedf0;
+      background: #ffffff;
+    }
+    .comp-cal-hd-left {
+      border-right: 1px solid #ebedf0;
+    }
+    .comp-cal-hd-right {
+      display: flex;
+      flex-direction: column;
+    }
+    .comp-month-row {
+      padding: 12px 16px 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #102247;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .comp-week-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #86909c;
+    }
+    .comp-week-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .comp-day-th {
+      padding: 6px 16px 12px;
+      border-right: 1px solid #ebedf0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    .comp-day-th:last-child {
+      border-right: none;
+    }
+    .comp-day-wk {
+      font-size: 13px;
+      color: #86909c;
+    }
+    .comp-day-num {
+      font-size: 14px;
+      color: #86909c;
+    }
+    .comp-day-th.is-weekend .comp-day-wk,
+    .comp-day-th.is-weekend .comp-day-num {
+      color: #102247;
+      font-weight: 700;
+    }
+
+    /* 物理房型（母基）分组 */
+    .comp-phys-group {
+      border-bottom: 1px solid #ebedf0;
+    }
+    .comp-phys-group:last-child {
+      border-bottom: none;
+    }
+    .comp-phys-hd {
+      padding: 14px 18px;
+      background: #ffffff;
+      border-bottom: 1px solid #ebedf0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .comp-phys-group.is-deselected .comp-phys-hd {
+      background: #f7f8fa;
+    }
+    .comp-phys-group.is-deselected .comp-phys-name {
+      color: #86909c;
+    }
+    .comp-phys-group.is-deselected .comp-selling-wrap {
+      background: #f5f6f8;
+      opacity: 0.52;
+      filter: grayscale(0.75);
+    }
+    .comp-phys-group.is-deselected .comp-status-cell,
+    .comp-phys-group.is-deselected .comp-qty-ctrl,
+    .comp-phys-group.is-deselected .comp-qty-btn,
+    .comp-phys-group.is-deselected .comp-qty-input {
+      pointer-events: none;
+      cursor: not-allowed;
+    }
+    .comp-phys-toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .comp-phys-toggle-lbl {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #1d2129;
+    }
+    .comp-phys-toggle-state {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      line-height: 16px;
+    }
+    .comp-phys-toggle-state.on {
+      color: #1664ff;
+      background: #e8f3ff;
+    }
+    .comp-phys-toggle-state.off {
+      color: #86909c;
+      background: #e5e6eb;
+    }
+    .phys-switch {
+      position: relative;
+      width: 38px;
+      height: 20px;
+      border-radius: 10px;
+      border: none;
+      background: #c9cdd4;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.16s ease;
+      flex-shrink: 0;
+    }
+    .phys-switch.on {
+      background: #1664ff;
+    }
+    .phys-switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.16s ease;
+    }
+    .phys-switch.on .phys-switch-thumb {
+      transform: translateX(18px);
+    }
+    .comp-phys-group.collapsed .comp-phys-hd {
+      border-bottom: none;
+    }
+    .comp-phys-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .comp-phys-caret {
+      font-size: 11px;
+      color: #4e5969;
+      transition: transform 0.15s;
+      display: inline-block;
+    }
+    .comp-phys-group.collapsed .comp-phys-caret {
+      transform: rotate(-90deg);
+    }
+    .comp-phys-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #102247;
+    }
+    .comp-phys-meta {
+      font-size: 12px;
+      color: #86909c;
+      font-weight: 400;
+    }
+
+    /* 售卖房型列表 */
+    .comp-selling-wrap {
+      display: block;
+    }
+    .comp-phys-group.collapsed .comp-selling-wrap {
+      display: none;
+    }
+
+    .comp-sr-block {
+      border-bottom: 1px solid #ebedf0;
+    }
+    .comp-sr-block:last-child {
+      border-bottom: none;
+    }
+
+    /* 售卖房型标题行（通栏：售卖房型名称(ID) + 预付橙色浅底标签） */
+    .comp-sr-title-row {
+      padding: 13px 18px;
+      border-bottom: 1px solid #ebedf0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #ffffff;
+    }
+    .comp-sr-name {
+      font-size: 14px;
+      color: #102247;
+      font-weight: 500;
+    }
+    .comp-pay-tag {
+      font-size: 12px;
+      color: #e86b17;
+      background: #fff3eb;
+      padding: 2px 8px;
+      border-radius: 4px;
+      line-height: 18px;
+      font-weight: 500;
+    }
+
+    /* 只有「房态」一行，每天一个「开 / 关」格（修改过的格子同时显示原值置灰 + 新值加粗） */
+    .comp-status-row {
+      display: grid;
+      grid-template-columns: 128px 1fr;
+      min-height: 58px;
+      background: #ffffff;
+    }
+    .comp-status-label {
+      border-right: 1px solid #ebedf0;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+      color: #102247;
+    }
+    .comp-status-cells {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .comp-status-cell {
+      border-right: 1px solid #ebedf0;
+      padding: 8px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: background 0.12s;
+      position: relative;
+    }
+    .comp-status-cell:last-child {
+      border-right: none;
+    }
+    .comp-status-cell:hover {
+      background: #f7f9fc;
+    }
+    .comp-status-cell.is-task-closed {
+      background: #fff9f8;
+    }
+    .comp-status-cell.is-modified {
+      background: #f4f8ff;
+    }
+    .st-orig {
+      font-size: 12.5px;
+      color: #86909c;
+      line-height: 1.2;
+    }
+    .st-cur {
+      font-size: 14px;
+      color: #102247;
+      line-height: 1.3;
+    }
+    .st-cur.closed-txt {
+      color: #d93025;
+      font-weight: 500;
+    }
+    .comp-status-cell.is-modified .st-cur {
+      font-weight: 700;
+      color: #102247;
+    }
+    .task-dot-hint {
+      position: absolute;
+      top: 7px;
+      right: 9px;
+      font-size: 10px;
+      color: #d93025;
+      background: #ffece8;
+      padding: 0 5px;
+      border-radius: 3px;
+      line-height: 15px;
+    }
+    .comp-status-cell.is-modified .task-dot-hint {
+      color: #1664ff;
+      background: #e8f3ff;
+    }
+    .task-dot-hint.is-suggest {
+      color: #1664ff;
+      background: #e8f3ff;
+      border: 1px solid #b8d3ff;
+    }
+
+    /* 房量行 */
+    .comp-qty-row {
+      display: grid;
+      grid-template-columns: 128px 1fr;
+      min-height: 58px;
+      border-top: 1px solid #ebedf0;
+      background: #ffffff;
+    }
+    .comp-qty-cell {
+      border-right: 1px solid #ebedf0;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 4px;
+      position: relative;
+    }
+    .comp-qty-cell:last-child {
+      border-right: none;
+    }
+    .comp-qty-cell.is-modified {
+      background: #f4f8ff;
+    }
+    .comp-qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #d9dde7;
+      border-radius: 4px;
+      background: #ffffff;
+      height: 26px;
+      overflow: hidden;
+    }
+    .comp-qty-btn {
+      width: 22px;
+      height: 100%;
+      border: none;
+      background: #f7f8fa;
+      color: #1d2129;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .comp-qty-btn:hover {
+      background: #e8f3ff;
+      color: #1664ff;
+    }
+    .comp-qty-input {
+      width: 34px;
+      height: 100%;
+      border: none;
+      border-left: 1px solid #ebedf0;
+      border-right: 1px solid #ebedf0;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #102247;
+      outline: none;
+    }
+    .demo-check-bar {
+      margin-top: 12px;
+      padding: 10px 16px;
+      border-radius: 6px;
+      background: #fffbe6;
+      border: 1px solid #ffe58f;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: #614700;
+    }
+    .demo-check-btns {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .demo-mini-btn {
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid #d9dde7;
+      background: #ffffff;
+      color: #1d2129;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .demo-mini-btn.primary {
+      border-color: #1664ff;
+      color: #1664ff;
+      font-weight: 600;
+    }
+
+    /* 空态提示 */
+    .empty-selfcheck {
+      padding: 48px 20px;
+      text-align: center;
+      color: #4e5969;
+      font-size: 14px;
+    }
+
+    /* 底部按钮栏 */
+    .drawer-ft {
+      padding: 12px 24px 16px;
+      border-top: 1px solid #eef0f4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+    .drawer-ft-hint {
+      font-size: 12px;
+      color: #4e5969;
+    }
+    .drawer-ft-btns {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-cancel {
+      width: 84px;
+      height: 36px;
+      border: 1px solid #c9cdd4;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #1d2129;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-submit {
+      min-width: 92px;
+      height: 36px;
+      padding: 0 20px;
+      border: none;
+      border-radius: 6px;
+      background: #1664ff;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-submit:disabled {
+      background: #94bfff;
+      cursor: not-allowed;
+    }
+    body.in-iframe .drawer-ft {
+      padding-bottom: 24px;
+    }
+  </style>
+</head>
+<body><aside id="prototype-notice" role="note" data-page="房态3.0-任务浮层高保真原型.html" aria-label="原型示例：以 HT PRD v0.16 / EBK PRD v0.14 为准。" title="原型示例：以 HT PRD v0.16 / EBK PRD v0.14 为准。" style="all:initial;display:block;position:fixed;left:8px;bottom:12px;width:164px;z-index:25;box-sizing:border-box;padding:6px 8px;border:1px solid #d6ad68;border-radius:12px;background:#fff8e8;color:#714713;font:500 11px/1.45 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;pointer-events:none;">
+  <span style="display:block;padding-right:20px;font-weight:700;">原型示例</span>
+  <span style="display:block;">以 HT PRD v0.16 / EBK PRD v0.14 为准</span>
+  <button type="button" aria-label="关闭原型提示" title="本会话不再提示" style="all:initial;position:absolute;right:3px;top:3px;width:24px;height:24px;border-radius:50%;color:#714713;font:18px/24px sans-serif;text-align:center;cursor:pointer;pointer-events:auto;outline:revert;">×</button>
+  <script>
+    (() => {
+      const notice = document.currentScript.parentElement;
+      const key = 'prototype-notice:' + notice.dataset.page;
+      try { if (sessionStorage.getItem(key) === 'closed') { notice.remove(); return; } } catch (_) {}
+      notice.querySelector('button').addEventListener('click', event => {
+        event.stopPropagation();
+        notice.dataset.dismissed = 'true';
+        try { sessionStorage.setItem(key, 'closed'); } catch (_) {}
+        notice.remove();
+      });
+      // Use the calendar's empty corner, never the drawer's action bar.
+      document.addEventListener('DOMContentLoaded', () => {
+        const mask = document.getElementById('drawer-mask');
+        const place = () => {
+          if (notice.dataset.dismissed) return;
+          const open = mask.getClientRects().length > 0;
+          const corner = document.querySelector('.comp-cal-hd-left');
+          const host = open ? (corner || document.querySelector('.drawer-bd')) : document.body;
+          if (notice.parentElement !== host) host.prepend(notice);
+          Object.assign(notice.style, open
+            ? { position: 'relative', left: 'auto', bottom: 'auto', width: corner ? '114px' : '164px', margin: '6px', zIndex: 'auto' }
+            : { position: 'fixed', left: '8px', bottom: '12px', width: '164px', margin: '0', zIndex: '25' });
+        };
+        place();
+        const observer = new MutationObserver(place);
+        observer.observe(mask, { attributes: true, attributeFilter: ['style', 'class'] });
+        observer.observe(document.getElementById('ebk-comp-card'), { childList: true, subtree: true });
+      }, { once: true });
+    })();
+  </script>
+</aside>
+  <script>if (window.self !== window.top) document.body.classList.add("in-iframe");</script>
+
+  <div class="ebk-app">
+    <!-- 顶部栏：与 HT 原型标杆酒店「上海外滩茂悦大酒店 (425378)」严格同源 -->
+    <header class="ebk-topbar">
+      <div class="topbar-left">
+        <div class="hamburger-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M2 4H16M2 9H12M2 14H16" stroke="#4e5969" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M13.5 7L16 9L13.5 11" stroke="#4e5969" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="mode-switch">
+          <div class="tab-item">我的事务</div>
+          <div class="tab-item active">
+            <span>eBooking</span>
+            <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
+              <path d="M1 1L5 5L9 1" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="hotel-picker">
+          <div class="hotel-picker-name">上海外滩茂悦大酒店 (425378)</div>
+          <div class="hotel-picker-btn" onclick="resetEbkDemo()" title="重置原型数据">↻</div>
+          <div class="hotel-picker-btn">T.</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主工作区 -->
+    <div class="ebk-workspace">
+      <aside class="ebk-sidebar">
+        <div class="side-row"><span class="caret">▸</span><span>促销推广</span></div>
+        <div class="side-row"><span class="caret">▸</span><span>点评问答</span></div>
+        <div class="side-row"><span class="caret">▸</span><span>财务结算</span></div>
+        <div class="side-row"><span class="caret">▸</span><span>数据中心</span></div>
+        <div class="side-row"><span class="caret">▸</span><span>信息维护</span></div>
+        <div class="side-row expanded">
+          <span class="caret">▾</span>
+          <span>商机中心</span>
+          <span class="red-dot"></span>
+        </div>
+        <div class="side-sub">
+          <div class="side-sub-row active">
+            <span>· &nbsp;经营指导</span>
+            <span class="badge-new">NEW</span>
+          </div>
+          <div class="side-sub-row"><span>· &nbsp;PSI服务质量分</span></div>
+          <div class="side-sub-row"><span>· &nbsp;AI生意助手</span></div>
+          <div class="side-sub-row"><span>· &nbsp;兑换商城</span></div>
+          <div class="side-sub-row"><span>· &nbsp;商家违约看板</span></div>
+        </div>
+        <div class="side-row" style="justify-content:space-between;">
+          <span><span class="caret"></span>· &nbsp;服务市场</span>
+          <span class="badge-xin">新</span>
+        </div>
+      </aside>
+
+      <!-- 经营指导卡片列表 -->
+      <main class="ebk-guidance-main">
+        <div class="guidance-panel" id="guidance-panel"></div>
+      </main>
+    </div>
+
+    <!-- 右侧抽屉浮层（复用 EBK 现有价量态日历组件） -->
+    <div class="drawer-mask" id="drawer-mask" onclick="closeDrawer(false)">
+      <div class="ebk-avail-drawer" onclick="event.stopPropagation()">
+        <div class="drawer-hd">
+          <div class="drawer-hd-left">
+            <div class="drawer-title">房态优化</div>
+            <span class="drawer-badge">复用 EBK 现有价量态日历组件（只展示并可修改房态、房量）</span>
+          </div>
+          <div class="drawer-close" onclick="closeDrawer(false)" title="关闭">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M3 3L13 13M13 3L3 13" stroke="#1d2129" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="drawer-bd">
+          <div class="overlay-headline">
+            <span class="overlay-headline-icon">👍</span>
+            <div>
+              <div class="overlay-headline-title">及时开房，把握每次订单机会</div>
+              <div class="overlay-headline-sub">以下房型部分日期为关房或房量为0，若仍有房可售，建议及时打开并补充房量</div>
+            </div>
+          </div>
+          <div class="comp-tip-bar">
+            <div>
+              仅展示「业商双发」流程下<b>商户可操作房态</b>的待处理房型（本期默认 = 非直连；点「马上行动」时已由经营指导后端做实时可订二次校验）。每个售卖房型只展示<b>房态</b>与<b>房量</b>，两者均可修改；需要改的格子预填并标「建议」（满房建议房态「开」；限量且剩余为 0 建议房量「1」），不需要改的保留当前值，商户可改后再提交。每个物理房型分组头部默认开启<b>「已选择」</b>开关；关闭后该母基下全部售卖房型置灰且不计入本次提交（不改变任务状态）。同一物理房型下<b>任一售卖房型恢复可售即整条任务达标</b>。
+            </div>
+          </div>
+
+          <!-- 内嵌 EBK 现有价量态日历组件 -->
+          <div class="ebk-comp-card" id="ebk-comp-card"></div>
+        </div>
+
+        <div class="drawer-ft">
+          <div class="drawer-ft-hint" id="drawer-ft-hint">可修改「房态」与「房量」；无房可开时可直接关闭，不改变任务状态</div>
+          <div class="drawer-ft-btns">
+            <button class="btn-cancel" onclick="closeDrawer(false)">关闭</button>
+            <button class="btn-submit" id="btn-submit" onclick="submitChanges()">提交</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 顶部轻提示 -->
+  <div id="ebk-toast" style="position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#102247;color:#fff;padding:8px 18px;border-radius:6px;font-size:13px;z-index:2000;display:none;box-shadow:0 4px 16px rgba(0,0,0,0.18);"></div>
+
+  <script>
+    // 周日历列（与 HT 原型「上海外滩茂悦大酒店 10-29、10-31」业商双发任务同源）
+    const DATES = [
+      { key: "10-29", wk: "周四", num: "29", weekend: false },
+      { key: "10-30", wk: "周五", num: "30", weekend: false },
+      { key: "10-31", wk: "周六", num: "31", weekend: true },
+      { key: "11-01", wk: "周日", num: "01", weekend: true },
+      { key: "11-02", wk: "周一", num: "02", weekend: false }
+    ];
+
+    function createInitialData() {
+      // 有建议则预填：房态建议「开」、房量建议「1」；无建议保留当前值；商户仍可改
+      return [
+        {
+          physId: "150520064",
+          physName: "凯悦大床房",
+          collapsed: false,
+          selected: true,
+          checkingDates: {}, // { "10-29": true }
+          resolvedDates: {}, // { "10-29": "passed" }
+          taskDates: ["10-29", "10-31"],
+          sellingRooms: [
+            {
+              id: "1142299193",
+              shortName: "凯悦大床房<限时促销><无早>",
+              fullName: "凯悦大床房<限时促销><无早><特惠一口价>(1142299193)",
+              pay: "预付",
+              days: {
+                "10-29": { orig: false, cur: true,  suggestStatus: true, qtyOrig: 0, qtyCur: 1, suggestQty: 1, isTask: true },
+                "10-30": { orig: true,  cur: true,  qtyOrig: 5, qtyCur: 5, isTask: false },
+                // 10-31 房量无建议，保留当前 3；房态仍建议「开」
+                "10-31": { orig: false, cur: true,  suggestStatus: true, qtyOrig: 3, qtyCur: 3, isTask: true },
+                "11-01": { orig: true,  cur: true,  qtyOrig: 6, qtyCur: 6, isTask: false },
+                "11-02": { orig: true,  cur: true,  qtyOrig: 8, qtyCur: 8, isTask: false }
+              }
+            },
+            {
+              id: "1142299198",
+              shortName: "凯悦大床房<限时促销><单早>",
+              fullName: "凯悦大床房<限时促销><单早><特惠一口价>(1142299198)",
+              pay: "预付",
+              days: {
+                "10-29": { orig: false, cur: true,  suggestStatus: true, qtyOrig: 0, qtyCur: 1, suggestQty: 1, isTask: true },
+                "10-30": { orig: true,  cur: true,  qtyOrig: 4, qtyCur: 4, isTask: false },
+                "10-31": { orig: false, cur: true,  suggestStatus: true, qtyOrig: 0, qtyCur: 1, suggestQty: 1, isTask: true },
+                "11-01": { orig: true,  cur: true,  qtyOrig: 5, qtyCur: 5, isTask: false },
+                "11-02": { orig: true,  cur: true,  qtyOrig: 6, qtyCur: 6, isTask: false }
+              }
+            }
+          ]
+        },
+        {
+          physId: "150520750",
+          physName: "凯悦双床房",
+          collapsed: false,
+          selected: true,
+          checkingDates: {},
+          resolvedDates: {},
+          taskDates: ["10-29"],
+          sellingRooms: [
+            {
+              id: "1142299215",
+              shortName: "凯悦双床房<限时促销><无早>",
+              fullName: "凯悦双床房<限时促销><无早><特惠一口价>(1142299215)",
+              pay: "预付",
+              days: {
+                "10-29": { orig: false, cur: true, suggestStatus: true, qtyOrig: 2, qtyCur: 1, suggestQty: 1, isTask: true },
+                "10-30": { orig: true,  cur: true, qtyOrig: 4, qtyCur: 4, isTask: false },
+                "10-31": { orig: true,  cur: true, qtyOrig: 4, qtyCur: 4, isTask: false },
+                "11-01": { orig: true,  cur: true, qtyOrig: 5, qtyCur: 5, isTask: false },
+                "11-02": { orig: true,  cur: true, qtyOrig: 5, qtyCur: 5, isTask: false }
+              }
+            }
+          ]
+        }
+      ];
+    }
+
+    let state = {
+      activeTab: "pending", // pending | done | ignored
+      ignoredCard: false,
+      completedRecords: [],
+      drawerOpen: true,
+      rooms: createInitialData()
+    };
+
+    function showEbkToast(msg) {
+      const el = document.getElementById("ebk-toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__ebkToastTimer);
+      window.__ebkToastTimer = setTimeout(() => {
+        el.style.display = "none";
+      }, 2800);
+    }
+
+    // 获取某个物理房型当前可展示的待处理入住日（排除校验中与已完结）
+    function getPhysRemainingDates(phys) {
+      return phys.taskDates.filter(dk => !phys.checkingDates[dk] && !phys.resolvedDates[dk]);
+    }
+
+    function getPendingPhysRooms() {
+      return state.rooms.filter(p => getPhysRemainingDates(p).length > 0);
+    }
+
+    function getCheckingItems() {
+      const items = [];
+      state.rooms.forEach(p => {
+        Object.keys(p.checkingDates).forEach(dk => {
+          if (p.checkingDates[dk]) items.push({ phys: p, dateKey: dk });
+        });
+      });
+      return items;
+    }
+
+    function toggleCellStatus(physId, srId, dateKey) {
+      const phys = state.rooms.find(p => p.physId === physId);
+      if (!phys || phys.selected === false) return;
+      const sr = phys.sellingRooms.find(s => s.id === srId);
+      if (!sr || !sr.days[dateKey]) return;
+      sr.days[dateKey].cur = !sr.days[dateKey].cur;
+      render();
+    }
+
+    function changeCellQty(physId, srId, dateKey, delta) {
+      const phys = state.rooms.find(p => p.physId === physId);
+      if (!phys || phys.selected === false) return;
+      const sr = phys.sellingRooms.find(s => s.id === srId);
+      if (!sr || !sr.days[dateKey]) return;
+      const next = Math.max(0, Math.min(999, Number(sr.days[dateKey].qtyCur || 0) + delta));
+      sr.days[dateKey].qtyCur = next;
+      render();
+    }
+
+    function setCellQty(physId, srId, dateKey, rawVal) {
+      const phys = state.rooms.find(p => p.physId === physId);
+      if (!phys || phys.selected === false) return;
+      const sr = phys.sellingRooms.find(s => s.id === srId);
+      if (!sr || !sr.days[dateKey]) return;
+      const parsed = parseInt(rawVal, 10);
+      sr.days[dateKey].qtyCur = Number.isNaN(parsed) ? 0 : Math.max(0, Math.min(999, parsed));
+      render();
+    }
+
+    function togglePhysCollapse(physId) {
+      const phys = state.rooms.find(p => p.physId === physId);
+      if (!phys) return;
+      phys.collapsed = !phys.collapsed;
+      render();
+    }
+
+    function togglePhysSelected(physId) {
+      const phys = state.rooms.find(p => p.physId === physId);
+      if (!phys) return;
+      phys.selected = phys.selected === false;
+      render();
+    }
+
+    function getSubmissionStats() {
+      const pendingPhys = getPendingPhysRooms();
+      let enabledPhysCount = 0;
+      let readyPhysCount = 0;
+      let readyTaskCount = 0;
+      let changedFieldCount = 0;
+      let deselectedChangedTaskCount = 0;
+
+      pendingPhys.forEach(p => {
+        const isEnabled = p.selected !== false;
+        if (isEnabled) enabledPhysCount++;
+        const remDates = getPhysRemainingDates(p);
+        let physHasReadyTask = false;
+        remDates.forEach(dk => {
+          let taskFieldsChanged = 0;
+          p.sellingRooms.forEach(sr => {
+            const d = sr.days[dk];
+            if (!d) return;
+            if (d.cur !== d.orig) taskFieldsChanged++;
+            if (d.qtyCur !== d.qtyOrig) taskFieldsChanged++;
+          });
+          if (taskFieldsChanged > 0) {
+            if (isEnabled) {
+              physHasReadyTask = true;
+              readyTaskCount++;
+              changedFieldCount += taskFieldsChanged;
+            } else {
+              deselectedChangedTaskCount++;
+            }
+          }
+        });
+        if (physHasReadyTask) readyPhysCount++;
+      });
+
+      return {
+        totalPhysCount: pendingPhys.length,
+        enabledPhysCount,
+        readyPhysCount,
+        readyTaskCount,
+        changedFieldCount,
+        deselectedChangedTaskCount
+      };
+    }
+
+    function hasAnyActionToSubmit() {
+      return getSubmissionStats().readyTaskCount > 0;
+    }
+
+    function submitChanges() {
+      const pendingPhys = getPendingPhysRooms();
+      const enabledPhys = pendingPhys.filter(p => p.selected !== false);
+      let submittedCount = 0;
+      const submittedPhysNames = [];
+
+      enabledPhys.forEach(p => {
+        const remDates = getPhysRemainingDates(p);
+        let physSubmitted = false;
+        remDates.forEach(dk => {
+          const anyChanged = p.sellingRooms.some(sr => {
+            const d = sr.days[dk];
+            return d && (d.cur !== d.orig || d.qtyCur !== d.qtyOrig);
+          });
+          if (anyChanged) {
+            p.checkingDates[dk] = true;
+            submittedCount++;
+            physSubmitted = true;
+          }
+        });
+        if (physSubmitted) submittedPhysNames.push(p.physName);
+      });
+
+      if (!submittedCount) {
+        showEbkToast("请先开启至少一个母基「已选择」开关并修改房态或房量后再提交");
+        return;
+      }
+
+      state.drawerOpen = false;
+      render();
+
+      const rem = getPendingPhysRooms().length;
+      if (rem > 0) {
+        showEbkToast(`部分提交成功：${submittedPhysNames.join("、")} 共 ${submittedCount} 条任务进入系统校验中，未选择或未修改母基仍待处理`);
+      } else {
+        showEbkToast(`提交成功：${submittedCount} 条任务进入系统校验中，卡片已隐藏（通过后归入「已完成」）`);
+      }
+    }
+
+    function simulateCheckResult(pass) {
+      const checking = getCheckingItems();
+      if (!checking.length) return;
+      if (pass) {
+        checking.forEach(({ phys, dateKey }) => {
+          delete phys.checkingDates[dateKey];
+          phys.resolvedDates[dateKey] = "passed";
+          phys.sellingRooms.forEach(sr => {
+            const d = sr.days[dateKey];
+            if (d) {
+              d.orig = d.cur;
+              d.qtyOrig = d.qtyCur;
+            }
+          });
+        });
+        state.completedRecords.unshift({
+          title: "有房但忘记打开房态？别让订单白白流失",
+          time: "2026-10-29 14:18"
+        });
+        render();
+        showEbkToast(`校验通过：${checking.length} 条任务已归入两端「已完成」`);
+      } else {
+        checking.forEach(({ phys, dateKey }) => {
+          delete phys.checkingDates[dateKey];
+          // 退回时按当前实际状态重新展示待处理项
+          phys.sellingRooms.forEach(sr => {
+            const d = sr.days[dateKey];
+            if (d) {
+              d.cur = d.orig;
+              d.qtyCur = d.qtyOrig;
+            }
+          });
+        });
+        render();
+        showEbkToast(`校验未通过退回：${checking.length} 条任务已恢复待处理${state.ignoredCard ? "（忽略期内卡片不出）" : ""}`);
+      }
+    }
+
+    function ignoreRoomCard() {
+      state.ignoredCard = true;
+      render();
+      showEbkToast("已开启该店 30 天房态优化提醒免打扰（仅隐藏卡片，不关单，HT 业务端照常跟进）");
+    }
+
+    function restoreIgnoredCard() {
+      state.ignoredCard = false;
+      state.activeTab = "pending";
+      render();
+      showEbkToast("已恢复展示房态优化提醒卡片");
+    }
+
+    function switchGuidanceTab(tab) {
+      state.activeTab = tab;
+      render();
+    }
+
+    function openDrawer() {
+      state.rooms.forEach(p => {
+        if (getPhysRemainingDates(p).length > 0) p.selected = true;
+      });
+      state.drawerOpen = true;
+      render();
+    }
+
+    function closeDrawer(fromEmpty) {
+      const stats = getSubmissionStats();
+      const hadActivity = stats.readyTaskCount > 0 || stats.deselectedChangedTaskCount > 0 || stats.enabledPhysCount < stats.totalPhysCount;
+      state.drawerOpen = false;
+      render();
+      if (!fromEmpty && hadActivity) {
+        showEbkToast("未提交关闭浮层：已记录关闭行为，不改变任务状态");
+      }
+    }
+
+    function resetEbkDemo() {
+      state.rooms = createInitialData();
+      state.ignoredCard = false;
+      state.activeTab = "pending";
+      state.completedRecords = [];
+      state.drawerOpen = true;
+      render();
+    }
+
+    function renderGuidanceList() {
+      const pendingPhys = getPendingPhysRooms();
+      const checking = getCheckingItems();
+      const hasRoomCard = pendingPhys.length > 0 && !state.ignoredCard;
+      const panel = document.getElementById("guidance-panel");
+
+      const pendingCount = (hasRoomCard ? 1 : 0) + 2;
+
+      const tabsHtml = `
+        <div class="guidance-tabs-header">
+          <div class="guidance-tabs">
+            <span class="gtab ${state.activeTab === "pending" ? "active" : ""}" onclick="switchGuidanceTab('pending')">待处理 (${pendingCount})</span>
+            <span class="gtab ${state.activeTab === "done" ? "active" : ""}" onclick="switchGuidanceTab('done')">已完成 (${state.completedRecords.length})</span>
+            <span class="gtab ${state.activeTab === "ignored" ? "active" : ""}" onclick="switchGuidanceTab('ignored')">已忽略 (${state.ignoredCard ? 1 : 0})</span>
+          </div>
+        </div>
+      `;
+
+      const checkingDemoHtml = checking.length ? `
+        <div class="demo-check-bar">
+          <span>当前有 <b>${checking.length}</b> 条任务处于「系统校验中」（两端待处理与已完成均不展示，HT「所有任务」可查）</span>
+          <div class="demo-check-btns">
+            <button type="button" class="demo-mini-btn primary" onclick="simulateCheckResult(true)">模拟校验通过</button>
+            <button type="button" class="demo-mini-btn" onclick="simulateCheckResult(false)">模拟校验退回</button>
+          </div>
+        </div>
+      ` : "";
+
+      if (state.activeTab === "done") {
+        const doneHtml = state.completedRecords.length
+          ? state.completedRecords.map(rec => `
+              <div class="guidance-item">
+                <div class="guidance-item-left">
+                  <div class="guidance-illus gold-bg">✓</div>
+                  <div>
+                    <div class="guidance-title">${rec.title}</div>
+                    <div class="guidance-desc">商户通过经营指导浮层提交并达标 · 完成时间：${rec.time}</div>
+                  </div>
+                </div>
+                <span style="font-size:13px;color:#009a6e;font-weight:600;">已完成</span>
+              </div>
+            `).join("")
+          : `<div class="empty-selfcheck">暂无商户自助完成的记录（注：BD 回复、不经浮层开房或其他上游达标来源不进入本列表）</div>`;
+        panel.innerHTML = tabsHtml + checkingDemoHtml + doneHtml;
+        return;
+      }
+
+      if (state.activeTab === "ignored") {
+        const ignHtml = state.ignoredCard
+          ? `
+            <div class="guidance-item">
+              <div class="guidance-item-left">
+                <div class="guidance-illus gold-bg">🔕</div>
+                <div>
+                  <div class="guidance-title">有房但忘记打开房态？别让订单白白流失</div>
+                  <div class="guidance-desc">已开启 30 天全点位免打扰（仅隐藏卡片，不关单，不影响 HT 业务端待处理）。</div>
+                </div>
+              </div>
+              <button class="btn-cancel" style="width:auto;padding:0 14px;" onclick="restoreIgnoredCard()">恢复提醒</button>
+            </div>
+          `
+          : `<div class="empty-selfcheck">暂无已忽略的经营指导卡片</div>`;
+        panel.innerHTML = tabsHtml + checkingDemoHtml + ignHtml;
+        return;
+      }
+
+      const roomTaskHtml = hasRoomCard ? `
+        <div class="guidance-item is-room-card">
+          <div class="guidance-item-left">
+            <div class="guidance-illus gold-bg">
+              <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
+                <circle cx="19" cy="19" r="15" fill="#F3C14B" fill-opacity="0.25"/>
+                <circle cx="19" cy="19" r="11" fill="#F0B429"/>
+                <path d="M16 19.5L18.2 21.7L23 16.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="guidance-title">有房但忘记打开房态？别让订单白白流失</div>
+              <div class="guidance-desc">
+                您的部分房型显示满房，可能客人正在浏览却无法预订，如仍有房可售，请及时开房并补充房量，把握每一个成交机会。
+              </div>
+            </div>
+          </div>
+          <div class="guidance-right-actions">
+            <button class="guidance-ignore-btn" onclick="ignoreRoomCard()">忽略</button>
+            <button class="guidance-action-btn" onclick="openDrawer()">马上行动</button>
+          </div>
+        </div>
+      ` : "";
+
+      panel.innerHTML = `
+        ${tabsHtml}
+        <div class="guidance-cat-row">
+          <span class="guidance-cat-chip active">全部 (${pendingCount})</span>
+          <span class="guidance-cat-chip">保障收益 (${hasRoomCard ? 1 : 0})</span>
+          <span class="guidance-cat-chip">提升转化 (2)</span>
+        </div>
+        ${checkingDemoHtml}
+        ${roomTaskHtml}
+        <div class="guidance-item">
+          <div class="guidance-item-left">
+            <div class="guidance-illus">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                <path d="M10 15H24L20 11M26 21H12L16 25" stroke="#4080FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="guidance-title">维护儿童收费政策，避免亲子用户流失</div>
+              <div class="guidance-desc">
+                平台中亲子出行场景越来越多，用户可能需要了解，若儿童不占床时的收费政策，为避免该类订单流失，请尽快维护“儿童使用现有床”的收费标准。
+              </div>
+            </div>
+          </div>
+          <button class="guidance-action-btn">马上行动</button>
+        </div>
+
+        <div class="guidance-item">
+          <div class="guidance-item-left">
+            <div class="guidance-illus">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                <circle cx="18" cy="18" r="10" stroke="#4080FF" stroke-width="2.4"/>
+                <circle cx="18" cy="18" r="4" fill="#F0B429"/>
+              </svg>
+            </div>
+            <div>
+              <div class="guidance-title">多孩家庭出行需求旺盛，请确认房型可入住人数是否正确</div>
+              <div class="guidance-desc">
+                您的房型设置的最多入住的总人数过少，可能导致二孩家庭受限无法预订，建议核对商务大床房、特价房、逸致大床房等房型的总人数和儿童入住政策。
+              </div>
+            </div>
+          </div>
+          <button class="guidance-action-btn">马上行动</button>
+        </div>
+      `;
+    }
+
+    function renderDrawer() {
+      const mask = document.getElementById("drawer-mask");
+      mask.classList.toggle("hidden", !state.drawerOpen);
+      if (!state.drawerOpen) return;
+
+      const cardEl = document.getElementById("ebk-comp-card");
+      const pendingPhys = getPendingPhysRooms();
+      const submitBtn = document.getElementById("btn-submit");
+      const ftHintEl = document.getElementById("drawer-ft-hint");
+
+      if (!pendingPhys.length) {
+        cardEl.innerHTML = `<div class="empty-selfcheck">当前无可处理的房态任务</div>`;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "提交";
+        submitBtn.title = "当前无可处理的房态任务";
+        ftHintEl.textContent = "当前无可处理的房态任务；关闭后将刷新列表";
+        return;
+      }
+
+      const dayHeadersHtml = DATES.map(d => `
+        <div class="comp-day-th ${d.weekend ? "is-weekend" : ""}">
+          <span class="comp-day-wk">${d.wk}</span>
+          <span class="comp-day-num">${d.num}</span>
+        </div>
+      `).join("");
+
+      const groupsHtml = pendingPhys.map(phys => {
+        const remDates = getPhysRemainingDates(phys);
+        const isSelected = phys.selected !== false;
+        const srBlocksHtml = phys.sellingRooms.map(sr => {
+          const statusCellsHtml = DATES.map(d => {
+            const cell = sr.days[d.key];
+            const isRemTask = remDates.includes(d.key);
+            const hasSuggest = isRemTask && cell.suggestStatus !== undefined;
+            const isMod = cell.cur !== cell.orig;
+            const origTxt = cell.orig ? "开" : "关";
+            const curTxt = cell.cur ? "开" : "关";
+
+            const cls = [
+              "comp-status-cell",
+              isMod ? "is-modified" : "",
+              (!isMod && isRemTask && !cell.cur) ? "is-task-closed" : ""
+            ].filter(Boolean).join(" ");
+
+            let hintHtml = "";
+            if (isRemTask) {
+              if (hasSuggest && cell.cur === cell.suggestStatus) {
+                hintHtml = `<span class="task-dot-hint is-suggest">建议</span>`;
+              } else if (isMod) {
+                hintHtml = `<span class="task-dot-hint">待提交</span>`;
+              }
+            }
+
+            const innerValHtml = isMod
+              ? `<span class="st-orig">${origTxt}</span><span class="st-cur">${curTxt}</span>`
+              : `<span class="st-cur ${!cell.cur && isRemTask ? "closed-txt" : ""}">${curTxt}</span>`;
+
+            return `
+              <div class="${cls}" onclick="toggleCellStatus('${phys.physId}', '${sr.id}', '${d.key}')">
+                ${hintHtml}
+                ${innerValHtml}
+              </div>
+            `;
+          }).join("");
+
+          const qtyCellsHtml = DATES.map(d => {
+            const cell = sr.days[d.key];
+            const isRemTask = remDates.includes(d.key);
+            const hasSuggest = isRemTask && cell.suggestQty !== undefined;
+            const isMod = cell.qtyCur !== cell.qtyOrig;
+
+            let hintHtml = "";
+            if (isRemTask) {
+              if (hasSuggest && cell.qtyCur === cell.suggestQty) {
+                hintHtml = `<span class="task-dot-hint is-suggest">建议</span>`;
+              } else if (isMod) {
+                hintHtml = `<span class="task-dot-hint">待提交</span>`;
+              }
+            }
+
+            const origTxt = isMod ? `<span class="st-orig">原 ${cell.qtyOrig}</span>` : "";
+            const disAttr = isSelected ? "" : "disabled";
+
+            return `
+              <div class="comp-qty-cell ${isMod ? "is-modified" : ""}">
+                ${hintHtml}
+                ${origTxt}
+                <div class="comp-qty-ctrl">
+                  <button type="button" class="comp-qty-btn" aria-label="减少房量" ${disAttr} onclick="changeCellQty('${phys.physId}', '${sr.id}', '${d.key}', -1)">-</button>
+                  <input type="text" inputmode="numeric" class="comp-qty-input" aria-label="房量" value="${cell.qtyCur}" ${disAttr} onchange="setCellQty('${phys.physId}', '${sr.id}', '${d.key}', this.value)" />
+                  <button type="button" class="comp-qty-btn" aria-label="增加房量" ${disAttr} onclick="changeCellQty('${phys.physId}', '${sr.id}', '${d.key}', 1)">+</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <div class="comp-sr-block">
+              <div class="comp-sr-title-row">
+                <span class="comp-sr-name">${sr.fullName.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span>
+                <span class="comp-pay-tag">${sr.pay}</span>
+              </div>
+              <div class="comp-status-row">
+                <div class="comp-status-label">房态</div>
+                <div class="comp-status-cells">
+                  ${statusCellsHtml}
+                </div>
+              </div>
+              <div class="comp-qty-row">
+                <div class="comp-status-label">房量</div>
+                <div class="comp-status-cells">
+                  ${qtyCellsHtml}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="comp-phys-group ${phys.collapsed ? "collapsed" : ""} ${isSelected ? "" : "is-deselected"}" data-phys-id="${phys.physId}">
+            <div class="comp-phys-hd">
+              <div class="comp-phys-title-wrap" onclick="togglePhysCollapse('${phys.physId}')">
+                <span class="comp-phys-caret">▾</span>
+                <span class="comp-phys-name">${phys.physName}</span>
+              </div>
+              <div class="comp-phys-toggle-wrap" onclick="event.stopPropagation()">
+                <span class="comp-phys-toggle-lbl">已选择</span>
+                <button type="button" class="phys-switch ${isSelected ? "on" : ""}" role="switch" aria-checked="${isSelected ? "true" : "false"}" aria-label="${phys.physName} 已选择开关" data-phys-toggle="${phys.physId}" onclick="togglePhysSelected('${phys.physId}')">
+                  <span class="phys-switch-thumb"></span>
+                </button>
+              </div>
+            </div>
+            <div class="comp-selling-wrap">
+              ${srBlocksHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      cardEl.innerHTML = `
+        <div class="comp-cal-hd">
+          <div class="comp-cal-hd-left"></div>
+          <div class="comp-cal-hd-right">
+            <div class="comp-month-row">
+              <span>2026年10月</span>
+              <span class="comp-week-nav">‹ 本周 ›</span>
+            </div>
+            <div class="comp-week-grid">
+              ${dayHeadersHtml}
+            </div>
+          </div>
+        </div>
+        ${groupsHtml}
+      `;
+
+      const stats = getSubmissionStats();
+      submitBtn.disabled = stats.readyTaskCount === 0;
+      submitBtn.textContent = stats.readyTaskCount > 0 ? `提交 (${stats.readyTaskCount})` : "提交";
+      if (stats.enabledPhysCount === 0) {
+        submitBtn.title = "全部母基「已选择」开关已关闭，请至少开启一个母基后再提交";
+      } else if (stats.readyTaskCount === 0) {
+        submitBtn.title = "已选择的母基暂无房态或房量修改，请修改后再提交";
+      } else {
+        submitBtn.title = "";
+      }
+      ftHintEl.textContent = "可修改「房态」与「房量」；无房可开时可直接关闭，不改变任务状态";
+    }
+
+    function render() {
+      renderGuidanceList();
+      renderDrawer();
+    }
+
+    render();
+  </script>
+</body>
+</html>

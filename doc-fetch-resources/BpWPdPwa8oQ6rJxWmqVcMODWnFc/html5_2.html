@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我接收的 · 携程酒店eBooking（房态任务 3.0 · HT 业务任务流高保真原型）</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #f0f2f5;
+      color: #102247;
+      font-size: 13px;
+      height: 100vh;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==================== 顶部原型状态切换工具条（截图时可通过 URL 参数隐藏） ==================== */
+    .proto-switcher {
+      position: fixed;
+      bottom: 16px;
+      left: 196px;
+      z-index: 3000;
+      background: rgba(16, 34, 71, 0.92);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+      font-size: 12px;
+      backdrop-filter: blur(6px);
+    }
+    body.clean-shot .proto-switcher {
+      display: none !important;
+    }
+    .proto-switcher span.lbl {
+      font-weight: 600;
+      color: #8ab4f8;
+      margin-right: 4px;
+    }
+    .proto-btn {
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.15s;
+    }
+    .proto-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .proto-btn.active {
+      background: #1658dc;
+      border-color: #6398f2;
+      font-weight: 600;
+    }
+
+    /* ==================== 1. 顶部白色导航栏（1:1 复刻 myReceivedPage） ==================== */
+    .ht-app {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .ht-header {
+      height: 48px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e8ef;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      flex-shrink: 0;
+      z-index: 100;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .menu-fold-icon {
+      color: #4c5a75;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .app-switch-pill {
+      display: inline-flex;
+      align-items: center;
+      background: #f0f2f5;
+      border-radius: 3px;
+      height: 28px;
+      overflow: hidden;
+      font-size: 12px;
+    }
+    .app-switch-pill .pill-item {
+      padding: 0 12px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      color: #102247;
+      cursor: pointer;
+      gap: 4px;
+    }
+    .app-switch-pill .pill-item.active {
+      background: #1658dc;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .phone-dialer {
+      display: flex;
+      align-items: center;
+      border: 1px solid #d9dde7;
+      border-radius: 3px;
+      height: 28px;
+      padding: 0 8px;
+      background: #fafafa;
+      gap: 6px;
+      font-size: 12px;
+      color: #8790a3;
+    }
+    .phone-dialer input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 105px;
+      font-size: 12px;
+      color: #102247;
+    }
+    .phone-dialer .dial-sep {
+      width: 1px;
+      height: 14px;
+      background: #d9dde7;
+    }
+    .phone-dialer .green-call {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #00b87a;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+    .nav-action {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #4c5a75;
+      font-size: 11px;
+      cursor: pointer;
+      position: relative;
+      line-height: 1.2;
+      gap: 2px;
+    }
+    .nav-action svg {
+      width: 15px;
+      height: 15px;
+      color: #4c5a75;
+    }
+    .nav-badge {
+      position: absolute;
+      top: -4px;
+      right: -8px;
+      background: #f53f3f;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0 4px;
+      border-radius: 8px;
+      line-height: 14px;
+    }
+
+    /* ==================== 2. 主体布局：左侧深蓝菜单 + 右侧工作区 ==================== */
+    .ht-body {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+    .ht-sidebar {
+      width: 180px;
+      background: #19233c;
+      color: #9aa4b8;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow-y: auto;
+      font-size: 13px;
+      padding-top: 4px;
+    }
+    .ht-sidebar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .menu-top-item {
+      height: 38px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: #a6b0c3;
+    }
+    .menu-top-item.expanded {
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .menu-top-item .caret {
+      font-size: 10px;
+      width: 12px;
+      color: #6b778d;
+    }
+    .menu-sub-list {
+      background: #121a2d;
+      padding: 2px 0;
+    }
+    .menu-sub-item {
+      height: 34px;
+      padding: 0 14px 0 38px;
+      display: flex;
+      align-items: center;
+      color: #9aa4b8;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .menu-sub-item:hover {
+      color: #ffffff;
+    }
+    .menu-sub-item.active {
+      background: #1658dc;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .dot-red {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #f53f3f;
+      margin-left: 4px;
+      margin-top: -6px;
+    }
+
+    /* ==================== 3. 右侧主内容区（myReceivedPage） ==================== */
+    .ht-main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    /* 顶部橙色通知条 */
+    .top-notice-bar {
+      background: #fff7e6;
+      border: 1px solid #ffe5b4;
+      border-radius: 2px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #102247;
+      flex-shrink: 0;
+    }
+    .top-notice-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .top-notice-icon {
+      color: #ff7700;
+      font-weight: 700;
+    }
+    .top-notice-link {
+      color: #1658de;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    /* 顶部任务与待办 + 8 大分类卡片面板 */
+    .summary-panel {
+      background: #ffffff;
+      border-radius: 2px;
+      padding: 0 16px 12px;
+      flex-shrink: 0;
+    }
+    .summary-tabs-row {
+      height: 42px;
+      border-bottom: 1px solid #ebedf2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .summary-tabs-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      height: 100%;
+    }
+    .s-tab {
+      height: 100%;
+      display: inline-flex;
+      align-items: center;
+      font-size: 13px;
+      color: #4c5a75;
+      cursor: pointer;
+      position: relative;
+    }
+    .s-tab.active {
+      color: #1658dc;
+      font-weight: 600;
+    }
+    .s-tab.active::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #1658dc;
+    }
+    .s-detail-dd {
+      font-size: 12px;
+      color: #1658de;
+      cursor: pointer;
+    }
+    .account-select {
+      border: 1px solid #d9dde7;
+      border-radius: 2px;
+      height: 28px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 12px;
+      color: #102247;
+      background: #fff;
+    }
+
+    /* 8 个分类卡片 */
+    .cat-cards-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 12px;
+      overflow-x: auto;
+    }
+    .cat-card {
+      flex: 0 0 132px;
+      padding: 8px 12px;
+      border-radius: 4px;
+      background: #f7f8fa;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .cat-card.active {
+      background: #f0f5ff;
+      border-color: #1658dc;
+    }
+    .cat-card .c-title {
+      font-size: 12px;
+      color: #4c5a75;
+      margin-bottom: 2px;
+    }
+    .cat-card.active .c-title {
+      color: #1658dc;
+      font-weight: 600;
+    }
+    .cat-card .c-num {
+      font-size: 16px;
+      font-weight: 700;
+      color: #102247;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .cat-card.active .c-num {
+      color: #1658dc;
+    }
+    .cat-card .c-arrow {
+      color: #8790a3;
+      font-size: 12px;
+    }
+
+    /* ==================== 4. 筛选区 + 聚合列表工作台 ==================== */
+    .work-panel {
+      background: #ffffff;
+      border-radius: 2px;
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .filter-grid {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .filter-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .filter-label {
+      font-size: 12px;
+      color: #102247;
+    }
+    .filter-input {
+      height: 30px;
+      border: 1px solid #d9dde7;
+      border-radius: 2px;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #102247;
+      background: #fff;
+    }
+    .filter-tag {
+      background: #f0f2f5;
+      border-radius: 2px;
+      padding: 2px 6px;
+      font-size: 12px;
+      color: #102247;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .filter-tag .x {
+      color: #8790a3;
+      cursor: pointer;
+    }
+    .more-filter-link {
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: #1658de;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .filter-btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary-ht {
+      height: 30px;
+      padding: 0 16px;
+      background: #1658dc;
+      color: #ffffff;
+      border: 1px solid #1658dc;
+      border-radius: 2px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .btn-default-ht {
+      height: 30px;
+      padding: 0 16px;
+      background: #ffffff;
+      color: #102247;
+      border: 1px solid #d9dde7;
+      border-radius: 2px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .active-pills-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .active-pill {
+      background: #f0f2f5;
+      color: #4c5a75;
+      padding: 2px 8px;
+      border-radius: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .active-pill b {
+      font-weight: 500;
+      color: #102247;
+    }
+    .save-filter-btn {
+      color: #1658de;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .agg-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4px;
+      border-top: 1px solid #f0f2f5;
+    }
+    .agg-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .radio-group-ht {
+      display: inline-flex;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .radio-btn-ht {
+      height: 28px;
+      padding: 0 12px;
+      border: 1px solid #d9dde7;
+      margin-left: -1px;
+      background: #ffffff;
+      color: #102247;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .radio-btn-ht:first-child {
+      margin-left: 0;
+    }
+    .radio-btn-ht.active {
+      border-color: #1658dc;
+      color: #1658dc;
+      font-weight: 600;
+      z-index: 1;
+      background: #f0f5ff;
+    }
+    .update-time-text {
+      font-size: 12px;
+      color: #8790a3;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* ==================== 5. 酒店折叠卡片 + 任务标题子卡片（1:1 对齐 myReceivedPage） ==================== */
+    .hotel-card {
+      border: 1px solid #e5e8ef;
+      border-radius: 2px;
+      background: #ffffff;
+      margin-top: 4px;
+    }
+    .hotel-card-hd {
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+    .hotel-hd-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .chevron-icon {
+      color: #8790a3;
+      font-size: 13px;
+      margin-top: 3px;
+      width: 16px;
+      text-align: center;
+    }
+    .plain-button {
+      background: transparent;
+      border: 0;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    .plain-button.chevron-icon {
+      color: #8790a3;
+      font-size: 13px;
+    }
+    [aria-expanded="true"] > .disclosure-icon::before { content: "⌃"; }
+    [aria-expanded="false"] > .disclosure-icon::before { content: "⌄"; }
+    .hotel-hd-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .hotel-hd-row1 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hotel-title-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: #102247;
+    }
+    .phone-green-ic {
+      color: #00b87a;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .metric-txt {
+      font-size: 12px;
+      color: #4c5a75;
+    }
+    .metric-txt b {
+      color: #ff7700;
+      font-weight: 600;
+      margin-left: 3px;
+    }
+    .level-tag-a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      height: 18px;
+      border-radius: 2px;
+      background: #e8eefb;
+      border: 1px solid #99b8f5;
+      color: #1658dc;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .jump-links-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #8790a3;
+      margin-left: 6px;
+    }
+    .jump-link {
+      color: #1658de;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .jump-link:hover {
+      text-decoration: underline;
+    }
+    .jump-link.highlight-merchant {
+      font-weight: 600;
+      background: #f0f5ff;
+      padding: 1px 6px;
+      border-radius: 2px;
+      border: 1px solid #adc6ff;
+    }
+    .jump-sep {
+      color: #d9dde7;
+    }
+    .hotel-hd-row2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #8790a3;
+    }
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: #4c5a75;
+    }
+    .hotel-hd-right {
+      font-size: 12px;
+      color: #1658de;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 任务标题子卡片（Process Sub-Card，蓝框） */
+    .process-subcard {
+      margin: 0 14px 12px;
+      border: 1px solid #3973e6;
+      border-radius: 2px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .process-subcard-hd {
+      background: #e8eefb;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #d0dffc;
+    }
+    .process-hd-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .process-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #102247;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .process-hd-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-outline-blue {
+      height: 26px;
+      padding: 0 10px;
+      font-size: 12px;
+      color: #1658dc;
+      background: #ffffff;
+      border: 1px solid #1658dc;
+      border-radius: 2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-outline-blue:hover {
+      background: #f0f5ff;
+    }
+    .process-subcard button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+    .link-refresh {
+      font-size: 12px;
+      color: #1658de;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+    .select-all-toggle { white-space: nowrap; }
+
+    /* ==================== 6. 价格 3.0 进化版同款「竞对/携程双行 + 子房型 Chips」内嵌表格 ==================== */
+    .table-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: #ffffff;
+    }
+    .ht-evolved-table {
+      width: 100%;
+      min-width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .ht-evolved-table th {
+      background: #fafafa;
+      border-right: 1px solid #dddddd;
+      border-bottom: 1px solid #dddddd;
+      padding: 5px 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #102247;
+      text-align: center;
+      vertical-align: middle;
+      line-height: 1.3;
+    }
+    .ht-evolved-table td {
+      border-right: 1px solid #dddddd;
+      border-bottom: 1px solid #eeeeee;
+      padding: 4px 5px;
+      font-size: 11.5px;
+      color: #102247;
+      vertical-align: middle;
+      text-align: center;
+      background: #ffffff;
+    }
+    .ht-evolved-table tr.pair-last td,
+    .ht-evolved-table td.merged-pair-cell {
+      border-bottom: 1px solid #cccccc !important;
+    }
+    .ht-evolved-table td.merged-group-cell {
+      border-bottom: 1px solid #cccccc !important;
+      font-weight: 700;
+      background: #fafbfc;
+    }
+
+    /* 商户处理中（SYSTEM_CHECK）锁定行高亮 */
+    .ht-evolved-table tr.row-locked td {
+      background: #fffbe6;
+    }
+
+    /* 来源标签（1:1 对齐 v3.2 与现网 index_sourceTag） */
+    .src-tag {
+      display: inline-block;
+      min-width: 38px;
+      padding: 2px 4px;
+      border-radius: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .src-tag.comp {
+      background: #fff1f0;
+      color: #d4380d;
+    }
+    .src-tag.ctrip {
+      background: #e8eefb;
+      color: #1658dc;
+    }
+
+    /* 房型信息列（1:1 复刻 index_roomInfo__3MTTe） */
+    .room-info-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+      line-height: 1.3;
+      padding: 1px 1px;
+      text-align: left;
+    }
+    .ri-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+    }
+    .ri-label {
+      flex: 0 0 auto;
+      font-size: 10px;
+      color: #8790a3;
+      background: #f0f2f5;
+      border-radius: 2px;
+      padding: 0 3px;
+      line-height: 15px;
+      white-space: nowrap;
+    }
+    .ri-main {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #102247;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ri-sub {
+      font-size: 11px;
+      color: #4c5a75;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ri-id-link {
+      color: #1658de;
+      font-family: Menlo, Monaco, monospace;
+      font-size: 11px;
+      text-decoration: none;
+    }
+
+    /* 竞对行房态描述 */
+    .comp-avail-summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #102247;
+    }
+    .comp-tag-bookable {
+      background: #f6ffed;
+      border: 1px solid #b7eb8f;
+      color: #389e0d;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 2px;
+    }
+
+    /* 智能外呼结果列 */
+    .dispose-cell-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      line-height: 1.35;
+    }
+    .auto-open-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #d46b08;
+      background: #fff7e6;
+      border: 1px solid #ffd591;
+      padding: 0 5px;
+      border-radius: 2px;
+    }
+    .call-result-text {
+      font-size: 11px;
+      font-weight: 600;
+      color: #102247;
+    }
+    .call-id-text {
+      font-family: Menlo, Monaco, monospace;
+      font-size: 10.5px;
+      color: #4c5a75;
+    }
+
+    /* 商户协同状态列 */
+    .sync-status-normal {
+      font-size: 11px;
+      color: #389e0d;
+      background: #f6ffed;
+      border: 1px solid #b7eb8f;
+      padding: 1px 6px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .sync-status-locked {
+      font-size: 11px;
+      font-weight: 700;
+      color: #d46b08;
+      background: #fff7e6;
+      border: 1px solid #ffa940;
+      padding: 2px 6px;
+      border-radius: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    /* 右侧固定操作列 */
+    .sticky-op-col {
+      position: sticky;
+      right: 0;
+      z-index: 3;
+      box-shadow: -2px 0 6px rgba(0, 0, 0, 0.04);
+    }
+    .op-links {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .op-links a {
+      color: #1658de;
+      text-decoration: none;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .op-links a:hover {
+      text-decoration: underline;
+    }
+    .op-links a.disabled-link {
+      color: #8790a3;
+      cursor: not-allowed;
+      text-decoration: none;
+    }
+
+    /* 底部折叠酒店卡片与分页 */
+    .collapsed-hotel-card {
+      border: 1px solid #e5e8ef;
+      border-radius: 2px;
+      background: #ffffff;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding-top: 8px;
+      font-size: 12px;
+      color: #4c5a75;
+    }
+    .page-btn {
+      width: 24px;
+      height: 24px;
+      border: 1px solid #d9dde7;
+      border-radius: 2px;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #8790a3;
+    }
+
+    /* ==================== 7. 批处理 N 条 · 三级结构化回复弹窗（1:1 复刻 he-trip-ui-modal + Alpaca Form） ==================== */
+    .ht-modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 1000;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 72px;
+    }
+    .ht-modal-mask.open {
+      display: flex;
+    }
+    .ht-modal {
+      width: 560px;
+      background: #ffffff;
+      border-radius: 3px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .ht-modal-hd {
+      padding: 14px 20px;
+      border-bottom: 1px solid #ebedf2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ht-modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #102247;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ht-modal-subtitle {
+      font-size: 12px;
+      font-weight: 400;
+      color: #4c5a75;
+    }
+    .ht-modal-close {
+      font-size: 16px;
+      color: #8790a3;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+    .ht-modal-bd {
+      padding: 16px 22px;
+      max-height: 72vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .alpaca-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .alpaca-group.depth-1 {
+      margin-left: 18px;
+      padding-left: 12px;
+      border-left: 2px solid #e8eefb;
+    }
+    .alpaca-group.depth-2 {
+      margin-left: 36px;
+      padding-left: 12px;
+      border-left: 2px solid #ffd591;
+      background: #fffdf8;
+      padding-top: 6px;
+      padding-bottom: 6px;
+      border-radius: 0 2px 2px 0;
+    }
+    .alpaca-lbl {
+      font-size: 13px;
+      font-weight: 600;
+      color: #102247;
+    }
+    .alpaca-lbl .req {
+      color: #f53f3f;
+      margin-right: 3px;
+    }
+    .alpaca-lbl a {
+      color: #1658de;
+      font-weight: 400;
+      text-decoration: none;
+      font-size: 12px;
+    }
+    .alpaca-radio-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .alpaca-radio-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: #102247;
+      cursor: pointer;
+    }
+    .alpaca-radio-item input {
+      accent-color: #1658dc;
+    }
+    .alpaca-radio-item .code-pill {
+      font-family: Menlo, Monaco, monospace;
+      font-size: 10px;
+      color: #8790a3;
+      background: #f0f2f5;
+      padding: 0 4px;
+      border-radius: 2px;
+    }
+    .alpaca-input-text {
+      width: 100%;
+      height: 32px;
+      border: 1px solid #d9dde7;
+      border-radius: 2px;
+      padding: 0 10px;
+      font-size: 12px;
+      color: #102247;
+    }
+    .modal-rule-banner {
+      background: #f0f5ff;
+      border: 1px solid #adc6ff;
+      border-radius: 2px;
+      padding: 8px 12px;
+      font-size: 11px;
+      color: #102247;
+      line-height: 1.5;
+    }
+    .ht-modal-ft {
+      padding: 10px 20px;
+      border-top: 1px solid #ebedf2;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #fafbfc;
+    }
+
+    /* ==================== 8. 商户经营指导右侧抽屉（1:1 复刻 he-trip-ui-drawer 800px） ==================== */
+    .ht-drawer-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 1100;
+      display: none;
+      justify-content: flex-end;
+    }
+    .ht-drawer-mask.open {
+      display: flex;
+    }
+    .ht-drawer {
+      width: 800px;
+      height: 100vh;
+      background: #f5f7fa;
+      box-shadow: -4px 0 20px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+    }
+    .ht-drawer-hd {
+      height: 52px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e8ef;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .ht-drawer-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #102247;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ht-drawer-sub {
+      font-size: 13px;
+      font-weight: 400;
+      color: #4c5a75;
+    }
+    .ht-drawer-bd {
+      flex: 1;
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    /* 内嵌的 EBK 经营指导 htview 样式 */
+    .ebk-htview-card {
+      background: #ffffff;
+      border-radius: 4px;
+      padding: 16px 20px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+    .ebk-tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      border-bottom: 1px solid #ebedf2;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: #4c5a75;
+    }
+    .ebk-tabs-bar .etab.active {
+      color: #1658dc;
+      font-weight: 700;
+      position: relative;
+    }
+    .ebk-tabs-bar .etab.active::after {
+      content: "";
+      position: absolute;
+      bottom: -11px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #1658dc;
+    }
+    .ebk-cat-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .ebk-cat-pill {
+      padding: 3px 10px;
+      border-radius: 3px;
+      font-size: 12px;
+      background: #f0f2f5;
+      color: #4c5a75;
+    }
+    .ebk-cat-pill.active {
+      background: #e8eefb;
+      color: #1658dc;
+      font-weight: 600;
+    }
+    .ebk-task-item {
+      border: 1px solid #e5e8ef;
+      border-radius: 6px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+      background: #ffffff;
+    }
+    .ebk-task-item.highlight-room {
+      border-color: #99b8f5;
+      background: #f8faff;
+    }
+    .ebk-task-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .ebk-task-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: #fff7e6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 18px;
+    }
+    .ebk-task-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #102247;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ebk-task-desc {
+      font-size: 12px;
+      color: #4c5a75;
+      line-height: 1.5;
+    }
+    .ebk-task-desc b {
+      color: #102247;
+    }
+    .ebk-btn-go {
+      padding: 6px 16px;
+      background: #1658dc;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .ebk-ignore-link {
+      font-size: 11px;
+      color: #8790a3;
+      text-align: right;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .sync-explain-box {
+      background: #fff7e6;
+      border: 1px solid #ffd591;
+      border-radius: 4px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #102247;
+      line-height: 1.6;
+    }
+
+    /* ==================== 房态任务单行展示（v0.8：取消竞对/携程上下双行） ==================== */
+    .avail-single td { padding: 6px 6px; }
+    .avail-single tr td { border-bottom: 1px solid #cccccc !important; }
+    .avail-single .room-nm { font-size: 11.5px; font-weight: 600; color: #102247; margin-top: 2px; }
+    .avail-single .room-sub { font-size: 10.5px; font-weight: 400; color: #8790a3; margin-top: 2px; }
+    .evi-box { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; }
+    .evi-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+    .evi-tag { font-size: 11px; font-weight: 600; color: #389e0d; background: #f6ffed; border: 1px solid #b7eb8f; padding: 0 5px; border-radius: 2px; line-height: 17px; }
+    .evi-meta { font-size: 10.5px; color: #8790a3; }
+    td.flow-cell { text-align: left !important; }
+    .flow-chain { display: flex; flex-direction: column; gap: 3px; position: relative; padding-left: 10px; }
+    .flow-chain::before { content: ""; position: absolute; left: 3px; top: 6px; bottom: 6px; width: 1px; background: #d9dde7; }
+    .flow-step { display: flex; align-items: center; gap: 6px; font-size: 11px; line-height: 18px; position: relative; }
+    .flow-step::before { content: ""; position: absolute; left: -10px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: #c0c6d4; }
+    .flow-step.fail::before { background: #fa8c16; }
+    .flow-step.done::before { background: #1658dc; }
+    .flow-step.cur::before { background: #389e0d; box-shadow: 0 0 0 2px #d9f7be; }
+    .flow-step.na { color: #8790a3; }
+    .fl-k { flex: 0 0 48px; color: #8790a3; font-size: 10.5px; }
+    .fl-v { flex: 1 1 auto; color: #102247; display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .flow-step.na .fl-v { color: #8790a3; }
+    .flow-step.fail .fl-v b { color: #d46b08; }
+  </style>
+  <meta name="use-iframe" content="true">
+  <meta name="html-box-height-mode" content="viewport">
+  <meta name="description" content="HT 业务任务流高保真交互原型：母酒店卡片、任务标题子卡片、7 列单行任务表、筛选标签与处理示例；以本 PRD 为准。">
+</head>
+<body><aside id="prototype-notice" role="note" data-page="房态3.0-HT业务任务流高保真原型.html" aria-label="原型示例：规则以 HT PRD v0.13 / EBK PRD v0.11 为准。" style="all:initial;display:block;position:absolute;visibility:hidden;width:232px;max-width:100%;flex-shrink:0;box-sizing:border-box;padding:6px 8px;border:1px solid #d6ad68;border-radius:12px;background:#fff8e8;color:#714713;font:500 11px/1.45 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;pointer-events:none;">
+  <span style="display:block;padding-right:20px;font-weight:700;">原型示例</span>
+  <span style="display:block;">以 HT v0.13 / EBK v0.11 为准</span>
+  <button type="button" aria-label="关闭原型提示" title="本会话不再提示" style="all:initial;position:absolute;right:3px;top:3px;width:24px;height:24px;border-radius:50%;color:#714713;font:18px/24px sans-serif;text-align:center;cursor:pointer;pointer-events:auto;outline:revert;">×</button>
+  <script>
+    (() => {
+      const notice = document.currentScript.parentElement;
+      const key = 'prototype-notice:' + notice.dataset.page;
+      try { if (sessionStorage.getItem(key) === 'closed') { notice.remove(); return; } } catch (_) {}
+      notice.querySelector('button').addEventListener('click', event => {
+        event.stopPropagation();
+        try { sessionStorage.setItem(key, 'closed'); } catch (_) {}
+        notice.remove();
+      });
+      // Keep the 100vh shell intact; only the existing main pane scrolls.
+      document.addEventListener('DOMContentLoaded', () => {
+        if (!notice.isConnected) return;
+        document.querySelector('.ht-main').prepend(notice);
+        Object.assign(notice.style, { position: 'relative', visibility: 'visible' });
+      }, { once: true });
+    })();
+  </script>
+</aside>
+  <div class="ht-app">
+    <!-- ==================== 1. 顶部白色导航栏 ==================== -->
+    <header class="ht-header">
+      <div class="header-left">
+        <div class="menu-fold-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M1 2.75A.75.75 0 011.75 2h12.5a.75.75 0 010 1.5H1.75A.75.75 0 011 2.75zm0 5A.75.75 0 011.75 7h12.5a.75.75 0 010 1.5H1.75A.75.75 0 011 7.75zM1.75 12a.75.75 0 000 1.5h12.5a.75.75 0 000-1.5H1.75z"/>
+          </svg>
+        </div>
+        <div class="app-switch-pill">
+          <div class="pill-item active">我的事务</div>
+          <div class="pill-item">eBooking <span style="font-size:10px;">▾</span></div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="phone-dialer">
+          <span>📞</span>
+          <input type="text" placeholder="请输入电话号码" readonly />
+          <span class="dial-sep"></span>
+          <span>📄</span>
+          <span class="green-call">📞</span>
+        </div>
+        <div class="nav-action"><span>💬</span><span>在线咨询</span></div>
+        <div class="nav-action"><span class="nav-badge">27</span><span>🔔</span><span>消息</span></div>
+        <div class="nav-action"><span>🎧</span><span>联系携程</span></div>
+        <div class="nav-action"><span>❓</span><span>帮助中心</span></div>
+        <div class="nav-action"><span>📱</span><span>下载App</span></div>
+        <div class="nav-action"><span>🌐</span><span>English</span></div>
+        <div class="nav-action"><span>👤</span><span>TR056269</span></div>
+      </div>
+    </header>
+
+    <!-- ==================== 2. 主体：左侧深蓝导航 + 右侧工作区 ==================== -->
+    <div class="ht-body">
+      <aside class="ht-sidebar">
+        <div class="menu-top-item"><span class="caret"></span><span>工作台</span></div>
+        <div class="menu-top-item"><span class="caret">▸</span><span>酒店</span></div>
+        <div class="menu-top-item"><span class="caret">▸</span><span>集团</span></div>
+        <div class="menu-top-item"><span class="caret">▸</span><span>Data Fair</span><span class="dot-red"></span></div>
+        <div class="menu-top-item"><span class="caret">▸</span><span>数据</span></div>
+        <div class="menu-top-item expanded"><span class="caret">▾</span><span>任务</span></div>
+        <div class="menu-sub-list">
+          <div class="menu-sub-item">我的任务</div>
+          <div class="menu-sub-item active">我接收的</div>
+          <div class="menu-sub-item">境外直采任务</div>
+          <div class="menu-sub-item">所有任务</div>
+          <div class="menu-sub-item">数据汇总</div>
+          <div class="menu-sub-item">任务发布（一级）</div>
+          <div class="menu-sub-item">任务配置管理（二级）</div>
+          <div class="menu-sub-item">任务发布与下载（二级）</div>
+          <div class="menu-sub-item">任务模板配置（一级）</div>
+          <div class="menu-sub-item">任务标签</div>
+          <div class="menu-sub-item">回复模板配置</div>
+          <div class="menu-sub-item">自助提交</div>
+          <div class="menu-sub-item">境外供应商任务</div>
+          <div class="menu-sub-item">国内供应商任务</div>
+          <div class="menu-sub-item">结算任务</div>
+        </div>
+        <div class="menu-top-item"><span class="caret">▸</span><span>拜访</span><span class="dot-red"></span></div>
+        <div class="menu-top-item"><span class="caret">▸</span><span>新签</span></div>
+        <div class="menu-top-item"><span class="caret">▸</span><span>合同</span></div>
+        <div class="menu-top-item"><span class="caret">▸</span><span>挂牌</span></div>
+      </aside>
+
+      <main class="ht-main">
+        <!-- 顶部橙色公告栏 -->
+        <div class="top-notice-bar">
+          <div class="top-notice-left">
+            <span class="top-notice-icon">ⓘ</span>
+            <span>大家好，新版任务流已上线，支持一次性查看并处理酒店的所有任务与待办</span>
+          </div>
+          <a class="top-notice-link">退回旧页面</a>
+        </div>
+
+        <!-- 8 大任务分类概览卡片 -->
+        <div class="summary-panel">
+          <div class="summary-tabs-row">
+            <div class="summary-tabs-left">
+              <div class="s-tab active">任务与待办(10501776)</div>
+              <div class="s-tab">待办(21848)</div>
+              <div class="s-detail-dd">详情 ▾</div>
+            </div>
+            <div class="account-select">
+              <span>自己 (TR056269)</span>
+              <span style="color:#8790a3;font-size:10px;">▾</span>
+            </div>
+          </div>
+
+          <div class="cat-cards-row">
+            <div class="cat-card">
+              <div><div class="c-title">价格劣势</div><div class="c-num">161585</div></div>
+              <span class="c-arrow">›</span>
+            </div>
+            <div class="cat-card active">
+              <div><div class="c-title">房态劣势</div><div class="c-num">57197</div></div>
+              <span class="c-arrow" style="color:#1658dc;">›</span>
+            </div>
+            <div class="cat-card">
+              <div><div class="c-title">预订通知</div><div class="c-num">2150</div></div>
+              <span class="c-arrow">›</span>
+            </div>
+            <div class="cat-card">
+              <div><div class="c-title">审核任务</div><div class="c-num">1126147</div></div>
+              <span class="c-arrow">›</span>
+            </div>
+            <div class="cat-card">
+              <div><div class="c-title">结算任务</div><div class="c-num">4568</div></div>
+              <span class="c-arrow">›</span>
+            </div>
+            <div class="cat-card">
+              <div><div class="c-title">其他任务</div><div class="c-num">9128783</div></div>
+              <span class="c-arrow">›</span>
+            </div>
+            <div class="cat-card">
+              <div><div class="c-title">拜访待办</div><div class="c-num">16557</div></div>
+              <span class="c-arrow">›</span>
+            </div>
+            <div class="cat-card">
+              <div><div class="c-title">商机待办</div><div class="c-num">4789</div></div>
+              <span class="c-arrow">›</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 筛选与聚合主面板 -->
+        <div class="work-panel">
+          <div class="filter-grid">
+            <div class="filter-item" style="width: 220px;">
+              <span class="filter-label">酒店ID/名称</span>
+              <div class="filter-input" style="color:#8790a3;">酒店ID/名称</div>
+            </div>
+            <div class="filter-item" style="width: 300px;">
+              <span class="filter-label">任务标题</span>
+              <div class="filter-input">
+                <span class="filter-tag"><span>全房型房态劣势（任务数量 <span data-filtered-task-count>24,730</span>）</span><span class="x">×</span></span>
+              </div>
+            </div>
+            <div class="filter-item" style="width: 210px;">
+              <span class="filter-label">任务标签</span>
+              <div class="filter-input">
+                <span class="filter-tag">房态劣势 <span class="x">×</span></span>
+              </div>
+            </div>
+            <div class="more-filter-link">更多筛选项 ▾</div>
+          </div>
+
+          <div class="filter-btn-row">
+            <button class="btn-primary-ht">搜 索</button>
+            <button class="btn-default-ht">清 空</button>
+          </div>
+
+          <div class="active-pills-row">
+            <span class="active-pill">任务状态：<b>待处理</b></span>
+            <span class="active-pill">任务标题：<b>全房型房态劣势</b> <span style="cursor:pointer;">×</span></span>
+            <span class="active-pill">任务标签：<b>房态劣势</b> <span style="cursor:pointer;">×</span></span>
+            <span class="save-filter-btn">+ 保存为筛选项</span>
+          </div>
+
+          <div class="agg-bar">
+            <div class="agg-bar-left">
+              <div class="radio-group-ht">
+                <div class="radio-btn-ht">按任务标题聚合</div>
+                <div class="radio-btn-ht active">按酒店聚合</div>
+                <div class="radio-btn-ht">任务明细</div>
+              </div>
+              <span class="update-time-text">任务列表更新于: 23:36:48 ↻</span>
+            </div>
+            <button class="btn-primary-ht">添加待办</button>
+          </div>
+
+          <!-- ==================== 展开的标杆母酒店卡片：上海外滩茂悦大酒店 (425378) ==================== -->
+          <div class="hotel-card" id="hotel-card-425378">
+            <div class="hotel-card-hd">
+              <div class="hotel-hd-left">
+                <button type="button" class="plain-button chevron-icon" id="toggle-hotel-tasks" aria-label="上海外滩茂悦大酒店任务" aria-expanded="true" aria-controls="hotel-tasks" onclick="toggleTaskPanel(this)"><span class="disclosure-icon" aria-hidden="true"></span></button>
+                <div class="hotel-hd-main">
+                  <div class="hotel-hd-row1">
+                    <span class="hotel-title-text">上海外滩茂悦大酒店</span>
+                    <span class="phone-green-ic">📞</span>
+                    <span class="metric-txt">总任务数 <b id="hotel-total-count">4</b></span>
+                    <span class="metric-txt">总任务价值 <b id="hotel-total-val">4,753.5</b></span>
+                    <span class="level-tag-a">A</span>
+                    <div class="jump-links-bar">
+                      <span>跳转到</span>
+                      <a class="jump-link">酒店档案</a>
+                      <span class="jump-sep">|</span>
+                      <a class="jump-link">Ctrip官网</a>
+                      <span class="jump-sep">|</span>
+                      <a class="jump-link">Trip官网</a>
+                      <span class="jump-sep">|</span>
+                      <button type="button" class="plain-button jump-link" id="link-ebk-drawer" onclick="openEbkDrawer()" style="color:#1658de;font-weight:600;">商户经营指导(1)</button>
+                    </div>
+                  </div>
+                  <div class="hotel-hd-row2">
+                    <span>425378,母酒店,5星,上海</span>
+                    <span>📋</span>
+                    <span class="brand-tag">🏷️ 凯悦</span>
+                  </div>
+                </div>
+              </div>
+              <div class="hotel-hd-right">当前任务 ▾</div>
+            </div>
+
+            <div id="hotel-tasks">
+            <!-- ========== 被动劣势：单一任务标题 ========== -->
+            <div class="process-subcard" id="subcard-passive">
+              <div class="process-subcard-hd">
+                <div class="process-hd-left">
+                  <button type="button" class="plain-button process-title" id="toggle-passive-tasks" aria-expanded="true" aria-controls="passive-task-table" onclick="toggleTaskPanel(this)">
+                    <span class="disclosure-icon" aria-hidden="true" style="color:#4c5a75;font-size:12px;"></span>
+                    <span aria-hidden="true">📋</span><span>全房型房态劣势</span>
+                  </button>
+                  <span class="metric-txt">总任务数 <b id="passive-task-count">4</b></span>
+                  <span class="metric-txt">任务价值 <b id="passive-task-val">4,753.5</b></span>
+                </div>
+                <div class="process-hd-right">
+                  <button type="button" class="btn-outline-blue" onclick="openBatchModal()">批量处理</button>
+                  <button type="button" class="btn-outline-blue" onclick="showBatchFollowup('暂缓')">批量暂缓</button>
+                  <button type="button" class="btn-outline-blue" onclick="showBatchFollowup('跟进中')">批量跟进</button>
+                  <button type="button" class="plain-button link-refresh" onclick="resetHtDemo()">刷新</button>
+                </div>
+              </div>
+
+              <div class="table-scroll-wrap" id="passive-task-table">
+                <table class="ht-evolved-table avail-single">
+<thead><tr>
+<th style="width:42px;"><button type="button" class="plain-button select-all-toggle" id="select-all-passive" aria-pressed="true" title="全选或取消全选本子卡片任务" onclick="toggleSubcardAll()">全选▾</button></th>
+<th style="width:130px;">携程物理房型</th>
+<th style="width:84px;">入住日期</th>
+<th style="width:320px;">友商有房（触发证据）</th>
+<th style="width:300px;">智能外呼结果</th>
+<th style="width:86px;">任务ID</th>
+<th class="sticky-op-col" style="width:100px;">操作</th>
+</tr></thead>
+<tbody id="tbody-passive">
+<tr data-task-id="1730354169" data-phys="150520064" data-date="10-29" data-val="1350">
+<td><input type="checkbox" class="task-chk" aria-label="选择任务 1730354169" checked onchange="syncCheckState(event)" /></td>
+<td rowspan="2" class="merged-group-cell phys-cell" data-phys-cell="150520064"><div>150520064</div><div class="room-nm">凯悦大床房</div><div class="room-sub">母基 · 共75间</div></td>
+<td><a class="jump-link">2026-10-29</a></td>
+<td class="evi-cell"><div class="evi-box" title="美团「凯悦大床房(无早·不可取消)」可订 ¥1,060；抖音「凯悦大床房」可订 ¥1,038"><div class="evi-tags"><span class="evi-tag">美团 · 可订</span><span class="evi-tag">抖音 · 可订</span></div><div class="evi-meta">29日上午采集 · <a class="jump-link">截图</a></div></div></td>
+<td><div class="dispose-cell-box"><span class="call-result-text">有房但要求自己去后台开</span><span class="call-id-text">外呼编号 202611110381</span></div></td>
+<td><a class="jump-link">1730354169</a></td>
+<td class="sticky-op-col"><div class="op-links"><a onclick="openSingleModal('1730354169')">现在处理</a><a>修改房价房态</a></div></td>
+</tr>
+<tr data-task-id="1730354171" data-phys="150520064" data-date="10-31" data-val="1180">
+<td><input type="checkbox" class="task-chk" aria-label="选择任务 1730354171" checked onchange="syncCheckState(event)" /></td>
+<td class="merged-group-cell phys-cell" data-phys-cell="150520064" style="display:none;"><div>150520064</div><div class="room-nm">凯悦大床房</div><div class="room-sub">母基 · 共75间</div></td>
+<td><a class="jump-link">2026-10-31</a></td>
+<td class="evi-cell"><div class="evi-box" title="抖音「凯悦江景大床房(限时特惠)」可订 ¥998"><div class="evi-tags"><span class="evi-tag">抖音 · 可订</span></div><div class="evi-meta">29日上午采集 · <a class="jump-link">截图</a></div></div></td>
+<td><div class="dispose-cell-box"><span class="call-result-text">有房但要求自己去后台开</span><span class="call-id-text">外呼编号 202611110381</span></div></td>
+<td><a class="jump-link">1730354171</a></td>
+<td class="sticky-op-col"><div class="op-links"><a onclick="openSingleModal('1730354171')">现在处理</a><a>修改房价房态</a></div></td>
+</tr>
+<tr data-task-id="1730354188" data-phys="150521557" data-date="10-29" data-val="1133.5">
+<td><input type="checkbox" class="task-chk" aria-label="选择任务 1730354188" checked onchange="syncCheckState(event)" /></td>
+<td rowspan="1" class="merged-group-cell phys-cell" data-phys-cell="150521557"><div>150521557</div><div class="room-nm">外滩景观大床</div><div class="room-sub">母基 · 共40间</div></td>
+<td><a class="jump-link">2026-10-29</a></td>
+<td class="evi-cell"><div class="evi-box" title="美团「外滩景观大床客房(双早)」可订 ¥1,365"><div class="evi-tags"><span class="evi-tag">美团 · 可订</span></div><div class="evi-meta">29日下午采集 · <a class="jump-link">截图</a></div></div></td>
+<td></td>
+<td><a class="jump-link">1730354188</a></td>
+<td class="sticky-op-col"><div class="op-links"><a onclick="openSingleModal('1730354188')">现在处理</a><a>修改房价房态</a></div></td>
+</tr>
+<tr data-task-id="1730354175" data-phys="150520750" data-date="10-29" data-val="1090">
+<td><input type="checkbox" class="task-chk" aria-label="选择任务 1730354175" checked onchange="syncCheckState(event)" /></td>
+<td rowspan="1" class="merged-group-cell phys-cell" data-phys-cell="150520750"><div>150520750</div><div class="room-nm">凯悦双床房</div><div class="room-sub">母基 · 共23间</div></td>
+<td><a class="jump-link">2026-10-29</a></td>
+<td class="evi-cell"><div class="evi-box" title="美团「凯悦双床房(标准价)」可订 ¥1,180"><div class="evi-tags"><span class="evi-tag">美团 · 可订</span></div><div class="evi-meta">29日中午采集 · <a class="jump-link">截图</a></div></div></td>
+<td><div class="dispose-cell-box"><span class="call-result-text">前台无法决定 · 需联系店长</span><span class="call-id-text">外呼编号 202611110392</span></div></td>
+<td><a class="jump-link">1730354175</a></td>
+<td class="sticky-op-col"><div class="op-links"><a onclick="openSingleModal('1730354175')">现在处理</a><a>修改房价房态</a></div></td>
+</tr>
+</tbody>
+                </table>
+              </div>
+            </div>
+            </div>
+          </div>
+
+          <!-- 底部折叠的其他母酒店卡片（增强列表真实感） -->
+          <div class="collapsed-hotel-card">
+            <span class="chevron-icon">⌄</span>
+            <span class="hotel-title-text" style="font-size:14px;">大理桃溪梦蝶秘境庄园</span>
+            <span class="phone-green-ic">📞</span>
+            <span class="metric-txt">总任务数 <b>2</b></span>
+            <span class="metric-txt">总任务价值 <b>3,210.4</b></span>
+            <span class="level-tag-a">B</span>
+            <span style="font-size:12px;color:#8790a3;margin-left:8px;">686412,母酒店,5星,大理市</span>
+          </div>
+
+          <div class="pagination-bar">
+            <span>总计 <span data-filtered-task-count>24,730</span> 条</span>
+            <span class="page-btn">‹</span>
+            <span class="page-btn" style="color:#102247;">›</span>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== 3. 批处理 N 条 · 三级结构化回复弹窗 ==================== -->
+  <div class="ht-modal-mask" id="ht-modal-mask" onclick="closeBatchModal()">
+    <div class="ht-modal" onclick="event.stopPropagation()">
+      <div class="ht-modal-hd">
+        <div class="ht-modal-title">
+          <span id="ht-modal-title-txt">批处理4条</span>
+          <span class="ht-modal-subtitle">国内房态劣势 3.0 回复模板</span>
+        </div>
+        <button class="ht-modal-close" onclick="closeBatchModal()" aria-label="关闭">✕</button>
+      </div>
+      <div class="ht-modal-bd">
+        <div class="modal-rule-banner">
+          提交后，所选任务<b>立即从 HT「待处理」移入「已完成」</b>。商户端如有对应展示项，将同步移除，不进入商户「已完成」。
+        </div>
+
+        <!-- 一级选项 -->
+        <div class="alpaca-group">
+          <div class="alpaca-lbl"><span class="req">*</span>处理结果</div>
+          <div class="alpaca-radio-list" style="flex-direction:row;gap:24px;">
+            <label class="alpaca-radio-item">
+              <input type="radio" name="lv1_res" value="solved" onchange="onLv1Change('solved')" />
+              <span><b>已解决</b></span>
+            </label>
+            <label class="alpaca-radio-item">
+              <input type="radio" name="lv1_res" value="unsolved" checked onchange="onLv1Change('unsolved')" />
+              <span><b>未解决</b></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 二级选项：已解决 -->
+        <div class="alpaca-group depth-1" id="lv2-solved-box" style="display:none;">
+          <div class="alpaca-lbl"><span class="req">*</span>已解决原因</div>
+          <div class="alpaca-radio-list">
+            <label class="alpaca-radio-item">
+              <input type="radio" name="lv2_solved" value="已开房（已在 EBK 或直连系统打开房态）" checked />
+              <span>已开房（已在 EBK 或直连系统打开房态）</span>
+            </label>
+            <label class="alpaca-radio-item">
+              <input type="radio" name="lv2_solved" value="已通知酒店，酒店稍后自行开房" />
+              <span>已通知酒店，酒店稍后自行开房</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 二级选项：未解决 -->
+        <div class="alpaca-group depth-1" id="lv2-unsolved-box">
+          <div class="alpaca-lbl"><span class="req">*</span>未解决原因</div>
+          <div class="alpaca-radio-list">
+            <label class="alpaca-radio-item">
+              <input type="radio" name="lv2_unsolved" value="false_positive" checked onchange="onLv2UnsolvedChange(this.value)" />
+              <span>复核无劣势（误报）</span>
+            </label>
+
+            <!-- 三级细分原因：仅选中「复核无劣势（误报）」时展开 -->
+            <div class="alpaca-group depth-2" id="lv3-fp-box">
+              <div class="alpaca-lbl"><span class="req">*</span>复核无劣势细分原因</div>
+              <div class="alpaca-radio-list">
+                <label class="alpaca-radio-item">
+                  <input type="radio" name="lv3_fp" value="携程实际有房可订" />
+                  <span>携程实际有房可订</span>
+                </label>
+                <label class="alpaca-radio-item">
+                  <input type="radio" name="lv3_fp" value="友商实际无房（抓取滞后）" checked />
+                  <span>友商实际无房（抓取滞后）</span>
+                </label>
+                <label class="alpaca-radio-item">
+                  <input type="radio" name="lv3_fp" value="友商为代理、包房或高价虚假房态" />
+                  <span>友商为代理、包房或高价虚假房态</span>
+                </label>
+                <label class="alpaca-radio-item">
+                  <input type="radio" name="lv3_fp" value="房型匹配有误" />
+                  <span>房型匹配有误</span>
+                </label>
+              </div>
+            </div>
+
+            <label class="alpaca-radio-item">
+              <input type="radio" name="lv2_unsolved" value="hotel_full" onchange="onLv2UnsolvedChange(this.value)" />
+              <span>酒店确认满房 / 无房（含最后一间已售完）</span>
+            </label>
+            <label class="alpaca-radio-item">
+              <input type="radio" name="lv2_unsolved" value="quota_limit" onchange="onLv2UnsolvedChange(this.value)" />
+              <span>渠道限量（携程配额已售完、各渠道错开售卖）</span>
+            </label>
+            <label class="alpaca-radio-item">
+              <input type="radio" name="lv2_unsolved" value="suspended" onchange="onLv2UnsolvedChange(this.value)" />
+              <span>房型暂停售卖或已作废（装修、接团、长租等）</span>
+            </label>
+            <label class="alpaca-radio-item">
+              <input type="radio" name="lv2_unsolved" value="price_unmaintained" onchange="onLv2UnsolvedChange(this.value)" />
+              <span>价格或底价有误，酒店暂不愿开房</span>
+            </label>
+            <label class="alpaca-radio-item">
+              <input type="radio" name="lv2_unsolved" value="hotel_refused" onchange="onLv2UnsolvedChange(this.value)" />
+              <span>酒店不配合（拒绝开房、仅做友商独家）</span>
+            </label>
+            <label class="alpaca-radio-item">
+              <input type="radio" name="lv2_unsolved" value="no_contact" onchange="onLv2UnsolvedChange(this.value)" />
+              <span>未联系上决策人</span>
+            </label>
+            <label class="alpaca-radio-item">
+              <input type="radio" name="lv2_unsolved" value="system_direct" onchange="onLv2UnsolvedChange(this.value)" />
+              <span>系统或直连原因无法开房（直连受限、账号失效、同步延迟）</span>
+            </label>
+            <label class="alpaca-radio-item">
+              <input type="radio" name="lv2_unsolved" value="other" onchange="onLv2UnsolvedChange(this.value)" />
+              <span>其他（必填备注说明，100 字以内）</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 备注说明 -->
+        <div class="alpaca-group" id="remark-box">
+          <div class="alpaca-lbl" id="remark-lbl">补充备注（选填）</div>
+          <input type="text" class="alpaca-input-text" id="remark-input" maxlength="100" placeholder="可补充与酒店沟通详情（100字以内）" />
+        </div>
+      </div>
+      <div class="ht-modal-ft">
+        <button class="btn-default-ht" onclick="closeBatchModal()">取 消</button>
+        <button class="btn-primary-ht" onclick="submitBatchReply()">确 定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. 商户经营指导(N) 右侧抽屉 ==================== -->
+  <div class="ht-drawer-mask" id="ht-drawer-mask" onclick="closeEbkDrawer()">
+    <div class="ht-drawer" onclick="event.stopPropagation()">
+      <div class="ht-drawer-hd">
+        <div class="ht-drawer-title">
+          <span>商户经营指导</span>
+          <span class="ht-drawer-sub">上海外滩茂悦大酒店 (425378) · 商户端预览</span>
+        </div>
+        <button class="ht-modal-close" onclick="closeEbkDrawer()" aria-label="关闭">✕</button>
+      </div>
+      <div class="ht-drawer-bd">
+        <div class="ebk-htview-card">
+          <div class="ebk-tabs-bar">
+            <span class="etab active" id="ebk-tab-pending">待处理 (1)</span>
+            <span class="etab">已完成</span>
+            <span class="etab">已忽略</span>
+          </div>
+          <div class="ebk-cat-pills">
+            <span class="ebk-cat-pill active" id="ebk-pill-all">全部 (1)</span>
+            <span class="ebk-cat-pill" id="ebk-pill-rev">保障收益 (1)</span>
+          </div>
+
+          <div id="ebk-drawer-card-container"></div>
+        </div>
+
+        <div class="sync-explain-box">
+          <b>房态优化提醒展示规则：</b><br/>
+          1. 业务和商户接收同一流程下发的被动劣势任务。经营指导将含非直连售卖房型的待处理任务按酒店聚合成一张卡，卡片为固定文案，点击「马上行动」时只传非直连售卖房型。<br/>
+          2. 全直连任务仍在 HT 待处理，不出商户卡片。入口数字按可见卡片数计算，不按任务条数计算。<br/>
+          3. BD 回复结单后，商户卡片移除对应项；没有剩余展示项时，卡片消失，不进入商户「已完成」。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻量反馈提示 -->
+  <div id="ht-toast" style="position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#102247;color:#fff;padding:7px 16px;border-radius:3px;font-size:12px;z-index:2000;display:none;box-shadow:0 4px 12px rgba(0,0,0,0.2);"></div>
+
+  <script>
+    let pendingModalTaskIds = [];
+    const resolvedTaskIds = new Set();
+    const passiveTbody = document.getElementById("tbody-passive");
+    const initialFilteredTaskCount = 24730;
+    const maxBatchTasks = 200;
+    // 模拟经营指导返回的可见任务和顺序，和 HT 的任务分组无关。
+    const merchantDemoTaskIds = ["1730354169", "1730354171", "1730354175"];
+
+    function showHtToast(msg) {
+      const el = document.getElementById("ht-toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__htToastTimer);
+      window.__htToastTimer = setTimeout(() => {
+        el.style.display = "none";
+      }, 2400);
+    }
+
+    function setTaskPanelExpanded(button, expanded) {
+      document.getElementById(button.getAttribute("aria-controls")).hidden = !expanded;
+      button.setAttribute("aria-expanded", String(expanded));
+    }
+
+    function toggleTaskPanel(button) {
+      setTaskPanelExpanded(button, button.getAttribute("aria-expanded") !== "true");
+    }
+
+    function getPendingRows() {
+      return Array.from(passiveTbody.rows).filter(row => !resolvedTaskIds.has(row.dataset.taskId));
+    }
+
+    function getSelectedTaskIds() {
+      return getPendingRows().filter(row => row.querySelector(".task-chk").checked)
+        .map(row => row.dataset.taskId);
+    }
+
+    function recalcLayoutAndCounts() {
+      const pendingRows = getPendingRows();
+      const pendingById = new Map(pendingRows.map(row => [row.dataset.taskId, row]));
+
+      // 以剩余待处理行为准，将每组母基信息放到首行。
+      const physGroups = new Map();
+      for (const row of passiveTbody.rows) {
+        row.hidden = !pendingById.has(row.dataset.taskId);
+        const cell = row.querySelector(".phys-cell");
+        cell.style.display = "none";
+        if (!row.hidden) {
+          const cells = physGroups.get(row.dataset.phys) || [];
+          cells.push(cell);
+          physGroups.set(row.dataset.phys, cells);
+        }
+      }
+      for (const cells of physGroups.values()) {
+        cells[0].style.display = "";
+        cells[0].rowSpan = cells.length;
+      }
+
+      const count = pendingRows.length;
+      const value = pendingRows.reduce((sum, row) => sum + Number(row.dataset.val), 0)
+        .toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      document.getElementById("passive-task-count").textContent = String(count);
+      document.getElementById("passive-task-val").textContent = value;
+      document.getElementById("hotel-total-count").textContent = String(count);
+      document.getElementById("hotel-total-val").textContent = value;
+      const filteredCount = (initialFilteredTaskCount - resolvedTaskIds.size).toLocaleString("en-US");
+      document.querySelectorAll("[data-filtered-task-count]").forEach(el => { el.textContent = filteredCount; });
+
+      const toggle = document.getElementById("toggle-passive-tasks");
+      toggle.disabled = count === 0;
+      if (count === 0) setTaskPanelExpanded(toggle, false);
+      document.querySelectorAll("#subcard-passive .btn-outline-blue")
+        .forEach(button => { button.disabled = count === 0; });
+      syncCheckState();
+
+      renderEbkDrawerCard(merchantDemoTaskIds.map(id => pendingById.get(id)).filter(Boolean));
+    }
+
+    function renderEbkDrawerCard(merchantRows) {
+      const count = merchantRows.length > 0 ? 1 : 0;
+      document.getElementById("link-ebk-drawer").textContent = `商户经营指导(${count})`;
+      document.getElementById("ebk-tab-pending").textContent = `待处理 (${count})`;
+      document.getElementById("ebk-pill-all").textContent = `全部 (${count})`;
+      document.getElementById("ebk-pill-rev").textContent = `保障收益 (${count})`;
+
+      const container = document.getElementById("ebk-drawer-card-container");
+      if (!merchantRows.length) {
+        container.innerHTML = `
+          <div style="padding:28px 16px;text-align:center;color:#8790a3;font-size:13px;background:#fafbfc;border:1px dashed #d9dde7;border-radius:6px;">
+            当前酒店没有可展示的房态优化提醒。
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="ebk-task-item highlight-room">
+          <div class="ebk-task-left">
+            <div class="ebk-task-icon">🏨</div>
+            <div>
+              <div class="ebk-task-title">
+                <span>有房但忘记打开房态？别让订单白白流失</span>
+              </div>
+              <div class="ebk-task-desc">
+                您的部分房型显示满房，可能客人正在浏览却无法预订，如仍有房可售，请及时开房并补充房量，把握每一个成交机会。
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;">
+            <span class="ebk-ignore-link">忽略</span>
+            <button class="ebk-btn-go" onclick="showHtToast('商户在 EBK 点击「马上行动」将唤起现有房态组件抽屉')">马上行动</button>
+          </div>
+        </div>
+      `;
+      container.querySelector(".ebk-task-desc b").textContent = items + suffix;
+    }
+
+    function syncCheckState(event) {
+      const checks = getPendingRows().map(row => row.querySelector(".task-chk"));
+      let checkedCount = checks.filter(check => check.checked).length;
+      if (event?.target.checked && checkedCount > maxBatchTasks) {
+        event.target.checked = false;
+        checkedCount--;
+        showHtToast(`单次最多选择 ${maxBatchTasks} 条任务`);
+      }
+      document.getElementById("select-all-passive").setAttribute(
+        "aria-pressed", checkedCount === 0 ? "false" : checkedCount === checks.length ? "true" : "mixed"
+      );
+    }
+
+    function toggleSubcardAll() {
+      const checks = getPendingRows().map(row => row.querySelector(".task-chk"));
+      const limit = Math.min(checks.length, maxBatchTasks);
+      const isFull = checks.filter(check => check.checked).length >= limit;
+      checks.forEach((check, i) => { check.checked = !isFull && i < limit; });
+      syncCheckState();
+      if (!isFull && checks.length > limit) showHtToast(`单次最多选择 ${maxBatchTasks} 条任务`);
+    }
+
+    function openBatchModal() {
+      showBatchModal(getSelectedTaskIds());
+    }
+
+    function showBatchFollowup(status) {
+      const count = getSelectedTaskIds().length;
+      showHtToast(count ? `已将 ${count} 条任务标记为「${status}」` : "请先勾选任务行");
+    }
+
+    function openSingleModal(taskId) {
+      showBatchModal([taskId]);
+    }
+
+    function showBatchModal(taskIds) {
+      if (!taskIds.length) {
+        showHtToast("请先勾选需要处理的任务行");
+        return;
+      }
+      clearTimeout(window.__htToastTimer);
+      document.getElementById("ht-toast").style.display = "none";
+      pendingModalTaskIds = taskIds;
+      document.getElementById("ht-modal-title-txt").textContent = `批处理${taskIds.length}条`;
+      closeEbkDrawer();
+      document.getElementById("ht-modal-mask").classList.add("open");
+    }
+
+    function closeBatchModal() {
+      pendingModalTaskIds = [];
+      document.getElementById("ht-modal-mask").classList.remove("open");
+    }
+
+    function onLv1Change(val) {
+      const isSolved = val === "solved";
+      document.getElementById("lv2-solved-box").style.display = isSolved ? "" : "none";
+      document.getElementById("lv2-unsolved-box").style.display = isSolved ? "none" : "";
+      updateRemarkRequired();
+    }
+
+    function onLv2UnsolvedChange(val) {
+      document.getElementById("lv3-fp-box").style.display = val === "false_positive" ? "" : "none";
+      updateRemarkRequired();
+    }
+
+    function updateRemarkRequired() {
+      const lv1 = document.querySelector('input[name="lv1_res"]:checked')?.value;
+      const lv2u = document.querySelector('input[name="lv2_unsolved"]:checked')?.value;
+      const isOther = lv1 === "unsolved" && lv2u === "other";
+      const lbl = document.getElementById("remark-lbl");
+      lbl.innerHTML = isOther ? '<span class="req">*</span>备注说明（必填，100字以内）' : "补充备注（选填）";
+    }
+
+    function submitBatchReply() {
+      const lv1 = document.querySelector('input[name="lv1_res"]:checked')?.value;
+      const lv2u = document.querySelector('input[name="lv2_unsolved"]:checked')?.value;
+      const remark = document.getElementById("remark-input").value.trim();
+      if (lv1 === "unsolved" && lv2u === "other" && !remark) {
+        showHtToast("选择「其他」原因时请填写备注说明");
+        return;
+      }
+      const count = pendingModalTaskIds.length;
+      if (!count) return;
+      pendingModalTaskIds.forEach(id => resolvedTaskIds.add(id));
+      closeBatchModal();
+      recalcLayoutAndCounts();
+      showHtToast(`已提交 ${count} 条任务回复，已移入「已完成」`);
+    }
+
+    function openEbkDrawer() {
+      closeBatchModal();
+      document.getElementById("ht-drawer-mask").classList.add("open");
+    }
+
+    function closeEbkDrawer() {
+      document.getElementById("ht-drawer-mask").classList.remove("open");
+    }
+
+    function closeAllOverlays() {
+      closeBatchModal();
+      closeEbkDrawer();
+    }
+
+    function resetHtDemo() {
+      resolvedTaskIds.clear();
+      passiveTbody.querySelectorAll(".task-chk").forEach(check => { check.checked = check.defaultChecked; });
+      closeAllOverlays();
+      recalcLayoutAndCounts();
+      setTaskPanelExpanded(document.getElementById("toggle-passive-tasks"), true);
+    }
+
+    // 初始化与 URL 参数支持（?view=modal | ?view=drawer）
+    recalcLayoutAndCounts();
+    (function initFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const view = params.get("view");
+      if (view === "modal") {
+        openBatchModal();
+      } else if (view === "drawer") {
+        openEbkDrawer();
+      }
+    })();
+  </script>
+</body>
+</html>

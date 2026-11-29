@@ -1,0 +1,109 @@
+{
+  "title": "房态 3.0 · HT PRD 版本档案（测试）",
+  "series": true,
+  "pairs": [
+    {
+      "id": "HT-v0.4-v0.5",
+      "base": "/private/tmp/snap-test/ht/v0.4",
+      "head": "/private/tmp/snap-test/ht/v0.5",
+      "base_label": "HT v0.4",
+      "head_label": "HT v0.5",
+      "summary": "zz-ht-series-test/HT-v0.4-v0.5.summary.md"
+    },
+    {
+      "id": "HT-v0.5-v0.6",
+      "base": "/private/tmp/snap-test/ht/v0.5",
+      "head": "/private/tmp/snap-test/ht/v0.6",
+      "base_label": "HT v0.5",
+      "head_label": "HT v0.6",
+      "summary": "zz-ht-series-test/HT-v0.5-v0.6.summary.md"
+    },
+    {
+      "id": "HT-v0.6-v0.7",
+      "base": "/private/tmp/snap-test/ht/v0.6",
+      "head": "/private/tmp/snap-test/ht/v0.7",
+      "base_label": "HT v0.6",
+      "head_label": "HT v0.7",
+      "summary": "zz-ht-series-test/HT-v0.6-v0.7.summary.md"
+    },
+    {
+      "id": "HT-v0.7-v0.17",
+      "base": "/private/tmp/snap-test/ht/v0.7",
+      "head": "/private/tmp/snap-test/ht/v0.17",
+      "base_label": "HT v0.7",
+      "head_label": "HT v0.17",
+      "summary": "zz-ht-series-test/HT-v0.7-v0.17.summary.md"
+    },
+    {
+      "id": "HT-v0.17-v0.18",
+      "base": "/private/tmp/snap-test/ht/v0.17",
+      "head": "/private/tmp/snap-test/ht/v0.18",
+      "base_label": "HT v0.17",
+      "head_label": "HT v0.18",
+      "summary": "zz-ht-series-test/HT-v0.17-v0.18.summary.md"
+    }
+  ],
+  "texts": [
+    {
+      "label": "HT 业务任务流 PRD",
+      "path": "prd.md"
+    }
+  ],
+  "prototypes": [
+    {
+      "id": "p1",
+      "label": "HT 高保真原型",
+      "path": "prototypes/HT-高保真原型.html",
+      "viewport": [
+        1440,
+        1600
+      ],
+      "states": [
+        {
+          "id": "s0",
+          "label": "默认：任务列表",
+          "js": ""
+        },
+        {
+          "id": "batch",
+          "label": "业商双发 · 批量处理回复",
+          "js": "openBatchModal('dual')",
+          "viewport": [
+            1440,
+            1800
+          ],
+          "full_page": false
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "label": "端到端泳道图（交互版）",
+      "path": "prototypes/端到端泳道图.html",
+      "viewport": [
+        1440,
+        900
+      ],
+      "states": [
+        {
+          "id": "s0",
+          "label": "泳道图首屏",
+          "js": ""
+        }
+      ]
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "label": "端到端泳道图（画板）",
+      "image": "diagrams/画板-1.svg",
+      "source": "diagrams/画板-1.mmd"
+    },
+    {
+      "id": "d2",
+      "label": "HT 列表单行全景图",
+      "image": "images/房态3.0-HT列表单行全景.png"
+    }
+  ]
+}

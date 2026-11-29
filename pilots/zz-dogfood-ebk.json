@@ -1,0 +1,81 @@
+{
+  "title": "房态 3.0 · EBK 商户任务流 PRD 版本档案",
+  "series": true,
+  "pairs": [
+    {
+      "id": "EBK-v0.13-v0.14",
+      "base": "/private/tmp/zz-dogfood-ebk-snapshots/v0.13",
+      "head": "/private/tmp/zz-dogfood-ebk-snapshots/v0.14",
+      "base_label": "EBK v0.13",
+      "head_label": "EBK v0.14",
+      "summary": "zz-dogfood-ebk/EBK-v0.13-v0.14.summary.md"
+    },
+    {
+      "id": "EBK-v0.14-v0.15",
+      "base": "/private/tmp/zz-dogfood-ebk-snapshots/v0.14",
+      "head": "/private/tmp/zz-dogfood-ebk-snapshots/v0.15",
+      "base_label": "EBK v0.14",
+      "head_label": "EBK v0.15",
+      "summary": "zz-dogfood-ebk/EBK-v0.14-v0.15.summary.md"
+    },
+    {
+      "id": "EBK-v0.15-v0.16",
+      "base": "/private/tmp/zz-dogfood-ebk-snapshots/v0.15",
+      "head": "/private/tmp/zz-dogfood-ebk-snapshots/v0.16",
+      "base_label": "EBK v0.15",
+      "head_label": "EBK v0.16",
+      "summary": "zz-dogfood-ebk/EBK-v0.15-v0.16.summary.md"
+    }
+  ],
+  "texts": [
+    {
+      "label": "EBK 商户任务流 PRD",
+      "path": "prd.md"
+    }
+  ],
+  "prototypes": [
+    {
+      "id": "p1",
+      "label": "商户开房浮层高保真原型",
+      "path": "prototypes/EBK-商户任务浮层高保真原型.html",
+      "viewport": [
+        1440,
+        900
+      ],
+      "states": [
+        {
+          "id": "drawer",
+          "label": "商户开房浮层 · 默认建议值",
+          "js": "",
+          "viewport": [1440, 1800],
+          "full_page": false
+        },
+        {
+          "id": "deselected-room",
+          "label": "商户开房浮层 · 取消选择一个基础房型",
+          "js": "togglePhysSelected('150520064')",
+          "viewport": [1440, 1800],
+          "full_page": false
+        },
+        {
+          "id": "pending-card",
+          "label": "关闭浮层后 · 待处理任务卡片",
+          "js": "closeDrawer(true)"
+        }
+      ]
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "swimlane",
+      "label": "端到端泳道图",
+      "image": "diagrams/画板-1.svg",
+      "source": "diagrams/画板-1.mmd"
+    },
+    {
+      "id": "room-status-image",
+      "label": "EBK 房态组件现状",
+      "image": "images/房态3.0-EBK房态组件现状.png"
+    }
+  ]
+}
