@@ -65,6 +65,6 @@ var err=null;try{(0,eval)(__JS__)}catch(e){err=String(e)}
 setTimeout(function(){var el=document.createElement('script');el.type='application/json';el.id='__ID__';
 var de=document.documentElement,b=document.body,list=[];
 try{list=items()}catch(e){err=(err?err+'; ':'')+'probe: '+e}
-el.textContent=JSON.stringify({err:err,h:Math.max(de.scrollHeight,b.scrollHeight),w:Math.max(de.scrollWidth,b.scrollWidth),text:b.innerText,items:list}).replace(/</g,'\\u003c');
+el.textContent=JSON.stringify({err:err,h:Math.max(de.scrollHeight,b.scrollHeight),w:Math.max(de.scrollWidth,b.scrollWidth),items:list}).replace(/</g,'\\u003c');
 de.appendChild(el)},350)}
 if(document.readyState==='complete')run();else window.addEventListener('load',run)})();</script>

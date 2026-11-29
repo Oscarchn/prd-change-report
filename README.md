@@ -5,14 +5,16 @@
 2026-11-25 试点，状态：能跑，只在房态 3.0（HT v0.17 → v0.18）上验证过。同日晚改版：交互式画面对比 + 液态玻璃界面。
 2026-11-26：报告改为单文件（截图内嵌）；新增 `feishu_snapshot.py`，可直接从飞书文档历史导出各版本快照，一份配置逐对生成整个版本档案。`versions` 会避开「正文已改成下一版、版本表还没加行」的 revision，以及做档案时往版本表加的链接列（也可用 `--until` 手动截断）。
 
-**交给 agent 做**：看 [AGENTS.md](AGENTS.md)。里面有逐步命令、改配置规则、总结写法、排错表和委派模板，便宜模型照做即可。
+**交给 SWE‑2.1 做**：从 [AGENTS.md](AGENTS.md) 开始。按证据简报写业务总结，需要查证时再读完整明细。[完整手册](docs/workflows.md) 有飞书版本档案、排错和开发验证。
 
 ## 怎么用
 
 ```bash
 # 1. 按改动的文件自动生成配置草稿和总结模板（要人改的地方都标了【待改名】/【待填写】）
 /opt/homebrew/bin/python3 prd_change_report.py --init NAME --repo /PRD/仓库 --base 提交号 --head WORKTREE
-# 2. 生成报告并自检：最后一行 CHECK OK、退出码 0 才算做完
+# 2. 改业务名字和原型状态后，生成 brief.md 并检查配置与画面覆盖
+/opt/homebrew/bin/python3 prd_change_report.py --config pilots/NAME.json --prepare
+# 3. 读 brief.md 并填写 summary，再复用已计算的差异生成报告
 /opt/homebrew/bin/python3 prd_change_report.py --config pilots/NAME.json --check
 ```
 
@@ -23,22 +25,23 @@
 /opt/homebrew/bin/python3 feishu_snapshot.py versions --doc 文档token
 # 2. 每个版本导出成一个文件夹（正文、嵌入原型、Mermaid 画板、图片）
 /opt/homebrew/bin/python3 feishu_snapshot.py export --doc 文档token --revision 566 --out /tmp/snap/v0.18 --label "HT v0.18"
-# 3. 一份配置管所有相邻版本对，再像上面一样 --check
+# 3. 一份配置管所有相邻版本对，再按上面的 --prepare、总结、--check 流程生成
 /opt/homebrew/bin/python3 prd_change_report.py --init NAME --versions /tmp/snap/v0.2 /tmp/snap/v0.3 ... /tmp/snap/v0.18
 ```
 
 产出在 `out/<配置名>/`（系列配置是 `out/<配置名>/<版本对>/`）：
 
 - `report.html`：给人看的变更说明，单个文件，截图已内嵌，可以直接发人或上传飞书。
-- `changes.md`：全部变更的纯文字明细，给写总结的人或 AI 读。
+- `brief.md`：给写总结的人或 AI 先读，包含有限长度的主要差异证据、覆盖情况和待留意事项。
+- `changes.md`：所有差异明细，可用简报中的行号、章节和状态定位。
 - `img/`：每个原型状态、每张图的改前和改后截图。
 
 ## 流程
 
-1. 写一份配置（照 `pilots/` 里的例子改）：仓库路径、改前和改后的版本、要比的文档、原型及其状态、图。
-2. 跑一次脚本，读 `changes.md`。
-3. 把总结写进配置里 `summary` 指向的 Markdown 文件。
-4. 再跑一次，`report.html` 顶部就有总结了。
+1. 用 `--init` 建配置，核对要比的文件、业务名称和原型状态。
+2. 用 `--prepare` 核对覆盖，读 `brief.md`；需要追查某条证据时读 `changes.md`。
+3. 填写配置中 `summary` 指向的 Markdown 文件。
+4. 用相同配置和输出目录跑 `--check`。仅改总结时会复用差异与截图。版本内容、比较配置或截图变动时会自动重新比较。退出码 0 且最后一行 `CHECK OK` 后交付 HTML。
 
 ## 画面怎么比
 
@@ -86,7 +89,7 @@
 - `assets/probe.html`：注入到原型里的脚本，进入状态后记录页面尺寸和每段文字的位置。
 - `assets/report.css`、`assets/report.js`：报告的样式和对比查看器，生成时内联进 `report.html`。
 - `templates/summary.md`：总结模板，`--init` 时复制成 `pilots/NAME.summary.md`。
-- `AGENTS.md`：给 agent 的操作手册和制作方法；`CLAUDE.md` 只是引用它。
+- `AGENTS.md`：给 agent 的日常操作流程，制作方法见 `docs/workflows.md`。
 
 ## 依赖
 
