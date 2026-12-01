@@ -11,6 +11,8 @@ import argparse
 import base64
 import datetime
 import difflib
+import fcntl
+import hashlib
 import html
 import json
 import os
@@ -19,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections import deque
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -68,7 +71,7 @@ def describe_ref(repo, ref):
         meta = snapshot_meta(ref)
         return f'飞书 revision {meta["revision"]}' if meta.get('revision') else Path(ref).name
     if ref == WORKTREE:
-        dirty = bool(git('status', '--porcelain', '--untracked-files=no'))
+        dirty = bool(git('status', '--porcelain', '--untracked-files=normal'))
         return git('rev-parse', '--short', 'HEAD') + ('（含未提交改动）' if dirty else '')
     return git('rev-parse', '--short', ref)
 
@@ -378,15 +381,15 @@ def short(s, n=18):
     return s if len(s) <= n else s[:n - 1] + '…'
 
 
-def change_note(c):
+def change_note(c, limit=18):
     if c['kind'] == 'mod':
         old, new = ' '.join(c['old'].split()), ' '.join(c['new'].split())
         p = len(os.path.commonprefix([old, new]))
         # Long labels often share a prefix; show where they start to differ.
         start = max(0, p - 4) if p > 8 else 0
         lead = '…' if start else ''
-        return f'「{lead}{short(old[start:])}」→「{lead}{short(new[start:])}」'
-    return f'{"新增" if c["kind"] == "add" else "删除"}「{short(c["new"] if c["kind"] == "add" else c["old"])}」'
+        return f'「{lead}{short(old[start:], limit)}」→「{lead}{short(new[start:], limit)}」'
+    return f'{"新增" if c["kind"] == "add" else "删除"}「{short(c["new"] if c["kind"] == "add" else c["old"], limit)}」'
 
 
 def spot_note(changes, fallback):
@@ -533,11 +536,21 @@ class Browser:
                f'--user-data-dir={self.work / "profile"}', *extra, url]
         return subprocess.run(cmd, capture_output=True, timeout=120)
 
-    def _probe(self, url, size, name):
-        dom = self._run(size, ['--dump-dom'], url).stdout.decode('utf-8', errors='replace')
+    def _probe(self, url, size, png_path):
+        screenshot = f'--screenshot={png_path}'
+        dom = self._run(size, ['--dump-dom', screenshot], url).stdout.decode('utf-8', errors='replace')
         m = re.search(r'<script type="application/json" id="%s">(.*?)</script>' % PROBE_ID, dom, re.S)
         if not m:
-            raise RuntimeError(f'page probe missing for {name}')
+            # Some Chromium builds only honor one headless command per invocation.
+            png_path.unlink(missing_ok=True)
+            dom = self._run(size, ['--dump-dom'], url).stdout.decode('utf-8', errors='replace')
+            m = re.search(r'<script type="application/json" id="%s">(.*?)</script>' % PROBE_ID, dom, re.S)
+            if not m:
+                raise RuntimeError(f'page probe missing for {png_path.name}')
+        if not png_path.exists():
+            self._run(size, [screenshot], url)
+            if not png_path.exists():
+                raise RuntimeError(f'screenshot failed for {png_path.name}')
         return json.loads(m.group(1))
 
     def capture(self, page_html, js, viewport, full_page, png_path):
@@ -554,16 +567,12 @@ class Browser:
         page.write_text(wrapped, encoding='utf-8')
         url = page.as_uri()
         size = list(viewport)
-        probe = self._probe(url, size, png_path.name)
+        probe = self._probe(url, size, png_path)
         if full_page:
             target = [min(max(size[0], probe['w']), MAX_SHOT), min(max(size[1], probe['h']), MAX_SHOT)]
             if target != size:
-                size = target
-                probe = self._probe(url, size, png_path.name)
-        self._run(size, [f'--screenshot={png_path}'], url)
-        if not png_path.exists():
-            raise RuntimeError(f'screenshot failed for {png_path.name}')
-        probe['lines'] = [ln.strip() for ln in probe['text'].splitlines() if ln.strip()]
+                png_path.unlink()
+                probe = self._probe(url, target, png_path)
         return probe
 
 # ---------------------------------------------------------------- collect
@@ -575,14 +584,14 @@ def unmark(img):
     img['view'].update(mode='whole', spots=[], ch=[])
 
 
-def collect_text(cfg, item):
-    a = read_version(cfg.get('repo'), cfg['base'], item['path'])
-    b = read_version(cfg.get('repo'), cfg['head'], item['path'])
+def collect_text(item, inputs):
+    a, b = inputs[item['path']]
     res = {'label': item['label'], 'path': item['path'], 'missing': None, 'changes': []}
     if a is None or b is None:
         res['missing'] = 'both' if a is None and b is None else ('before' if a is None else 'after')
         return res
-    res['changes'] = diff_markdown(to_lines(a), to_lines(b))
+    if a != b:
+        res['changes'] = diff_markdown(to_lines(a), to_lines(b))
     return res
 
 
@@ -591,11 +600,10 @@ def load_rgb(path):
         return im.convert('RGB')
 
 
-def collect_prototype(cfg, item, browser, img_dir):
+def collect_prototype(cfg, item, inputs, browser, img_dir):
     res = {'label': item['label'], 'path': item['path'], 'states': [], 'missing': None, 'skipped': []}
     pages = {}
-    for side, ref in (('before', cfg['base']), ('after', cfg['head'])):
-        data = read_version(cfg.get('repo'), ref, item['path'])
+    for side, data in zip(('before', 'after'), inputs[item['path']]):
         pages[side] = None if data is None else data.decode('utf-8', errors='replace')
     if pages['before'] is None and pages['after'] is None:
         res['missing'] = 'both'
@@ -648,12 +656,11 @@ def svg_labels(svg):
     return out
 
 
-def collect_diagram(cfg, item, browser, img_dir):
+def collect_diagram(item, inputs, browser, img_dir):
     res = {'label': item['label'], 'path': item['image'], 'missing': None, 'image': None,
            'source': None, 'source_path': item.get('source')}
-    imgs, raws, items = {}, {}, {}
-    for side, ref in (('before', cfg['base']), ('after', cfg['head'])):
-        raws[side] = read_version(cfg.get('repo'), ref, item['image'])
+    imgs, items = {}, {}
+    raws = dict(zip(('before', 'after'), inputs[item['image']]))
     if raws['before'] is None and raws['after'] is None:
         res['missing'] = 'both'
         return res
@@ -662,6 +669,9 @@ def collect_diagram(cfg, item, browser, img_dir):
         if data is None:
             res['missing'] = side
             imgs[side], items[side] = None, []
+            continue
+        if side == 'after' and data == raws['before']:
+            imgs[side], items[side] = imgs['before'], items['before']
             continue
         raw = img_dir / f"{item['id']}-{side}-raw.png"
         if item['image'].lower().endswith('.svg'):
@@ -685,8 +695,7 @@ def collect_diagram(cfg, item, browser, img_dir):
     for n, c in enumerate(res['image']['text']):
         c['ci'] = n
     if item.get('source'):
-        a = read_version(cfg.get('repo'), cfg['base'], item['source'])
-        b = read_version(cfg.get('repo'), cfg['head'], item['source'])
+        a, b = inputs[item['source']]
         if a is not None or b is not None:
             res['source'] = diff_lines(to_lines(a or b''), to_lines(b or b''))
     elif item['image'].lower().endswith('.svg'):
@@ -699,6 +708,7 @@ def collect_diagram(cfg, item, browser, img_dir):
 
 
 KIND_NAME = {'mod': '改', 'add': '新增', 'del': '删除'}
+SIDE_WORD = {'before': '改前没有（新增）', 'after': '改后没有（已删除）', 'both': '两个版本里都没有'}
 
 
 def esc(s):
@@ -1060,6 +1070,88 @@ def render_changes_md(cfg, data):
         out.append('')
     return '\n'.join(out)
 
+# ---------------------------------------------------------------- summary evidence
+
+
+def brief_section(title, rows, limit):
+    """Keep a whole-row budget, with room for an accurate truncation notice."""
+    lines = [f'## {title}']
+    length = 0
+    for row in rows:
+        length += len(row) + 3
+        if length > limit:
+            lines.append(f'- 另有 {len(rows) - len(lines) + 1} 条，见 changes.md 或命令输出。')
+            break
+        lines.append(f'- {row}')
+    if not rows:
+        lines.append('- 无')
+    return '\n'.join(lines)
+
+
+def render_brief(cfg, data, findings):
+    """A bounded selection for writing a summary. The detailed evidence stays in changes.md."""
+    errors, todos, notes = findings
+    issues = [f'{level} {short(msg, 130)}' for level, rows in
+              (('ERROR', errors), ('TODO', todos), ('NOTE', notes)) for msg in rows]
+    texts, by_section, pending = [], {}, []
+    version_row = re.compile(r'^\|\s*\**(?:版本\s*\**\s*\||v\d+(?:\.\d+)+\b)')
+    version_section = re.compile(r'版本记录|版本历史|版本说明|修订记录|更新记录')
+    for t in data['texts']:
+        label = short(t['label'], 36)
+        texts.append(f'{label}｜{SIDE_WORD.get(t["missing"], kinds_text(t["changes"]))}')
+        for c in t['changes']:
+            path = ' › '.join(c['path'][1:] or c['path']) or '文首'
+            section = short(path, 54)
+            loc = '/'.join(f'{side} L{c[key]}' for side, key in (('前', 'old_no'), ('后', 'new_no')) if c[key])
+            line = f'{label} › {section}｜{loc} {change_note(c, 55)}'
+            metadata = bool(version_row.match((c['new'] or c['old']).strip()) or version_section.search(path))
+            by_section.setdefault((metadata, t['path'], section_of(c['path'])), []).append(line)
+            if not metadata and c['new'] and re.search(r'待确认|待.{0,12}调研', c['new']):
+                pending.append(line)
+    # Sample across top-level business sections before returning to a section.
+    groups = deque(iter(by_section[k]) for k in sorted(by_section, key=lambda k: k[0]))
+    text_evidence = []
+    while groups:
+        group = groups.popleft()
+        if line := next(group, None):
+            text_evidence.append(line)
+            groups.append(group)
+
+    def visual(img, copy):
+        details = [change_note(c, 42) for c in copy[:2]]
+        if not details:
+            details = [short(s['note'], 48) for s in img['spots'][:2]]
+        mode = {'same': '画面没变', 'pixel': '局部变化', 'text': '整体改版', 'whole': '整体变化'}[img['mode']]
+        return f'{mode} · {len(img["spots"])} 处' + (('｜' + '；'.join(details)) if details else '')
+
+    prototypes, states, diagrams = [], [], []
+    for p in data['prototypes']:
+        label = short(p['label'], 42)
+        changed = [s for s in p['states'] if s['image']['mode'] != 'same' or s['image']['text']]
+        status = SIDE_WORD.get(p['missing'])
+        if status is None:
+            status = (f'{len(changed)}/{len(p["states"])} 个状态有变化' if p.get('source_changed')
+                      else '两版文件一样，画面没变')
+        if p['skipped']:
+            status += f'；跳过 {len(p["skipped"])} 个状态'
+        prototypes.append(f'{label}｜{status}')
+        states += [f'{label} › {short(s["label"], 32)}｜{visual(s["image"], s["copy"])}' for s in changed]
+    for d in data['diagrams']:
+        label = short(d['label'], 42)
+        status = SIDE_WORD.get(d['missing'])
+        if status is None:
+            status = '两版文件一样，图没变' if d.get('identical') else visual(d['image'], d['image']['text'])
+        if d['source']:
+            status += '｜源文字：' + change_note(d['source'][0], 36)
+        diagrams.append(f'{label}｜{status}')
+    return '\n\n'.join([
+        f'# {short(cfg["title"], 90)} · 总结证据\n\n本页只列代表性证据。完整差异及行号见 changes.md。',
+        brief_section('需要你留意', issues + pending, 540),
+        brief_section('文字', [*texts, *text_evidence], 1180),
+        brief_section('原型', [*prototypes, *states], 740),
+        brief_section('图', diagrams, 460),
+    ]) + '\n'
+
 # ---------------------------------------------------------------- draft config
 
 
@@ -1100,21 +1192,19 @@ def changed_files(repo, base, head):
     return sorted(set(files))
 
 
-def suggest_states(page_html, limit=6):
-    """Default page plus the first few onclick calls that open or switch a view."""
-    states, seen = [{'id': 's0', 'label': f'默认页{TODO}', 'js': ''}], set()
-    for m in STATE_CALL.finditer(page_html):
-        name, args = m.group(1), m.group(2)
-        if 'toast' in name.lower() or not LITERAL_ARGS.match(args):
-            continue
-        call = f'{name}({args.strip()})'
-        if call in seen:
-            continue
-        seen.add(call)
-        states.append({'id': f's{len(states)}', 'label': f'执行 {call} 后的画面{TODO}', 'js': call})
-        if len(states) > limit:
-            break
-    return states
+def suggest_states(page_html, limit=6, before_html=None):
+    """Default page plus view-opening calls, with newly introduced calls first."""
+    def calls(page):
+        return dict.fromkeys(f'{name}({args.strip()})' for name, args in STATE_CALL.findall(page)
+                             if 'toast' not in name.lower() and LITERAL_ARGS.match(args))
+
+    candidates = list(calls(page_html))
+    if before_html is not None:
+        previous = calls(before_html)
+        candidates.sort(key=previous.__contains__)
+    return [{'id': 's0', 'label': f'默认页{TODO}', 'js': ''}] + [
+        {'id': f's{n}', 'label': f'执行 {call} 后的画面{TODO}', 'js': call}
+        for n, call in enumerate(candidates[:limit], 1)]
 
 
 def as_ref(x):
@@ -1183,8 +1273,10 @@ def draft_config(name, repo, base, head=WORKTREE, versions=None):
         cfg['texts'].append({'label': Path(f).stem + TODO, 'path': f})
     for n, f in enumerate(sorted(f for f in files if Path(f).suffix.lower() in PROTO_EXT), 1):
         page = newest(f) or b''
+        before = None if versions else read_version(repo, base, f)
+        before_html = before.decode('utf-8', errors='replace') if before is not None else None
         cfg['prototypes'].append({'id': f'p{n}', 'label': Path(f).stem + TODO, 'path': f, 'viewport': [1440, 900],
-                                  'states': suggest_states(page.decode('utf-8', errors='replace'))})
+                                  'states': suggest_states(page.decode('utf-8', errors='replace'), before_html=before_html)})
     images = sorted(f for f in files if Path(f).suffix.lower() in IMAGE_EXT)
     stems = {str(Path(f).with_suffix('')) for f in images if f.lower().endswith('.svg')}
     for f in images:
@@ -1214,23 +1306,28 @@ def report_renders(report):
     """Load the report headless and confirm the script built every viewer."""
     html_text = report.read_text(encoding='utf-8')
     expected = html_text.count('class="cmp" id="cmp')
+    if not expected:
+        return 0, 0
     with tempfile.TemporaryDirectory(prefix='prd-check-') as work:
         dom = Browser(work)._run([1440, 900], ['--dump-dom'], report.as_uri()).stdout.decode('utf-8', errors='replace')
-    built = dom.count('class="cmp-stage"')
+    # The inline viewer script contains the same class in its HTML template.
+    markup = re.sub(r'<script\b[^>]*>.*?</script>', '', dom, flags=re.S)
+    built = markup.count('<div class="cmp-stage">')
     return expected, built
 
 
 LOOSE_IMAGE = re.compile(r'''(?<![\w/.-])img/[\w.-]+\.(?:png|jpe?g|webp)''')
-SIDE_WORD = {'before': '改前没有（新增）', 'after': '改后没有（已删除）'}
 
 
-def check(cfg, summary, out_dir, data):
+def check_comparison(cfg, out_dir, data):
     """Return (errors, todos, notes): errors are broken output, todos are steps still owed, notes need a mention.
 
     In a version series one config serves every pair, so coverage gaps that only
     some pairs have are notes rather than todos.
     """
-    errors, todos, notes = [], [], []
+    errors, todos, notes = [], [], list(data.get('snapshot_warnings', []))
+    if data.get('head_id', '').endswith('（含未提交改动）'):
+        notes.append('改后含未提交改动：总结里写明')
     series = cfg.get('series')
     soft = notes if series else todos
     for t in data['texts']:
@@ -1270,10 +1367,15 @@ def check(cfg, summary, out_dir, data):
             notes.append(f'图「{d["label"]}」{SIDE_WORD[d["missing"]]}：总结里写明')
     if TODO in json.dumps(cfg, ensure_ascii=False):
         todos.append(f'配置里还有 {TODO}：把 title、base_label、head_label 和各 label 改成业务读者看得懂的名字')
+    return errors, todos, notes
+
+
+def check_report(summary, out_dir, findings):
+    errors, todos, notes = (list(rows) for rows in findings)
     if not summary or not summary.exists():
         todos.append('还没有总结文件：按 templates/summary.md 写')
     elif TODO_SUMMARY in summary.read_text(encoding='utf-8'):
-        todos.append(f'总结 {summary.name} 里还有 {TODO_SUMMARY}：读 changes.md 后填完')
+        todos.append(f'总结 {summary.name} 里还有 {TODO_SUMMARY}：读 brief.md 后填完')
     report = out_dir / 'report.html'
     loose = LOOSE_IMAGE.findall(report.read_text(encoding='utf-8'))
     if loose:
@@ -1329,29 +1431,104 @@ def runs(cfg_path, out_dir=None, only=None):
     return out
 
 
-def build_one(cfg, summary_path, out_dir, with_check=False):
-    out_dir = Path(out_dir)
-    img_dir = out_dir / 'img'
-    if img_dir.exists():
-        shutil.rmtree(img_dir)
-    img_dir.mkdir(parents=True)
-    data = {'base_id': describe_ref(cfg.get('repo'), cfg['base']), 'head_id': describe_ref(cfg.get('repo'), cfg['head'])}
-    data['texts'] = [collect_text(cfg, t) for t in cfg.get('texts', [])]
+def comparison_inputs(cfg):
+    paths = {it['path'] for kind in ('texts', 'prototypes') for it in cfg.get(kind, [])}
+    for it in cfg.get('diagrams', []):
+        paths.add(it['image'])
+        if it.get('source'):
+            paths.add(it['source'])
+    refs = (cfg['base'], cfg['head'])
+    repo = cfg.get('repo')
+    return {path: tuple(read_version(repo, ref, path) for ref in refs) for path in sorted(paths)}
+
+
+def comparison_key(cfg, inputs):
+    # Include raw contents, not timestamps: WORKTREE, snapshot folders and git refs can all move.
+    source_hashes = {path: [None if raw is None else hashlib.sha256(raw).hexdigest() for raw in pair]
+                     for path, pair in inputs.items()}
+    browser, flags = find_browser()
+    browser_path = Path(shutil.which(browser) or browser)
+    stat = browser_path.stat() if browser_path.is_file() else None
+    engine = [str(browser_path), flags, stat.st_mtime_ns if stat else None, Image.__version__]
+    assets = [hashlib.sha256(p.read_bytes()).hexdigest() for p in (Path(__file__), ASSETS / 'probe.html')]
+    return hashlib.sha256(json.dumps([cfg, source_hashes, engine, assets], sort_keys=True).encode()).hexdigest()
+
+
+def comparison_images(img_dir):
+    return {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in img_dir.glob('*.png')}
+
+
+def collect_comparison(cfg, inputs, img_dir):
+    data = {'texts': [collect_text(t, inputs) for t in cfg.get('texts', [])]}
     with tempfile.TemporaryDirectory(prefix='prd-change-') as work:
         browser = Browser(work)
-        data['prototypes'] = [collect_prototype(cfg, p, browser, img_dir) for p in cfg.get('prototypes', [])]
-        data['diagrams'] = [collect_diagram(cfg, d, browser, img_dir) for d in cfg.get('diagrams', [])]
+        data['prototypes'] = [collect_prototype(cfg, p, inputs, browser, img_dir) for p in cfg.get('prototypes', [])]
+        data['diagrams'] = [collect_diagram(d, inputs, browser, img_dir) for d in cfg.get('diagrams', [])]
     if cfg.get('series'):
         # One config lists every file any version had; a pair simply omits the ones neither side has.
         for kind in ('texts', 'prototypes', 'diagrams'):
             data[kind] = [x for x in data[kind] if x['missing'] != 'both']
+    return data
+
+
+def load_comparison(cfg, out_dir):
+    inputs = comparison_inputs(cfg)
+    key = comparison_key(cfg, inputs)
+    cache_path = out_dir / '.prd-comparison.json'
+    img_dir = out_dir / 'img'
+    try:
+        cache = json.loads(cache_path.read_text(encoding='utf-8'))
+        if cache['key'] == key and cache['images'] == comparison_images(img_dir):
+            return cache['data']
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    with tempfile.TemporaryDirectory(prefix='.prd-build-', dir=out_dir) as tmp:
+        stage = Path(tmp)
+        imgs = stage / 'img'
+        imgs.mkdir()
+        data = collect_comparison(cfg, inputs, imgs)
+        saved = stage / cache_path.name
+        saved.write_text(json.dumps({'key': key, 'data': data, 'images': comparison_images(imgs)},
+                                   ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+        cache_path.unlink(missing_ok=True)
+        if img_dir.exists():
+            shutil.rmtree(img_dir)
+        imgs.replace(img_dir)
+        saved.replace(cache_path)
+    return data
+
+
+def build_one(cfg, summary_path, out_dir, with_check=False, prepare=False):
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with (out_dir / '.prd-report.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return build_locked(cfg, summary_path, out_dir, with_check, prepare)
+
+
+def build_locked(cfg, summary_path, out_dir, with_check, prepare):
+    data = load_comparison(cfg, out_dir)
+    data['snapshot_warnings'] = []
+    for side, ref in (('base', cfg['base']), ('head', cfg['head'])):
+        data[f'{side}_id'] = describe_ref(cfg.get('repo'), ref)
+        if is_snapshot(ref):
+            word = '改前' if side == 'base' else '改后'
+            data['snapshot_warnings'].extend(f'{word}快照：{w}' for w in snapshot_meta(ref).get('warnings', []))
+    findings = check_comparison(cfg, out_dir, data)
+    (out_dir / 'changes.md').write_text(render_changes_md(cfg, data), encoding='utf-8')
+    (out_dir / 'brief.md').write_text(render_brief(cfg, data, findings), encoding='utf-8')
+    if prepare:
+        return data, findings
+
     if summary_path and summary_path.exists():
         summary_html = mini_markdown(summary_path.read_text(encoding='utf-8'))
     else:
-        summary_html = '<p>还没有写总结。读完 <code>changes.md</code> 后把总结写进配置里的 summary 文件，再重新生成。</p>'
-    (out_dir / 'changes.md').write_text(render_changes_md(cfg, data), encoding='utf-8')
-    (out_dir / 'report.html').write_text(render_report(cfg, data, summary_html, out_dir), encoding='utf-8')
-    return data, (check(cfg, summary_path, out_dir, data) if with_check else None)
+        summary_html = '<p>还没有写总结。读完 <code>brief.md</code> 后把总结写进配置里的 summary 文件，再重新生成。</p>'
+    with tempfile.TemporaryDirectory(prefix='.prd-build-', dir=out_dir) as tmp:
+        report = Path(tmp) / 'report.html'
+        report.write_text(render_report(cfg, data, summary_html, out_dir), encoding='utf-8')
+        report.replace(out_dir / report.name)
+    return data, (check_report(summary_path, out_dir, findings) if with_check else None)
 
 
 def build(cfg_path, out_dir=None):
@@ -1359,9 +1536,13 @@ def build(cfg_path, out_dir=None):
     return [(o, build_one(c, s, o)[0]) for c, s, o in runs(cfg_path, out_dir)]
 
 
-def print_run(out_dir, data, prefix=''):
-    print(f'{prefix}report: {out_dir / "report.html"}')
+def print_run(out_dir, data, prefix='', prepare=False):
+    if not prepare:
+        print(f'{prefix}report: {out_dir / "report.html"}')
+    print(f'{prefix}brief: {out_dir / "brief.md"}')
     print(f'{prefix}changes: {out_dir / "changes.md"}')
+    if prepare:
+        return
     for t in data['texts']:
         print(f'{prefix}text  {t["label"]}: {kinds_text(t["changes"])}')
     for p in data['prototypes']:
@@ -1393,7 +1574,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--config', help='pilots/<name>.json to build')
     ap.add_argument('--out', help='output directory (default out/<config name>)')
-    ap.add_argument('--check', action='store_true', help='after building, list problems and exit 1 if any')
+    stage = ap.add_mutually_exclusive_group()
+    stage.add_argument('--check', action='store_true', help='after building, list problems and exit 1 if any')
+    stage.add_argument('--prepare', action='store_true', help='compare versions, write brief.md and check coverage without assembling the report')
     ap.add_argument('--pair', action='append', help='with a series config: build only this pair id (repeatable)')
     ap.add_argument('--jobs', type=int, default=min(4, os.cpu_count() or 1), help='reports built in parallel')
     ap.add_argument('--init', metavar='NAME', help='draft pilots/NAME.json from the files changed between --base and --head')
@@ -1420,14 +1603,15 @@ def main():
     series = len(todo) > 1 or bool(todo and todo[0][0].get('series'))
     if len(todo) > 1 and args.jobs > 1:
         from concurrent.futures import ProcessPoolExecutor
+        from functools import partial
         with ProcessPoolExecutor(args.jobs) as pool:
-            done = list(pool.map(build_one, *zip(*todo), [args.check] * len(todo)))
+            done = list(pool.map(partial(build_one, with_check=args.check, prepare=args.prepare), *zip(*todo)))
     else:
-        done = [build_one(c, s, o, args.check) for c, s, o in todo]
+        done = [build_one(c, s, o, args.check, args.prepare) for c, s, o in todo]
     total_e = total_t = 0
     for (c, _, o), (data, found) in zip(todo, done):
         prefix = f'[{c["id"]}] ' if series else ''
-        print_run(o, data, prefix)
+        print_run(o, data, prefix, args.prepare)
         if found:
             errors, todos, notes = found
             total_e, total_t = total_e + len(errors), total_t + len(todos)
@@ -1437,12 +1621,13 @@ def main():
                 print(f'{prefix}TODO  {t}')
             for n in notes:
                 print(f'{prefix}NOTE  {n}')
-    if args.check:
+    if args.check or args.prepare:
         if series and not args.pair:
             for e in series_errors([(o, d) for (_, _, o), (d, _) in zip(todo, done)]):
                 total_e += 1
                 print(f'ERROR {e}')
-        print('CHECK OK' if not total_e and not total_t else f'CHECK FAILED: {total_e} error, {total_t} todo')
+        stage = 'PREPARE' if args.prepare else 'CHECK'
+        print(f'{stage} OK' if not total_e and not total_t else f'{stage} FAILED: {total_e} error, {total_t} todo')
         return 1 if total_e or total_t else 0
     return 0
 

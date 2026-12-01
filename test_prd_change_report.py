@@ -1,7 +1,10 @@
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from PIL import Image, ImageDraw
 
@@ -164,6 +167,12 @@ class DraftConfig(unittest.TestCase):
         page = ''.join(f'<a onclick="openX({i})"></a>' for i in range(20))
         self.assertEqual(len(r.suggest_states(page, limit=3)), 4)
 
+    def test_new_actions_get_the_limited_state_slots_first(self):
+        before = '<a onclick="openX(1)"></a><a onclick="switchY(2)"></a>'
+        after = before + '<a onclick="openX(3)"></a>'
+        self.assertEqual([s['js'] for s in r.suggest_states(after, limit=1, before_html=before)],
+                         ['', 'openX(3)'])
+
 class SnapshotFolders(unittest.TestCase):
     def test_folders_work_as_versions_without_git(self):
         with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
@@ -191,6 +200,15 @@ class SnapshotFolders(unittest.TestCase):
 
 
 class SingleFileReport(unittest.TestCase):
+    def test_render_check_counts_live_stages_without_the_script_template(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = Path(tmp) / 'report.html'
+            template = '<script>const markup = `<div class="cmp-stage"></div>`;</script>'
+            report.write_text('<div class="cmp" id="cmp1"></div>' + template, encoding='utf-8')
+            with patch.object(r, 'Browser') as browser:
+                browser.return_value._run.return_value = SimpleNamespace(stdout=report.read_bytes())
+                self.assertEqual(r.report_renders(report), (1, 0))
+
     def test_viewer_images_are_inlined(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d)
@@ -241,6 +259,66 @@ class DraftAndValidate(unittest.TestCase):
         md = r.render_changes_md({'title': 't'}, data)
         self.assertIn('两版文件完全一样：画面没变', md)
         self.assertIn('两版文件完全一样：图没变', md)
+
+
+class SummaryPreparation(unittest.TestCase):
+    @unittest.skipUnless(shutil.which('git'), 'git is required for WORKTREE versions')
+    def test_worktree_ref_includes_untracked_changes(self):
+        with tempfile.TemporaryDirectory() as repo:
+            subprocess.run(['git', '-C', repo, 'init', '-q'], check=True)
+            (Path(repo) / 'new-prd.md').write_text('新需求', encoding='utf-8')
+            self.assertTrue(r.describe_ref(repo, r.WORKTREE).endswith('（含未提交改动）'))
+
+    def test_brief_limits_large_text_and_preserves_visual_evidence(self):
+        changes = [dict(kind='add', old=None, new='甲' * 1_000, old_no=None, new_no=i + 1, path=['正文', f'规则{i}'])
+                   for i in range(100)]
+        text = {'label': '正文', 'path': 'prd.md', 'changes': changes, 'missing': None}
+        image = {'mode': 'pixel', 'spots': [{'note': '按钮位置改变'}], 'text': []}
+        state = {'label': '可操作状态', 'image': image, 'copy': []}
+        proto = {'label': '原型', 'states': [state], 'skipped': [], 'source_changed': True, 'missing': None}
+        diagram = {'label': '泳道图', 'source': [], 'image': None, 'missing': None, 'identical': True}
+        data = {'texts': [text], 'prototypes': [proto], 'diagrams': [diagram]}
+
+        brief = r.render_brief({'title': '报告'}, data, ([], [], ['画板导出未完成']))
+        self.assertLess(len(brief), 3200)
+        for fact in ('后 L1', '后 L2', '另有', '100 行', '按钮位置改变', '图没变', '画板导出未完成'):
+            self.assertIn(fact, brief)
+
+    def test_prepare_reuses_comparison_for_summary_and_rebuilds_stale_inputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            before, after = root / 'before', root / 'after'
+            for path, label, color in ((before, '旧规则', 'white'), (after, '新规则', 'blue')):
+                path.mkdir()
+                (path / 'prd.md').write_text(f'# 正文\n{label}\n', encoding='utf-8')
+                Image.new('RGB', (40, 40), color).save(path / 'flow.png')
+            cfg = {'title': '交付报告', 'base': str(before), 'head': str(after),
+                   'texts': [{'label': '正文', 'path': 'prd.md'}],
+                   'diagrams': [{'id': 'flow', 'label': '任务流', 'image': 'flow.png'}]}
+            summary, out = root / 'summary.md', root / 'out'
+            with patch.object(r, 'find_browser', return_value=('browser', [])), \
+                 patch.object(r, 'report_renders', return_value=(1, 1)), \
+                 patch.object(r, 'collect_comparison', wraps=r.collect_comparison) as compare:
+                _, prep = r.build_one(cfg, summary, out, prepare=True)
+                self.assertEqual(prep, ([], [], []))
+                self.assertTrue((out / 'brief.md').exists())
+                self.assertFalse((out / 'report.html').exists())
+                summary.write_text('## 一句话\n业务口径更新', encoding='utf-8')
+                _, checked = r.build_one(cfg, summary, out, with_check=True)
+                self.assertEqual(checked, ([], [], []))
+                self.assertEqual(compare.call_count, 1)
+                self.assertIn('业务口径更新', (out / 'report.html').read_text(encoding='utf-8'))
+
+                (after / 'prd.md').write_text('# 正文\n不同内容\n', encoding='utf-8')
+                r.build_one(cfg, summary, out, prepare=True)
+                self.assertEqual(compare.call_count, 2)
+                self.assertIn('不同内容', (out / 'brief.md').read_text(encoding='utf-8'))
+
+                (out / 'img' / 'flow-after.png').write_bytes(b'broken')
+                r.build_one(cfg, summary, out, with_check=True)
+                self.assertEqual(compare.call_count, 3)
+                self.assertEqual(r.load_rgb(out / 'img' / 'flow-after.png').getpixel((0, 0)), (0, 0, 255))
+
 
 class FeishuSnapshot(unittest.TestCase):
     def setUp(self):
