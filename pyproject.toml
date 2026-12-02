@@ -1,0 +1,12 @@
+[project]
+name = "prd-change-report"
+version = "0.1.0"
+description = "Build a single-file interactive change report for PRDs mixing Markdown, HTML prototypes, and diagrams."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "Pillow>=10.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["test_prd_change_report.py"]

@@ -61,17 +61,28 @@ class _Table(HTMLParser):
         super().__init__()
         self.rows, self.cell, self.row = [], None, None
 
-    def handle_starttag(self, tag, attrs):
+    def handle_starttag(self, tag, tag_attrs):
         if tag == 'tr':
             self.row = []
         elif tag in ('td', 'th'):
             self.cell = []
         elif tag in ('br', 'p', 'li') and self.cell is not None and self.cell:
             self.cell.append(' / ' if tag == 'br' else ' ')
+        elif tag == 'img' and self.cell is not None:
+            d = dict(tag_attrs)
+            label = (d.get('alt') or d.get('caption') or d.get('name') or '').strip()
+            sep = ' ' if self.cell else ''
+            self.cell.append(f'{sep}〔图片〕{label}' if label else f'{sep}〔图片〕')
+        elif tag == 'html5-block' and self.cell is not None:
+            d = dict(tag_attrs)
+            label = (d.get('alt') or '').strip()
+            sep = ' ' if self.cell else ''
+            self.cell.append(f'{sep}〔嵌入原型〕{label}' if label else f'{sep}〔嵌入原型〕')
 
     def handle_endtag(self, tag):
         if tag in ('td', 'th') and self.cell is not None and self.row is not None:
             text = re.sub(r'\s+', ' ', ''.join(self.cell)).strip(' /')
+            text = IMAGE_LINE.sub(lambda m: f'〔图片〕{m.group(1)}', text)
             self.row.append(text.replace('|', '\\|'))
             self.cell = None
         elif tag == 'tr' and self.row is not None:
@@ -95,8 +106,13 @@ def html_table_to_pipes(block):
     return out
 
 
-HTML5_LINE = re.compile(r'<html5-block\b[^>]*\balt="([^"]*)"[^>]*>\s*</html5-block>')
+HTML5_LINE = re.compile(r'<html5-block\b([^>]*)(?:/>|>\s*</html5-block>)')
 IMAGE_LINE = re.compile(r'!\[([^\]]*)\]\((?:https?://[^)]*/file/)?[^)]*\)')
+
+
+def _sub_embeds(line):
+    line = HTML5_LINE.sub(lambda m: f'> 〔嵌入原型〕{attrs(m.group(1)).get("alt", "")}', line)
+    return IMAGE_LINE.sub(lambda m: f'〔图片〕{m.group(1)}', line)
 
 
 def clean_markdown(md):
@@ -110,27 +126,36 @@ def clean_markdown(md):
                 out += html_table_to_pipes('\n'.join(block))
                 block = None
             continue
-        if s.startswith('<table'):
-            block = [line]
+        if '<table' in s and (s.startswith('<table') or '</table>' in s):
             if '</table>' in s:
-                out += html_table_to_pipes(line)
-                block = None
+                pre, rest = line.split('<table', 1)
+                tbl, post = rest.split('</table>', 1)
+                if pre.strip():
+                    out.append(_sub_embeds(pre).rstrip())
+                out += html_table_to_pipes('<table' + tbl + '</table>')
+                if post.strip():
+                    out.append(_sub_embeds(post).rstrip())
+            else:
+                block = [line]
             continue
         if re.fullmatch(r'</?callout\b[^>]*>', s):
             continue
-        line = HTML5_LINE.sub(lambda m: f'> 〔嵌入原型〕{html.unescape(m.group(1))}', line)
-        line = IMAGE_LINE.sub(lambda m: f'〔图片〕{m.group(1)}', line)
-        out.append(line.rstrip())
+        out.append(_sub_embeds(line).rstrip())
     if block:
         out += block
     return '\n'.join(out) + '\n'
+
+
+def _split_pipe_row(s):
+    cells = re.split(r'(?<!\\)\|', s.strip('|'))
+    return [re.sub(r'[*`]|\[([^\]]*)\]\([^)]*\)', r'\1', c.replace('\\|', '|')).strip() for c in cells]
 
 
 def table_rows(md):
     for line in md.splitlines():
         s = line.strip()
         if s.startswith('|') and not re.fullmatch(r'\|(\s*:?-+:?\s*\|)+', s):
-            yield [re.sub(r'[*`]|\[([^\]]*)\]\([^)]*\)', r'\1', c).strip() for c in s.strip('|').split('|')]
+            yield _split_pipe_row(s)
 
 
 def version_cells(md, pattern=VERSION_CELL):
@@ -169,7 +194,7 @@ def version_header(md, pattern=VERSION_CELL):
             continue
         if re.fullmatch(r'\|(\s*:?-+:?\s*\|)+', s):
             continue
-        row = [re.sub(r'[*`]|\[([^\]]*)\]\([^)]*\)', r'\1', c).strip() for c in s.strip('|').split('|')]
+        row = _split_pipe_row(s)
         if re.fullmatch(f'({pattern})\\b.*', row[0]) and prev:
             return tuple(prev)
         prev = row
@@ -220,7 +245,7 @@ def render_mermaid(source, work):
     page = Path(work) / 'mermaid.html'
     page.write_text(MERMAID_PAGE.format(lib=lib, src=json.dumps(source).replace('</', '<\\/')), encoding='utf-8')
     dom = tool.Browser(work)._run([1600, 1200], ['--dump-dom'], page.as_uri()).stdout.decode('utf-8', errors='replace')
-    m = re.search(r'<div id="out"(?: data-err="([^"]*)")?>(.*)</div><i id="end">', dom, re.S)
+    m = re.search(r'<div id="out"(?: data-err="([^"]*)")?>(.*?)</div><i id="end">', dom, re.S)
     if not m:
         return None, 'renderer did not finish'
     if m.group(1):
@@ -290,7 +315,10 @@ def export(doc, revision, out, label=None, rules=(), identity='user', force=Fals
             try:
                 got = lark(['docs', '+media-download', '--token', token, '--output', str(out / 'images' / (name + ext)),
                             '--overwrite'], work, identity)
-                meta['images'].append({'file': Path(got['saved_path']).resolve().relative_to(out).as_posix(),
+                saved = Path(got['saved_path'])
+                if not saved.is_absolute():
+                    saved = Path(work) / saved
+                meta['images'].append({'file': saved.resolve().relative_to(out).as_posix(),
                                        'caption': a.get('caption', '').strip(), 'token': token})
             except RuntimeError as e:
                 meta['warnings'].append(f'图片「{name}」下载失败：{e}')
@@ -306,22 +334,38 @@ def find_versions(doc, identity='user', pattern=VERSION_CELL, jobs=4, until=None
 
 
 def _find_versions(doc, identity, pattern, jobs, work, until=None):
-    cache, lock = {}, threading.Lock()
+    cache, inflight, lock = {}, {}, threading.Lock()
+
+    def parse_info(content):
+        text = clean_markdown(content)
+        return None if len(text) < MIN_CHARS else {
+            'cells': set(version_cells(text, pattern)), 'declared': declared_version(text, pattern),
+            'header': version_header(text, pattern)}
 
     def info(rev):
         """Table version ids, declared body version and version-table header at rev; None when (nearly) empty."""
         with lock:
             if rev in cache:
                 return cache[rev]
+            ev = inflight.get(rev)
+            if ev is None:
+                ev = threading.Event()
+                inflight[rev] = ev
+                owner = True
+            else:
+                owner = False
+        if not owner:
+            ev.wait()
+            with lock:
+                return cache.get(rev)
         try:
-            text = clean_markdown(fetch(doc, rev, 'markdown', work, identity)['content'])
-            val = None if len(text) < MIN_CHARS else {
-                'cells': set(version_cells(text, pattern)), 'declared': declared_version(text, pattern),
-                'header': version_header(text, pattern)}
+            val = parse_info(fetch(doc, rev, 'markdown', work, identity)['content'])
         except RuntimeError:
             val = None  # unreadable revisions behave like empty ones
         with lock:
             cache[rev] = val
+            inflight.pop(rev, None)
+            ev.set()
         return val
 
     def present(rev):
@@ -338,9 +382,11 @@ def _find_versions(doc, identity, pattern, jobs, work, until=None):
 
     latest_doc = fetch(doc, until or -1, 'markdown', work, identity)
     latest = latest_doc['revision_id']
-    versions = version_cells(clean_markdown(latest_doc['content']), pattern)
+    latest_text = clean_markdown(latest_doc['content'])
+    versions = version_cells(latest_text, pattern)
     if not versions:
         raise SystemExit('no version table rows found (first cell like v0.18) in the latest revision')
+    cache[latest] = parse_info(latest_doc['content'])
 
     def first(v):
         lo, hi = 1, latest  # invariant: v is present at hi; rows are added once and kept
@@ -378,7 +424,7 @@ def _find_versions(doc, identity, pattern, jobs, work, until=None):
             snap = latest
             notes.append('最新版' + ('（--until 指定）' if until else ''))
             old, new = (info(firsts[v]) or {}).get('header'), (info(latest) or {}).get('header')
-            if old and new and old != new:
+            if firsts[v] < latest and old and new and old != new:
                 # The archive job itself often adds a link column to this table; that edit is not PRD content.
                 snap, hi = last_before(firsts[v], latest, lambda r: (info(r) or {}).get('header') == new)
                 notes.append(f'版本表在 rev {hi} 改了表头（{" / ".join(old)} → {" / ".join(new)}），'
@@ -391,17 +437,20 @@ def _find_versions(doc, identity, pattern, jobs, work, until=None):
             snap = firsts[v]
             notes.append('和下一版在同一次修改里出现，分不开')
         declared = (info(snap) or {}).get('declared')
-        if nxt is not None and declared and vkey(declared) > vkey(v):
-            # Authors often bump the header's version and rewrite the body before adding the table row.
-            def ahead(r):
-                d = (info(r) or {}).get('declared')
-                return bool(d) and vkey(d) > vkey(v)
-            if ahead(firsts[v]):
-                notes.append(f'{v} 第一次出现（rev {firsts[v]}）时正文已标成 '
-                             f'{info(firsts[v])["declared"]}，没有只属于 {v} 的快照：和下一版合并说明')
+        if declared and vkey(declared) > vkey(v):
+            if nxt is None:
+                notes.append(f'正文已标成 {declared}（版本表尚未加该行）')
             else:
-                snap, hi = last_before(firsts[v], snap, ahead)
-                notes.append(f'正文在 rev {hi} 已标成 {declared}（版本表还没加那一行），已取之前的 rev {snap}')
+                # Authors often bump the header's version and rewrite the body before adding the table row.
+                def ahead(r):
+                    d = (info(r) or {}).get('declared')
+                    return bool(d) and vkey(d) > vkey(v)
+                if ahead(firsts[v]):
+                    notes.append(f'{v} 第一次出现（rev {firsts[v]}）时正文已标成 '
+                                 f'{info(firsts[v])["declared"]}，没有只属于 {v} 的快照：和下一版合并说明')
+                else:
+                    snap, hi = last_before(firsts[v], snap, ahead)
+                    notes.append(f'正文在 rev {hi} 已标成 {declared}（版本表还没加那一行），已取之前的 rev {snap}')
         rows.append({'version': v, 'first_revision': firsts[v], 'snapshot_revision': snap,
                      'declared': (info(snap) or {}).get('declared'), 'note': '；'.join(notes)})
     return {'doc': doc, 'latest_revision': latest, 'versions': rows}

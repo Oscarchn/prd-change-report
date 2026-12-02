@@ -68,7 +68,7 @@ const viewers = {};
 class Compare {
   constructor(el, v) {
     this.el = el; this.v = v;
-    this.mode = 'side'; this.marks = true; this.active = -1;
+    this.mode = 'side'; this.marks = true; this.active = -1; this.moved = false; this.isFs = false;
     this.t = {s: 1, x: 0, y: 0};
     this.d = [[0, 0], [0, 0]];
     this.swipe = 0.5; this.onion = 0.5; this.hover = null; this.ghost = null;
@@ -81,7 +81,12 @@ class Compare {
     this.lastW = 0;
     new ResizeObserver(() => {
       const w = this.stage.clientWidth;
-      if (w !== this.lastW) { this.lastW = w; this.fit(false); } else this.draw();
+      if (w !== this.lastW) {
+        const oldW = this.lastW;
+        this.lastW = w;
+        if (!this.moved && this.active < 0) this.fit(false);
+        else this.preserveCenter(oldW || w, this.paneH());
+      } else this.draw();
     }).observe(this.stage);
   }
 
@@ -126,6 +131,9 @@ ${n ? `<div class="closeups"><h5>变化特写<i></i></h5><div class="grid-cu"></
     const g = $('.grid-cu', this.el);
     if (!g) return;
     const v = this.v, LIMIT = 8;
+    const cssUrl = s => `url("${String(s).replace(/["\\]/g, '\\$&')}")`;
+    g.style.setProperty('--img-b', cssUrl(v.src[0]));
+    g.style.setProperty('--img-a', cssUrl(v.src[1]));
     const cards = v.spots.map((s, i) => {
       const pad = 26;
       const has = b => b && b[3] - b[1] >= 2;
@@ -139,8 +147,8 @@ ${n ? `<div class="closeups"><h5>变化特写<i></i></h5><div class="grid-cu"></
         const cx = (b[0] + b[2]) / 2, x0 = clamp(cx - cw / 2, 0, Math.max(0, v.w - cw));
         const y0 = clamp(b[1] - pad, 0, Math.max(0, ih - ch));
         const px = v.w > cw ? x0 / (v.w - cw) * 100 : 0, py = ih > ch ? y0 / (ih - ch) * 100 : 0;
-        const src = label === '改前' ? v.src[0] : v.src[1];
-        return `<div class="crop" data-l="${label}" style="aspect-ratio:${cw.toFixed(1)}/${ch.toFixed(1)};background-image:url('${escH(src)}');background-size:${(v.w / cw * 100).toFixed(3)}% auto;background-position:${px.toFixed(3)}% ${py.toFixed(3)}%"></div>`;
+        const cls = label === '改前' ? 'cb' : 'ca';
+        return `<div class="crop ${cls}" data-l="${label}" style="aspect-ratio:${cw.toFixed(1)}/${ch.toFixed(1)};background-size:${(v.w / cw * 100).toFixed(3)}% auto;background-position:${px.toFixed(3)}% ${py.toFixed(3)}%"></div>`;
       };
       const shape = cw > 1000 ? ' wide stack' : (cw > 560 ? ' wide' : '');
       return `<button class="cu k-${s.kind}${shape}" data-spot="${i}"${i >= LIMIT ? ' hidden' : ''}><div class="t"><span class="n">${i + 1}</span><span>${escH(KIND[s.kind] + ' · ' + (s.note || ''))}</span></div><div class="two">${crop(s.b, v.hb, '改前')}${crop(s.a, v.ha, '改后')}</div></button>`;
@@ -212,7 +220,7 @@ ${n ? `<div class="closeups"><h5>变化特写<i></i></h5><div class="grid-cu"></
       }
       if (drag) {
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-        if (Math.abs(dx) + Math.abs(dy) > 2) drag.moved = true;
+        if (Math.abs(dx) + Math.abs(dy) > 2) { drag.moved = true; this.moved = true; }
         drag.x = e.clientX; drag.y = e.clientY;
         this.t.x += dx; this.t.y += dy;
         this.schedule();
@@ -224,7 +232,12 @@ ${n ? `<div class="closeups"><h5>变化特写<i></i></h5><div class="grid-cu"></
     st.addEventListener('pointerup', end);
     st.addEventListener('pointercancel', end);
     st.addEventListener('pointerleave', () => { this.hover = null; this.ghost = null; this.tip.classList.remove('on'); this.schedule(); });
-    document.addEventListener('fullscreenchange', () => requestAnimationFrame(() => this.fit(false)));
+    document.addEventListener('fullscreenchange', () => {
+      const nowFs = document.fullscreenElement === this.el;
+      if (nowFs === this.isFs) return;
+      this.isFs = nowFs;
+      requestAnimationFrame(() => this.fitKeep());
+    });
   }
 
   /* geometry */
@@ -258,7 +271,7 @@ ${n ? `<div class="closeups"><h5>变化特写<i></i></h5><div class="grid-cu"></
     if (!W) return;
     const s = Math.min(W / this.v.w, 2);
     const t = {s, x: (W - this.v.w * s) / 2, y: this.H * s < H ? (H - this.H * s) / 2 : 0};
-    this.active = -1; this.markChips();
+    this.active = -1; this.moved = false; this.markChips();
     if (anim) this.tween(t, [[0, 0], [0, 0]]);
     else { this.t = t; this.d = [[0, 0], [0, 0]]; this.apply(); }
   }
@@ -272,6 +285,7 @@ ${n ? `<div class="closeups"><h5>变化特写<i></i></h5><div class="grid-cu"></
     const s2 = clamp(this.t.s * f, 0.04, 8);
     const [wx, wy] = this.toWorld(pi, px, py);
     const [dx, dy] = this.d[pi];
+    this.moved = true;
     const t = {s: s2, x: px - (wx + dx) * s2, y: py - (wy + dy) * s2};
     if (anim) this.tween(t, this.d);
     else { this.t = t; this.schedule(); }
@@ -288,7 +302,7 @@ ${n ? `<div class="closeups"><h5>变化特写<i></i></h5><div class="grid-cu"></
     const k = e.deltaMode === 1 ? 32 : 1;
     this.t.x -= e.deltaX * k; this.t.y -= e.deltaY * k;
     this.clampT();
-    if (Math.abs(this.t.x - before[0]) + Math.abs(this.t.y - before[1]) > 0.5) { e.preventDefault(); this.schedule(); }
+    if (Math.abs(this.t.x - before[0]) + Math.abs(this.t.y - before[1]) > 0.5) { this.moved = true; e.preventDefault(); this.schedule(); }
   }
 
   /* focus a change: zoom in and line both versions up on it */
@@ -303,6 +317,7 @@ ${n ? `<div class="closeups"><h5>变化特写<i></i></h5><div class="grid-cu"></
     const cx = (ref[0] + ref[2]) / 2, cy = (ref[1] + ref[3]) / 2;
     let dB = [0, 0];
     if (bb && ab && ref === ab) dB = [cx - (bb[0] + bb[2]) / 2, cy - (bb[1] + bb[3]) / 2];
+    this.moved = true;
     this.tween({s, x: W / 2 - cx * s, y: H / 2 - cy * s}, [dB, [0, 0]]);
     const shift = Math.hypot(dB[0], dB[1]);
     if (shift > 8) this.say(`改前画面已平移 ${Math.round(shift)}px，对齐到同一处`);
@@ -364,7 +379,18 @@ ${n ? `<div class="closeups"><h5>变化特写<i></i></h5><div class="grid-cu"></
   }
 
   /* modes */
+  preserveCenter(oldW, oldH) {
+    const newW = this.paneW(), newH = this.paneH();
+    if (!newW || !oldW) return;
+    const [cx, cy] = this.toWorld(1, oldW / 2, oldH / 2);
+    const [dx, dy] = this.d[1];
+    this.t.x = newW / 2 - (cx + dx) * this.t.s;
+    this.t.y = newH / 2 - (cy + dy) * this.t.s;
+    this.clampT();
+    this.apply();
+  }
   setMode(m) {
+    const oldW = this.paneW(), oldH = this.paneH();
     this.mode = m; this.el.dataset.mode = m;
     $$('.seg button', this.el).forEach(b => b.classList.toggle('on', b.dataset.mode === m));
     const on = $(`.seg button[data-mode="${m}"]`, this.el), si = $('.si', this.el);
@@ -374,10 +400,11 @@ ${n ? `<div class="closeups"><h5>变化特写<i></i></h5><div class="grid-cu"></
     if (m === 'blink') this.blinkT = setInterval(() => { this.blinkA = !this.blinkA; this.applyMode(); }, reduce ? 1200 : 650);
     this.hover = null; this.ghost = null; this.tip.classList.remove('on');
     this.applyMode();
-    requestAnimationFrame(() => { const w = this.stage.clientWidth; this.lastW = w; this.fitKeep(); });
+    requestAnimationFrame(() => { const w = this.stage.clientWidth; this.lastW = w; this.fitKeep(oldW, oldH); });
   }
-  fitKeep() {
+  fitKeep(oldW, oldH) {
     if (this.active >= 0) { const s = this.v.spots[this.active]; this.focusBoxes(s.b, s.a); }
+    else if (this.moved && oldW) this.preserveCenter(oldW, oldH || this.paneH());
     else this.fit(false);
   }
   applyMode() {
@@ -412,7 +439,8 @@ ${n ? `<div class="closeups"><h5>变化特写<i></i></h5><div class="grid-cu"></
         if (a < area) { area = a; best = i; }
       }
     }
-    this.ghost = this.mode === 'side' ? {pi: 1 - pi, w: [wx, wy]} : null;
+    const gpi = 1 - pi;
+    this.ghost = this.mode === 'side' ? {pi: gpi, w: [wx + this.d[pi][0] - this.d[gpi][0], wy + this.d[pi][1] - this.d[gpi][1]]} : null;
     this.hover = null;
     let tip = '';
     if (best >= 0) {
@@ -429,7 +457,7 @@ ${n ? `<div class="closeups"><h5>变化特写<i></i></h5><div class="grid-cu"></
     if (tip) {
       const r = this.stage.getBoundingClientRect();
       this.tip.innerHTML = tip;
-      const tx = clamp(e.clientX - r.left + 14, 6, r.width - 330), ty = clamp(e.clientY - r.top + 16, 6, r.height - 60);
+      const tx = clamp(e.clientX - r.left + 14, 6, Math.max(6, r.width - 330)), ty = clamp(e.clientY - r.top + 16, 6, Math.max(6, r.height - 60));
       this.tip.style.transform = `translate(${tx}px,${ty}px)`;
       this.tip.style.left = '0'; this.tip.style.top = '0';
       this.tip.classList.add('on');
@@ -445,15 +473,39 @@ ${n ? `<div class="closeups"><h5>变化特写<i></i></h5><div class="grid-cu"></
       const vis = r => r[2] >= -20 && r[0] <= W + 20 && r[3] >= -20 && r[1] <= H + 20;
       const parts = [];
       if (m === 'spot' && pi === 1) {
-        let d = `M0 0H${W}V${H}H0Z`;
-        const holes = v.spots.map(s => s.a).filter(b => b && b[3] - b[1] >= 2);
-        if (!holes.length) v.ch.forEach(c => { if (c.a != null) holes.push(v.ia[c.a]); });
-        holes.forEach(b => {
-          const r = this.toScreen(1, b), q = 10;
-          const x0 = r[0] - q, y0 = r[1] - q, x1 = r[2] + q, y1 = r[3] + q, rr = 8;
-          d += `M${x0 + rr} ${y0}H${x1 - rr}Q${x1} ${y0} ${x1} ${y0 + rr}V${y1 - rr}Q${x1} ${y1} ${x1 - rr} ${y1}H${x0 + rr}Q${x0} ${y1} ${x0} ${y1 - rr}V${y0 + rr}Q${x0} ${y0} ${x0 + rr} ${y0}Z`;
+        const holes = [];
+        const delLines = [];
+        const ox = this.d[0][0] - this.d[1][0], oy = this.d[0][1] - this.d[1][1];
+        v.spots.forEach((s, i) => {
+          if (s.a && s.a[3] - s.a[1] >= 2) {
+            holes.push(s.a);
+          } else if (s.a) {
+            holes.push([s.a[0], s.a[1] - 14, s.a[2], s.a[1] + 14]);
+            delLines.push({b: s.a, i, kind: s.kind});
+          } else if (s.b) {
+            const mapped = [s.b[0] + ox, s.b[1] + oy, s.b[2] + ox, s.b[3] + oy];
+            holes.push(mapped);
+            delLines.push({b: mapped, i, kind: s.kind, box: true});
+          }
         });
-        parts.push(`<path class="scrim" fill-rule="evenodd" d="${d}"/>`);
+        if (!holes.length) v.ch.forEach(c => { if (c.a != null) holes.push(v.ia[c.a]); });
+        if (holes.length) {
+          let d = `M0 0H${W}V${H}H0Z`;
+          holes.forEach(b => {
+            const r = this.toScreen(1, b), q = 10;
+            const x0 = r[0] - q, y0 = r[1] - q, x1 = r[2] + q, y1 = r[3] + q, rr = 8;
+            d += `M${x0 + rr} ${y0}H${x1 - rr}Q${x1} ${y0} ${x1} ${y0 + rr}V${y1 - rr}Q${x1} ${y1} ${x1 - rr} ${y1}H${x0 + rr}Q${x0} ${y1} ${x0} ${y1 - rr}V${y0 + rr}Q${x0} ${y0} ${x0 + rr} ${y0}Z`;
+          });
+          parts.push(`<path class="scrim" fill-rule="evenodd" d="${d}"/>`);
+        }
+        delLines.forEach(dl => {
+          const r = this.toScreen(1, dl.b);
+          if (!vis(r)) return;
+          if (dl.box) parts.push(`<rect class="spr k-${dl.kind}" stroke-dasharray="6 5" style="color:var(--${dl.kind})" x="${r[0]}" y="${r[1]}" width="${r[2] - r[0]}" height="${r[3] - r[1]}" rx="7"/>`);
+          else parts.push(`<line class="ins k-${dl.kind}" stroke="currentColor" style="color:var(--${dl.kind})" x1="${r[0]}" y1="${r[1]}" x2="${r[2]}" y2="${r[1]}"/>`);
+          const bx = clamp(r[0] - 4, 12, W - 12), by = clamp(r[1] - 4, 12, H - 12);
+          parts.push(`<g class="bd"><circle cx="${bx}" cy="${by}" r="10.5" style="fill:var(--${dl.kind})"/><text x="${bx}" y="${by + .5}">${dl.i + 1}</text></g>`);
+        });
       }
       if (this.marks && m !== 'spot') {
         const items = pi ? v.ia : v.ib, key = pi ? 'a' : 'b';
@@ -512,4 +564,5 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.chg[data-ci]')) { e.preventDefault(); e.target.click(); }
 });
 window.__viewers = viewers;
+window.__Compare = Compare;
 })();
