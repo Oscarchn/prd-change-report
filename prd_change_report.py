@@ -23,7 +23,6 @@ import sys
 import tempfile
 from collections import deque
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 from PIL import Image, ImageChops
 
@@ -83,14 +82,20 @@ def to_lines(data):
 
 
 HEADING = re.compile(r'^(#{1,6})\s+(.*?)\s*#*\s*$')
+FENCE = re.compile(r'^\s*(`{3,}|~{3,})')
 
 
 def heading_paths(lines):
-    stack, out, fence = [], [], False
+    stack, out, fence_char, fence_len = [], [], None, 0
     for ln in lines:
-        if ln.lstrip().startswith('```'):
-            fence = not fence
-        m = None if fence else HEADING.match(ln)
+        fm = FENCE.match(ln)
+        if fm:
+            marker = fm.group(1)
+            if fence_char is None:
+                fence_char, fence_len = marker[0], len(marker)
+            elif marker[0] == fence_char and len(marker) >= fence_len and not ln[fm.end():].strip():
+                fence_char, fence_len = None, 0
+        m = None if fence_char else HEADING.match(ln)
         if m:
             lvl = len(m.group(1))
             stack = [(l, t) for l, t in stack if l < lvl] + [(lvl, m.group(2))]
@@ -105,6 +110,8 @@ def similarity(a, b):
 
 def pair_lines(olds, news, threshold=0.5):
     """Order-preserving pairing of the lines inside one replaced block."""
+    if len(olds) * len(news) > 60000:
+        return [(oi, None) for oi in range(len(olds))] + [(None, nj) for nj in range(len(news))]
     pairs, start = [], 0
     for nj, n in enumerate(news):
         best, best_r = None, threshold
@@ -222,15 +229,31 @@ def image_bands(before, after, merge_gap=24):
 
 
 def changed_strips(before, after, gap=24):
-    """Column ranges that differ at all. Unequal sizes cannot be compared column-wise: full width.
+    """Column ranges that differ at all. Different widths fall back to full width.
 
     Aligning rows inside each strip keeps an unchanged panel (say, the page behind
-    a drawer) from hiding that the other panel only shifted.
+    a drawer) from hiding that the other panel only shifted, even when one image
+    grew or shrank vertically.
     """
-    w, h = after.size
-    if before.size != after.size:
+    w = after.width
+    if before.width != after.width:
         return [(0, w)]
-    r, g, b = ImageChops.difference(before, after).split()
+    h = max(before.height, after.height)
+    if h == 0:
+        return []
+
+    def pad_to_height(im):
+        if im.height == h:
+            return im
+        out = Image.new('RGB', (w, h), 'white')
+        out.paste(im, (0, 0))
+        if im.height > 0:
+            tail = im.crop((0, im.height - 1, w, im.height)).resize((w, h - im.height), Image.NEAREST)
+            out.paste(tail, (0, im.height))
+        return out
+
+    pb, pa = pad_to_height(before), pad_to_height(after)
+    r, g, b = ImageChops.difference(pb, pa).split()
     cols = ImageChops.lighter(ImageChops.lighter(r, g), b).transpose(Image.TRANSPOSE).tobytes()
     strips = []
     for x in range(w):
@@ -276,6 +299,12 @@ def is_shift_noise(before, after, band, tol=3, thresh=48, limit=4):
     return True
 
 
+def _crop_bg(c):
+    cw, ch = c.size
+    corners = [c.getpixel((0, 0)), c.getpixel((cw - 1, 0)), c.getpixel((0, ch - 1)), c.getpixel((cw - 1, ch - 1))]
+    return max(corners, key=corners.count)
+
+
 def band_xrange(before, after, band):
     a0, a1, b0, b1 = band
     w = after.width
@@ -287,7 +316,7 @@ def band_xrange(before, after, band):
     for im, y0, y1 in ((before, a0, a1), (after, b0, b1)):
         if y1 > y0:
             c = im.crop((0, y0, w, y1))
-            bb = ImageChops.difference(c, Image.new('RGB', c.size, c.getpixel((0, 0)))).getbbox()
+            bb = ImageChops.difference(c, Image.new('RGB', c.size, _crop_bg(c))).getbbox()
             if bb:
                 xs.append((bb[0], bb[2]))
     return (min(x[0] for x in xs), max(x[1] for x in xs)) if xs else (0, w)
@@ -509,17 +538,31 @@ def compare_images(before, after, out_dir, stem, items=None, max_spots=12):
 # ---------------------------------------------------------------- browser capture
 
 
+def needs_browser(cfg):
+    return bool(cfg.get('prototypes')) or any(
+        d.get('image', '').lower().endswith('.svg') for d in cfg.get('diagrams', []))
+
+
 def find_browser():
+    sandbox = ['--no-sandbox'] if hasattr(os, 'geteuid') and os.geteuid() == 0 else []
     env = os.environ.get('PRD_DIFF_BROWSER')
     if env:
-        return env, ['--headless']
-    shells = sorted((Path.home() / 'Library/Caches/ms-playwright').glob(
-        'chromium_headless_shell-*/chrome-headless-shell-*/chrome-headless-shell'))
-    if shells:
-        return str(shells[-1]), ['--headless']
-    chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-    if Path(chrome).exists():
-        return chrome, ['--headless=new']
+        resolved = shutil.which(env) or (env if Path(env).is_file() else None)
+        if not resolved:
+            raise SystemExit(f'PRD_DIFF_BROWSER does not exist or is not executable: {env}')
+        flags = ['--headless=new' if 'chrome' in Path(resolved).name.lower() and 'headless' not in Path(resolved).name.lower() else '--headless']
+        return resolved, flags + sandbox
+    for cache_root in (Path.home() / 'Library/Caches/ms-playwright', Path.home() / '.cache/ms-playwright'):
+        shells = sorted(cache_root.glob('chromium_headless_shell-*/chrome-headless-shell-*/chrome-headless-shell'))
+        if shells:
+            return str(shells[-1]), ['--headless'] + sandbox
+    chrome_mac = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+    if Path(chrome_mac).exists():
+        return chrome_mac, ['--headless=new'] + sandbox
+    for name in ('google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'):
+        found = shutil.which(name)
+        if found:
+            return found, ['--headless=new'] + sandbox
     raise SystemExit('No headless Chromium found; set PRD_DIFF_BROWSER to a Chrome binary.')
 
 
@@ -538,19 +581,25 @@ class Browser:
 
     def _probe(self, url, size, png_path):
         screenshot = f'--screenshot={png_path}'
-        dom = self._run(size, ['--dump-dom', screenshot], url).stdout.decode('utf-8', errors='replace')
+        res = self._run(size, ['--dump-dom', screenshot], url)
+        dom = res.stdout.decode('utf-8', errors='replace')
         m = re.search(r'<script type="application/json" id="%s">(.*?)</script>' % PROBE_ID, dom, re.S)
         if not m:
             # Some Chromium builds only honor one headless command per invocation.
             png_path.unlink(missing_ok=True)
-            dom = self._run(size, ['--dump-dom'], url).stdout.decode('utf-8', errors='replace')
+            res = self._run(size, ['--dump-dom'], url)
+            dom = res.stdout.decode('utf-8', errors='replace')
             m = re.search(r'<script type="application/json" id="%s">(.*?)</script>' % PROBE_ID, dom, re.S)
             if not m:
-                raise RuntimeError(f'page probe missing for {png_path.name}')
+                err = (res.stderr or b'').decode('utf-8', errors='replace').strip()[-300:]
+                detail = f' (exit {res.returncode}: {err})' if res.returncode or err else ''
+                raise RuntimeError(f'page probe missing for {png_path.name}{detail}')
         if not png_path.exists():
-            self._run(size, [screenshot], url)
+            res = self._run(size, [screenshot], url)
             if not png_path.exists():
-                raise RuntimeError(f'screenshot failed for {png_path.name}')
+                err = (res.stderr or b'').decode('utf-8', errors='replace').strip()[-300:]
+                detail = f' (exit {res.returncode}: {err})' if res.returncode or err else ''
+                raise RuntimeError(f'screenshot failed for {png_path.name}{detail}')
         return json.loads(m.group(1))
 
     def capture(self, page_html, js, viewport, full_page, png_path):
@@ -726,8 +775,17 @@ def mini_markdown(text):
 
     def inline(s):
         s = esc(s)
+        codes = []
+
+        def save_code(m):
+            codes.append(f'<code>{m.group(1)}</code>')
+            return f'\x00CODE{len(codes) - 1}\x00'
+
+        s = re.sub(r'`([^`]+)`', save_code, s)
         s = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', s)
-        return re.sub(r'`([^`]+)`', r'<code>\1</code>', s)
+        s = re.sub(r'\[([^\]]+)\]\((https?://[^)\s]+)\)',
+                   r'<a href="\2" target="_blank" rel="noopener">\1</a>', s)
+        return re.sub(r'\x00CODE(\d+)\x00', lambda m: codes[int(m.group(1))], s)
 
     for ln in text.splitlines():
         s = ln.strip()
@@ -741,13 +799,15 @@ def mini_markdown(text):
                 close()
                 out.append('<ul>')
                 mode = 'ul'
-            out.append(f'<li>{inline(re.sub(r"^[-*]\s+", "", s))}</li>')
+            item_text = re.sub(r'^[-*]\s+', '', s)
+            out.append(f'<li>{inline(item_text)}</li>')
         elif re.match(r'^\d+[.、]\s*', s):
             if mode != 'ol':
                 close()
                 out.append('<ol>')
                 mode = 'ol'
-            out.append(f'<li>{inline(re.sub(r"^\d+[.、]\s*", "", s))}</li>')
+            item_text = re.sub(r'^\d+[.、]\s*', '', s)
+            out.append(f'<li>{inline(item_text)}</li>')
         else:
             close()
             out.append(f'<p>{inline(s)}</p>')
@@ -950,7 +1010,7 @@ ICONS = {
 
 
 def render_report(cfg, data, summary_html, out_dir=None):
-    now = datetime.datetime.now(ZoneInfo('America/Los_Angeles')).isoformat(timespec='seconds')
+    now = datetime.datetime.now().astimezone().isoformat(timespec='seconds')
     all_text = [c for t in data['texts'] for c in t['changes']]
     states = [s for p in data['prototypes'] for s in p['states']]
     n_states = sum(1 for s in states if s['image']['mode'] != 'same' or s['image']['text'])
@@ -1170,7 +1230,8 @@ LITERAL_ARGS = re.compile(r'''^\s*(?:(?:'[^'$`\\]*'|\d+|true|false)\s*(?:,\s*(?:
 def snapshot_files(root):
     root = Path(root)
     return {p.relative_to(root).as_posix() for p in root.rglob('*')
-            if p.is_file() and p.name != SNAPSHOT_META and not p.name.startswith('.')}
+            if p.is_file() and p.name != SNAPSHOT_META
+            and not any(part.startswith('.') for part in p.relative_to(root).parts)}
 
 
 def changed_files(repo, base, head):
@@ -1233,6 +1294,8 @@ def draft_config(name, repo, base, head=WORKTREE, versions=None):
 
     versions: snapshot folders in version order; drafts one config that builds every adjacent pair.
     """
+    if not name or '/' in name or '\\' in name or name in ('.', '..'):
+        raise SystemExit(f'invalid config name: {name!r}')
     repo = str(Path(repo).expanduser().resolve()) if repo else None
     cfg_path = ROOT / 'pilots' / f'{name}.json'
     if cfg_path.exists():
@@ -1319,6 +1382,23 @@ def report_renders(report):
 LOOSE_IMAGE = re.compile(r'''(?<![\w/.-])img/[\w.-]+\.(?:png|jpe?g|webp)''')
 
 
+def find_loose_images(html_text):
+    loose = []
+    for m in re.finditer(r'<script type="application/json" id="cmp\d+-data">(.*?)</script>', html_text, re.S):
+        try:
+            view = json.loads(m.group(1).replace('<\\/', '</'))
+        except ValueError:
+            continue
+        for src in view.get('src') or ():
+            if isinstance(src, str) and LOOSE_IMAGE.search(src):
+                loose.append(src)
+    markup = re.sub(r'<script\b[^>]*>.*?</script>', '', html_text, flags=re.S)
+    for m in re.finditer(r'<img\b[^>]*\bsrc=["\']([^"\']+)["\']', markup, re.I):
+        if LOOSE_IMAGE.search(m.group(1)):
+            loose.append(m.group(1))
+    return loose
+
+
 def check_comparison(cfg, out_dir, data):
     """Return (errors, todos, notes): errors are broken output, todos are steps still owed, notes need a mention.
 
@@ -1377,7 +1457,7 @@ def check_report(summary, out_dir, findings):
     elif TODO_SUMMARY in summary.read_text(encoding='utf-8'):
         todos.append(f'总结 {summary.name} 里还有 {TODO_SUMMARY}：读 brief.md 后填完')
     report = out_dir / 'report.html'
-    loose = LOOSE_IMAGE.findall(report.read_text(encoding='utf-8'))
+    loose = find_loose_images(report.read_text(encoding='utf-8'))
     if loose:
         errors.append(f'report.html 还引用了 {len(loose)} 张外部图片（如 {loose[0]}）：单独打开或上传后只剩框框')
     size_mb = report.stat().st_size / 1048576
@@ -1396,15 +1476,62 @@ def validate_config(cfg, name):
     probs = []
     for kind, key, hint in (('texts', 'path', ''), ('prototypes', 'path', ''),
                             ('diagrams', 'image', '：图的文件路径字段叫 image，Mermaid 等源码字段叫 source')):
-        for n, it in enumerate(cfg.get(kind) or []):
+        items = cfg.get(kind)
+        if items is not None and not isinstance(items, list):
+            probs.append(f'{kind} 必须是数组')
+            continue
+        seen_ids = set()
+        for n, it in enumerate(items or []):
             if not isinstance(it, dict) or not it.get(key):
-                probs.append(f'{kind}[{n}]「{(it or {}).get("label", "")}」缺少 "{key}"{hint}')
-    for p in cfg.get('prototypes') or []:
-        for n, st in enumerate(p.get('states') or []):
-            missing = [k for k in ('id', 'label') if not st.get(k)]
-            if missing:
-                probs.append(f'原型「{p.get("label", "")}」states[{n}] 缺少 {"、".join(missing)}')
-    if not cfg.get('pairs') and not (cfg.get('base') and cfg.get('head')):
+                label = it.get('label', '') if isinstance(it, dict) else ''
+                probs.append(f'{kind}[{n}]「{label}」缺少 "{key}"{hint}')
+            elif kind in ('prototypes', 'diagrams'):
+                if not it.get('id'):
+                    probs.append(f'{kind}[{n}]「{it.get("label", "")}」缺少 "id"')
+                elif it['id'] in seen_ids:
+                    probs.append(f'{kind} 里有重复的 id：{it["id"]}')
+                else:
+                    seen_ids.add(it['id'])
+    if isinstance(cfg.get('prototypes'), list):
+        for p in cfg['prototypes']:
+            if not isinstance(p, dict):
+                continue
+            states = p.get('states')
+            if states is not None and not isinstance(states, list):
+                probs.append(f'原型「{p.get("label", "")}」states 必须是数组')
+                continue
+            seen_states = set()
+            for n, st in enumerate(states or []):
+                if not isinstance(st, dict):
+                    probs.append(f'原型「{p.get("label", "")}」states[{n}] 必须是对象')
+                    continue
+                missing = [k for k in ('id', 'label') if not st.get(k)]
+                if missing:
+                    probs.append(f'原型「{p.get("label", "")}」states[{n}] 缺少 {"、".join(missing)}')
+                elif st['id'] in seen_states:
+                    probs.append(f'原型「{p.get("label", "")}」states 里有重复的 id：{st["id"]}')
+                else:
+                    seen_states.add(st['id'])
+    pairs = cfg.get('pairs')
+    if pairs is not None:
+        if not isinstance(pairs, list) or not pairs:
+            probs.append('pairs 必须是非空数组')
+        else:
+            if not cfg.get('title'):
+                probs.append('系列配置缺少 title')
+            seen_pairs = set()
+            for n, pair in enumerate(pairs):
+                if not isinstance(pair, dict):
+                    probs.append(f'pairs[{n}] 必须是对象')
+                    continue
+                missing = [k for k in ('id', 'base', 'head', 'base_label', 'head_label') if not pair.get(k)]
+                if missing:
+                    probs.append(f'pairs[{n}] 缺少 {"、".join(missing)}')
+                elif pair['id'] in seen_pairs:
+                    probs.append(f'pairs 里有重复的 id：{pair["id"]}')
+                else:
+                    seen_pairs.add(pair['id'])
+    elif not (cfg.get('base') and cfg.get('head')):
         probs.append('缺少 base / head')
     if probs:
         raise SystemExit(f'配置 {name} 写错了：\n' + '\n'.join(f'ERROR {p}' for p in probs))
@@ -1439,19 +1566,77 @@ def comparison_inputs(cfg):
             paths.add(it['source'])
     refs = (cfg['base'], cfg['head'])
     repo = cfg.get('repo')
+    if any(not is_snapshot(r) for r in refs):
+        if not repo or not Path(repo).is_dir():
+            raise SystemExit(f'PRD git repository not found: {repo}')
     return {path: tuple(read_version(repo, ref, path) for ref in refs) for path in sorted(paths)}
 
 
+def _comparison_spec(cfg):
+    return {
+        'base': cfg.get('base'),
+        'head': cfg.get('head'),
+        'repo': cfg.get('repo'),
+        'series': bool(cfg.get('series')),
+        'texts': [{'path': t['path']} for t in cfg.get('texts', [])],
+        'prototypes': [{
+            'id': p['id'],
+            'path': p['path'],
+            'viewport': p.get('viewport'),
+            'full_page': p.get('full_page'),
+            'states': [{
+                'id': s['id'],
+                'js': s.get('js', ''),
+                'viewport': s.get('viewport'),
+                'full_page': s.get('full_page'),
+            } for s in p.get('states', [])],
+        } for p in cfg.get('prototypes', [])],
+        'diagrams': [{
+            'id': d['id'],
+            'image': d['image'],
+            'source': d.get('source'),
+            'viewport': d.get('viewport'),
+        } for d in cfg.get('diagrams', [])],
+    }
+
+
+def refresh_labels(cfg, data):
+    text_labels = {t['path']: t['label'] for t in cfg.get('texts', [])}
+    for t in data.get('texts', []):
+        if t.get('path') in text_labels:
+            t['label'] = text_labels[t['path']]
+    proto_cfg = {p['path']: p for p in cfg.get('prototypes', [])}
+    for p in data.get('prototypes', []):
+        pc = proto_cfg.get(p.get('path'))
+        if pc:
+            p['label'] = pc['label']
+            st_labels = {s['id']: s['label'] for s in pc.get('states', [])}
+            for s in p.get('states', []):
+                if s.get('id') in st_labels:
+                    s['label'] = st_labels[s['id']]
+    diag_labels = {d['image']: d['label'] for d in cfg.get('diagrams', [])}
+    for d in data.get('diagrams', []):
+        if d.get('path') in diag_labels:
+            d['label'] = diag_labels[d['path']]
+    return data
+
+
 def comparison_key(cfg, inputs):
-    # Include raw contents, not timestamps: WORKTREE, snapshot folders and git refs can all move.
+    # Include raw contents, not timestamps or display labels: WORKTREE, snapshot folders and git refs can all move.
     source_hashes = {path: [None if raw is None else hashlib.sha256(raw).hexdigest() for raw in pair]
                      for path, pair in inputs.items()}
-    browser, flags = find_browser()
-    browser_path = Path(shutil.which(browser) or browser)
-    stat = browser_path.stat() if browser_path.is_file() else None
-    engine = [str(browser_path), flags, stat.st_mtime_ns if stat else None, Image.__version__]
-    assets = [hashlib.sha256(p.read_bytes()).hexdigest() for p in (Path(__file__), ASSETS / 'probe.html')]
-    return hashlib.sha256(json.dumps([cfg, source_hashes, engine, assets], sort_keys=True).encode()).hexdigest()
+    if needs_browser(cfg):
+        browser, flags = find_browser()
+        browser_path = Path(shutil.which(browser) or browser)
+        stat = browser_path.stat() if browser_path.is_file() else None
+        engine = [str(browser_path), flags, stat.st_mtime_ns if stat else None, Image.__version__]
+        probe_hash = hashlib.sha256((ASSETS / 'probe.html').read_bytes()).hexdigest()
+    else:
+        engine = ['no-browser', Image.__version__]
+        probe_hash = None
+    code_hash = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    return hashlib.sha256(json.dumps([_comparison_spec(cfg), source_hashes, engine, probe_hash, code_hash],
+                                     sort_keys=True).encode()).hexdigest()
 
 
 def comparison_images(img_dir):
@@ -1460,10 +1645,14 @@ def comparison_images(img_dir):
 
 def collect_comparison(cfg, inputs, img_dir):
     data = {'texts': [collect_text(t, inputs) for t in cfg.get('texts', [])]}
-    with tempfile.TemporaryDirectory(prefix='prd-change-') as work:
-        browser = Browser(work)
-        data['prototypes'] = [collect_prototype(cfg, p, inputs, browser, img_dir) for p in cfg.get('prototypes', [])]
-        data['diagrams'] = [collect_diagram(d, inputs, browser, img_dir) for d in cfg.get('diagrams', [])]
+    if needs_browser(cfg):
+        with tempfile.TemporaryDirectory(prefix='prd-change-') as work:
+            browser = Browser(work)
+            data['prototypes'] = [collect_prototype(cfg, p, inputs, browser, img_dir) for p in cfg.get('prototypes', [])]
+            data['diagrams'] = [collect_diagram(d, inputs, browser, img_dir) for d in cfg.get('diagrams', [])]
+    else:
+        data['prototypes'] = []
+        data['diagrams'] = [collect_diagram(d, inputs, None, img_dir) for d in cfg.get('diagrams', [])]
     if cfg.get('series'):
         # One config lists every file any version had; a pair simply omits the ones neither side has.
         for kind in ('texts', 'prototypes', 'diagrams'):
@@ -1479,7 +1668,7 @@ def load_comparison(cfg, out_dir):
     try:
         cache = json.loads(cache_path.read_text(encoding='utf-8'))
         if cache['key'] == key and cache['images'] == comparison_images(img_dir):
-            return cache['data']
+            return refresh_labels(cfg, cache['data'])
     except (OSError, ValueError, KeyError, TypeError):
         pass
     with tempfile.TemporaryDirectory(prefix='.prd-build-', dir=out_dir) as tmp:
@@ -1559,15 +1748,17 @@ def print_run(out_dir, data, prefix='', prepare=False):
 
 def series_errors(results):
     """A state skipped in every pair that captured its prototype never ran anywhere: its js is wrong."""
-    seen, skipped = {}, {}
+    seen, skipped, labels = {}, {}, {}
     for _, data in results:
         for p in data['prototypes']:
             if p.get('source_changed'):
-                seen[p['label']] = seen.get(p['label'], 0) + 1
+                key = p.get('path') or p['label']
+                seen[key] = seen.get(key, 0) + 1
+                labels[key] = p['label']
                 for label in p.get('skipped', []):
-                    skipped[(p['label'], label)] = skipped.get((p['label'], label), 0) + 1
-    return [f'原型「{p}」状态「{s}」在所有版本对里都执行不了（函数不存在）：检查函数名'
-            for (p, s), n in skipped.items() if n == seen.get(p)]
+                    skipped[(key, label)] = skipped.get((key, label), 0) + 1
+    return [f'原型「{labels[k]}」状态「{s}」在所有版本对里都执行不了（函数不存在）：检查函数名'
+            for (k, s), n in skipped.items() if n == seen.get(k)]
 
 
 def main():

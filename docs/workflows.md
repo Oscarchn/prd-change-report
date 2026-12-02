@@ -391,7 +391,7 @@ feishu_snapshot.py：
 
 ### 改完工具后必须做
 
-1. `/opt/homebrew/bin/python3 -m unittest test_prd_change_report` 全过。
-2. `--config pilots/availability-v017-v018.json --check` 得到 `CHECK OK`。
+1. `python3 -m unittest test_prd_change_report` 全过（有 Node.js 时会自动包含 `test_report_js.mjs`）。
+2. 若本机有示例配置文件 `pilots/availability-v017-v018.json` 中指向的本地 PRD 仓库，再跑 `--config pilots/availability-v017-v018.json --check` 得到 `CHECK OK`（其他环境请使用自己的本地或快照测试配置验证）。
 3. 改了快照或系列相关代码：导出两个飞书版本，`--init --versions` 后 `--check` 得到 `CHECK OK`。
 4. 把 `report.html` 单独复制到别的文件夹打开，至少点一个变化点（应放大并对齐）、切一次滑动和聚光、切一次深浅色，确认截图都在、没有页面报错。

@@ -377,6 +377,242 @@ class FeishuSnapshot(unittest.TestCase):
         self.assertEqual(self.f.pick_name('泳道图 v2', [('泳道图', 'swim')], 'x', used), 'swim')
         self.assertEqual(self.f.pick_name('泳道图 v3', [('泳道图', 'swim')], 'x', used), 'swim-2')
 
+    def test_escaped_pipes_and_embedded_tags_in_tables_survive_cleaning(self):
+        md = ('<table><tr><th>版本</th><th>内容</th></tr>'
+              '<tr><td>v0.3</td><td>A | B <img caption="流程图"/><html5-block alt="弹窗"/></td></tr></table>\n'
+              '<html5-block data-ref="h1" alt="自闭合原型" />')
+        cleaned = self.f.clean_markdown(md)
+        self.assertIn('| v0.3 | A \\| B 〔图片〕流程图 〔嵌入原型〕弹窗 |', cleaned)
+        self.assertIn('> 〔嵌入原型〕自闭合原型', cleaned)
+        rows = list(self.f.table_rows(cleaned))
+        self.assertEqual(rows[1], ['v0.3', 'A | B 〔图片〕流程图 〔嵌入原型〕弹窗'])
+        self.assertEqual(self.f.version_header(cleaned), ('版本', '内容'))
+
+    def test_find_versions_deduplicates_concurrent_fetches_and_handles_merged_versions(self):
+        filler = '正文' * 120
+        calls = []
+
+        def doc(rev):
+            # v0.1 and v0.2 appear together at rev 1; rev 3 already bumps body to v0.4 before v0.3 row
+            if rev <= 2:
+                rows, body = ['v0.1', 'v0.2'], 'v0.2'
+            elif rev == 3:
+                rows, body = ['v0.1', 'v0.2', 'v0.3'], 'v0.4'
+            else:
+                rows, body = ['v0.1', 'v0.2', 'v0.3', 'v0.4'], 'v0.4'
+            table = '| 版本 | 说明 |\n| --- | --- |\n' + '\n'.join(f'| {v} | x |' for v in rows)
+            return f'| 版本 | {body} |\n| --- | --- |\n\n{table}\n\n{filler}'
+
+        def fake_fetch(_doc, rev, _fmt, _cwd, _identity='user'):
+            actual = 6 if rev == -1 else rev
+            calls.append(actual)
+            return {'content': doc(actual), 'revision_id': actual}
+
+        real, self.f.fetch = self.f.fetch, fake_fetch
+        try:
+            res = self.f.find_versions('D', jobs=4)
+        finally:
+            self.f.fetch = real
+        rows = {x['version']: x for x in res['versions']}
+        self.assertIn('分不开', rows['v0.1']['note'])
+        self.assertIn('没有只属于 v0.3 的快照', rows['v0.3']['note'])
+        self.assertEqual(calls.count(6), 1)
+        self.assertEqual(len(calls), len(set(calls)))
+
+    def test_export_writes_markdown_prototypes_diagrams_images_and_warnings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'snap'
+
+            def fake_fetch(_doc, rev, fmt, cwd, _identity='user'):
+                if fmt == 'xml':
+                    res_dir = Path(cwd) / 'doc-fetch-resources' / 'DOC'
+                    res_dir.mkdir(parents=True, exist_ok=True)
+                    (res_dir / 'html5_1.html').write_text('<h1>Proto</h1>', encoding='utf-8')
+                    return {
+                        'document_id': 'DOC',
+                        'revision_id': 9,
+                        'content': (
+                            '<html5-block alt="高保真原型" data-ref="html5_1"></html5-block>'
+                            '<html5-block alt="缺失原型" data-ref="html5_missing"></html5-block>'
+                            '<whiteboard type="mermaid">graph TD\nA--&gt;B</whiteboard>'
+                            '<whiteboard type="mindmap">ignored</whiteboard>'
+                            '<img src="IMG_TOK" name="screen.png" caption="首页截图"/>'
+                        ),
+                    }
+                return {'revision_id': 9, 'content': '# PRD\n' + '内容' * 120}
+
+            def fake_lark(args, cwd, _identity='user', timeout=180):
+                idx = args.index('--output')
+                target = Path(args[idx + 1])
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b'PNG')
+                rel = target.relative_to(out) if target.is_absolute() else target
+                # Return a relative path under cwd only when testing relative handling, or saved_path directly.
+                return {'saved_path': str(target)}
+
+            with patch.object(self.f, 'fetch', side_effect=fake_fetch), \
+                 patch.object(self.f, 'lark', side_effect=fake_lark), \
+                 patch.object(self.f, 'render_mermaid', return_value=('<svg><text>A</text></svg>', None)):
+                _, meta = self.f.export('DOC', 9, out, label='v0.9', rules=[('高保真', 'proto'), ('graph', 'flow')])
+
+            self.assertTrue((out / 'prd.md').exists())
+            self.assertTrue((out / 'prototypes' / 'proto.html').exists())
+            self.assertTrue((out / 'diagrams' / 'flow.svg').exists())
+            self.assertTrue((out / 'images' / 'screen.png').exists())
+            self.assertEqual(len(meta['warnings']), 2)
+            self.assertIn('缺失原型', meta['warnings'][0])
+            self.assertIn('不是 Mermaid 画板', meta['warnings'][1])
+
+
+class ImprovementsAndEdgeCases(unittest.TestCase):
+    def test_changed_strips_still_isolates_panels_when_heights_differ(self):
+        left = [('red', 30), ('blue', 40), ('red', 30)]
+        before = Image.new('RGB', (400, 150), 'white')
+        after = Image.new('RGB', (400, 230), 'white')
+        before.paste(page(left), (0, 0))
+        after.paste(page(left), (0, 0))
+        before.paste(page([('blue', 40)]), (200, 0))
+        after.paste(page([('green', 80), ('blue', 40)]), (200, 0))
+        strips = r.changed_strips(before, after)
+        self.assertEqual(len(strips), 1)
+        self.assertGreaterEqual(strips[0][0], 200)
+
+    def test_band_xrange_ignores_single_corner_border(self):
+        before = Image.new('RGB', (200, 80), 'white')
+        after = Image.new('RGB', (200, 100), 'white')
+        ImageDraw.Draw(after).point((0, 0), fill='black')
+        ImageDraw.Draw(after).rectangle((60, 20, 120, 70), fill='yellow')
+        x0, x1 = r.band_xrange(before, after, [0, 0, 10, 90])
+        self.assertEqual((x0, x1), (60, 121))
+
+    def test_tilde_code_fence_ignores_headings_and_pair_lines_has_cap(self):
+        paths = r.heading_paths(['## 正标题', '~~~md', '# 假标题', '~~~', '正文'])
+        self.assertEqual(paths[-1], ('正标题',))
+        big_a = [f'old {i}' for i in range(300)]
+        big_b = [f'new {i}' for i in range(300)]
+        pairs = r.pair_lines(big_a, big_b)
+        self.assertEqual(len(pairs), 600)
+
+    def test_mini_markdown_preserves_code_with_asterisks_and_links(self):
+        out = r.mini_markdown('- 用 `**保留星号**` 和 [文档](https://example.com/a?x=1) 以及 **重点**')
+        self.assertIn('<code>**保留星号**</code>', out)
+        self.assertIn('<a href="https://example.com/a?x=1"', out)
+        self.assertIn('<strong>重点</strong>', out)
+
+    def test_loose_image_check_ignores_prd_text_and_catches_viewer_src(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            summary = out / 'summary.md'
+            summary.write_text('## 一句话\n提到路径 img/doc-example.png 的文字', encoding='utf-8')
+            report = out / 'report.html'
+            # Viewer uses data URI while PRD text mentions img/doc-example.png
+            report.write_text(
+                '<p>参考 img/doc-example.png</p>'
+                '<script type="application/json" id="cmp1-data">{"src":["data:image/png;base64,AA==","data:image/png;base64,BB=="]}</script>'
+                '<div class="cmp" id="cmp1" data-src="cmp1-data"></div>',
+                encoding='utf-8',
+            )
+            with patch.object(r, 'report_renders', return_value=(1, 1)):
+                errs, todos, _ = r.check_report(summary, out, ([], [], []))
+            self.assertEqual((errs, todos), ([], []))
+
+            report.write_text(
+                '<script type="application/json" id="cmp1-data">{"src":["img/p1-s0-before.png","img/p1-s0-after.png"]}</script>'
+                '<div class="cmp" id="cmp1" data-src="cmp1-data"></div>',
+                encoding='utf-8',
+            )
+            with patch.object(r, 'report_renders', return_value=(1, 1)):
+                errs, _, _ = r.check_report(summary, out, ([], [], []))
+            self.assertEqual(len(errs), 1)
+            self.assertIn('外部图片', errs[0])
+
+    def test_text_and_png_only_config_works_without_browser_and_reuses_cache_on_label_edit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            before, after = root / 'before', root / 'after'
+            for path, label, color in ((before, '旧版', 'white'), (after, '新版', 'green')):
+                path.mkdir()
+                (path / 'prd.md').write_text(f'# 标题\n{label}\n', encoding='utf-8')
+                Image.new('RGB', (40, 40), color).save(path / 'pic.png')
+            cfg = {
+                'title': '旧标题【待改名】', 'base': str(before), 'head': str(after),
+                'texts': [{'label': '旧文档名【待改名】', 'path': 'prd.md'}],
+                'diagrams': [{'id': 'd1', 'label': '旧图名【待改名】', 'image': 'pic.png'}],
+            }
+            summary, out = root / 'summary.md', root / 'out'
+            summary.write_text('## 一句话\n完成', encoding='utf-8')
+            with patch.object(r, 'find_browser', side_effect=AssertionError('should not look for browser')), \
+                 patch.object(r, 'report_renders', return_value=(1, 1)), \
+                 patch.object(r, 'collect_comparison', wraps=r.collect_comparison) as compare:
+                r.build_one(cfg, summary, out, prepare=True)
+                self.assertEqual(compare.call_count, 1)
+                cfg['title'] = '正式标题'
+                cfg['texts'][0]['label'] = '业务文档'
+                cfg['diagrams'][0]['label'] = '业务流程图'
+                _, checked = r.build_one(cfg, summary, out, with_check=True)
+                self.assertEqual(checked, ([], [], []))
+                self.assertEqual(compare.call_count, 1)
+                html_out = (out / 'report.html').read_text(encoding='utf-8')
+                self.assertIn('正式标题', html_out)
+                self.assertIn('业务文档', html_out)
+                self.assertIn('业务流程图', html_out)
+
+    def test_missing_git_repo_exits_before_wiping_cached_images(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / 'img').mkdir()
+            marker = out / 'img' / 'keep.png'
+            marker.write_bytes(b'keep')
+            cfg = {'title': 't', 'repo': str(out / 'missing-repo'), 'base': 'HEAD~1', 'head': 'HEAD'}
+            with self.assertRaises(SystemExit):
+                r.build_one(cfg, None, out, prepare=True)
+            self.assertTrue(marker.exists())
+
+    def test_validate_config_catches_duplicate_ids_and_invalid_pairs(self):
+        with self.assertRaises(SystemExit) as e1:
+            r.validate_config({
+                'base': 'a', 'head': 'b',
+                'prototypes': [{'id': 'p1', 'label': 'A', 'path': 'a.html', 'states': [
+                    {'id': 's0', 'label': '默认'}, {'id': 's0', 'label': '重复'}]}],
+            }, 'dup.json')
+        self.assertIn('重复的 id：s0', str(e1.exception))
+
+        with self.assertRaises(SystemExit) as e2:
+            r.validate_config({'title': '系列', 'pairs': [{'id': 'p1', 'base': 'a'}]}, 'series.json')
+        self.assertIn('head', str(e2.exception))
+
+    def test_collect_prototype_and_series_errors_with_mocked_browser(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            img_dir = Path(tmp)
+            p_old = img_dir / 'old.png'
+            p_new = img_dir / 'new.png'
+            Image.new('RGB', (40, 40), 'white').save(p_old)
+            Image.new('RGB', (40, 40), 'red').save(p_new)
+
+            class FakeBrowser:
+                def capture(self, page_html, js, viewport, full_page, png_path):
+                    src = p_old if 'OLD' in page_html else p_new
+                    shutil.copyfile(src, png_path)
+                    err = 'ReferenceError: openNew is not defined' if js == 'openNew()' else None
+                    return {'w': 40, 'h': 40, 'err': err, 'items': []}
+
+            cfg = {'series': True}
+            item = {'id': 'p1', 'label': '原型', 'path': 'p.html', 'states': [
+                {'id': 's0', 'label': '默认页', 'js': ''},
+                {'id': 's1', 'label': '新功能', 'js': 'openNew()'},
+            ]}
+            inputs = {'p.html': (b'<body>OLD</body>', b'<body>NEW</body>')}
+            res = r.collect_prototype(cfg, item, inputs, FakeBrowser(), img_dir)
+            self.assertEqual(len(res['states']), 1)
+            self.assertEqual(res['skipped'], ['新功能'])
+            self.assertEqual(len(r.series_errors([(img_dir, {'prototypes': [res]})])), 1)
+
+    @unittest.skipUnless(shutil.which('node'), 'node is required for report.js tests')
+    def test_report_js_behavior(self):
+        res = subprocess.run(['node', '--test', 'test_report_js.mjs'],
+                             cwd=r.ROOT, capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()
